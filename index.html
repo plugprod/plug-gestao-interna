@@ -382,21 +382,26 @@
       background: rgba(24, 20, 17, 0.72);
       display: none;
       align-items: flex-start;
-      justify-content: center;
+      justify-content: flex-start;
       z-index: 90;
       padding: 24px 16px;
       overflow: auto;
     }
+    #pdf-overlay > div {
+      margin: 0 auto;
+      min-width: 794px;
+    }
     #pdf-sheet {
       width: 794px;
       min-width: 794px;
+      max-width: 794px;
       background: #FFFFFF;
       color: #2B2520;
       padding: 44px;
       border-radius: 6px;
       box-shadow: var(--shadow-md);
     }
-    .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; }
+    .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
     .pdf-head img { height: 52px; width: auto; object-fit: contain; }
     .pdf-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
     .pdf-table th, .pdf-table td { border-bottom: 1px solid #E5DFD5; padding: 9px 8px; }
@@ -1850,7 +1855,10 @@
       document.getElementById('pdf-entrega').textContent = p.entregaTexto;
 
       aplicarLogoCarregado();
-      document.getElementById('pdf-overlay').style.display = 'flex';
+      const overlay = document.getElementById('pdf-overlay');
+      overlay.style.display = 'flex';
+      overlay.scrollLeft = 0;
+      overlay.scrollTop = 0;
     }
 
     function fecharPdfOverlay() {
@@ -1858,10 +1866,16 @@
     }
 
     async function executarDownloadPDF() {
+      const overlay = document.getElementById('pdf-overlay');
       const el = document.getElementById('pdf-sheet');
       const nome = (document.getElementById('orc-nome').value.trim() || 'Orcamento')
         .replace(/\s+/g, '_')
         .replace(/[^\w\-]/g, '');
+
+      if (overlay) {
+        overlay.scrollLeft = 0;
+        overlay.scrollTop = 0;
+      }
 
       const imgs = Array.from(el.querySelectorAll('img')).filter(img => img.style.display !== 'none' && img.src);
       await Promise.all(imgs.map(img => {
@@ -1884,13 +1898,14 @@
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: {
               scale: 2,
+              width: 794,
+              windowWidth: 794,
               backgroundColor: '#FFFFFF',
               useCORS: true,
               allowTaint: true,
               logging: false,
               scrollX: 0,
-              scrollY: 0,
-              windowWidth: 820
+              scrollY: 0
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
           })
@@ -1906,7 +1921,7 @@
             <!doctype html><html><head><meta charset="utf-8"><title>PLUG PROD. — Orçamento</title>
             <style>
               body{margin:0;padding:24px;font-family:Inter,Arial,sans-serif;color:#2B2520;background:#fff;}
-              .pdf-head{display:flex;justify-content:space-between;border-bottom:2px solid #2B2520;padding-bottom:16px;margin-bottom:20px;}
+              .pdf-head{display:flex;justify-content:space-between;border-bottom:2px solid #2B2520;padding-bottom:16px;margin-bottom:20px;gap:16px;}
               .pdf-head img{height:52px;object-fit:contain;}
               table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
               th,td{border-bottom:1px solid #E5DFD5;padding:8px;text-align:left;}
