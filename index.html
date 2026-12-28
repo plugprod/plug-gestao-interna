@@ -54,129 +54,56 @@
       letter-spacing: -0.02em;
     }
 
-    /* PIN Lock Screen */
     #pin-lock-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(43, 37, 32, 0.78);
-      backdrop-filter: blur(10px);
+      position: fixed; inset: 0; z-index: 120; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(43, 37, 32, 0.78); backdrop-filter: blur(10px);
     }
     #pin-lock-screen.open { display: flex; }
     .pin-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 26px;
-      box-shadow: var(--shadow-md);
-      text-align: center;
+      width: 100%; max-width: 380px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+      box-shadow: var(--shadow-md); text-align: center;
     }
     .pin-card img { height: 48px; width: auto; object-fit: contain; margin: 0 auto 12px; display: block; }
-    .pin-input {
-      text-align: center;
-      font-size: 22px;
-      letter-spacing: 0.35em;
-      font-weight: 700;
-      padding: 12px 14px;
-    }
-    .pin-error {
-      min-height: 18px;
-      font-size: 12px;
-      color: var(--danger);
-      font-weight: 600;
-      margin-top: 8px;
-    }
+    .pin-input { text-align: center; font-size: 22px; letter-spacing: 0.35em; font-weight: 700; padding: 12px 14px; }
+    .pin-error { min-height: 18px; font-size: 12px; color: var(--danger); font-weight: 600; margin-top: 8px; }
 
     header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 12px 24px;
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
     }
 
     .brand-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .logo-slot {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 10px;
-      transition: background 0.2s ease;
+      display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+      padding: 4px 8px; border-radius: 10px; transition: background 0.2s ease;
     }
     .logo-slot:hover { background: var(--sand); }
-    .logo-slot img {
-      height: 36px;
-      width: auto;
-      max-width: 160px;
-      object-fit: contain;
-      display: block;
-    }
+    .logo-slot img { height: 36px; width: auto; max-width: 160px; object-fit: contain; display: block; }
     .logo-fallback {
-      font-weight: 800;
-      font-size: 13px;
-      border: 1px dashed var(--line);
-      padding: 6px 10px;
-      border-radius: 8px;
-      color: var(--ink);
-      background: var(--sand);
+      font-weight: 800; font-size: 13px; border: 1px dashed var(--line);
+      padding: 6px 10px; border-radius: 8px; color: var(--ink); background: var(--sand);
     }
 
     .sync-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--sand);
-      color: var(--ok);
-      border: 1px solid var(--line);
-      cursor: pointer;
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--sand); color: var(--ok); border: 1px solid var(--line); cursor: pointer;
     }
     .sync-pill.err { color: var(--danger); background: #FDF2F2; border-color: #ECCACA; }
     .sync-pill.warn { color: var(--warn); background: #FDF7F0; border-color: #E8D5C0; }
 
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
     .nav-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
     }
     .nav-btn:hover { background: var(--sand); color: var(--ink); }
-    .nav-btn.active {
-      background: var(--accent);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
-    .badge-count {
-      background: rgba(43, 37, 32, 0.1);
-      color: inherit;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-    }
+    .nav-btn.active { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+    .badge-count { background: rgba(43, 37, 32, 0.1); color: inherit; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
     .nav-btn.active .badge-count { background: rgba(255, 255, 255, 0.2); }
 
     main { max-width: 1340px; margin: 26px auto; padding: 0 20px 80px; }
@@ -191,20 +118,10 @@
     @media (max-width: 980px) { .grid-orc, .grid-cal { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow-sm);
     }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .card-header h2 { margin: 0; font-size: 18px; }
 
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
@@ -212,38 +129,19 @@
 
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--ink);
-      background: #FFFFFF;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 14px; font-family: inherit; color: var(--ink); background: #FFFFFF;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(43, 37, 32, 0.08);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43, 37, 32, 0.08); }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 640px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
 
     .btn {
-      background: var(--accent);
-      color: #FFFFFF;
-      border: 1px solid var(--accent);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.16s ease;
+      background: var(--accent); color: #FFFFFF; border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s ease;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn.secondary { background: var(--sand); color: var(--ink); border-color: var(--line); }
@@ -254,80 +152,26 @@
     .btn.danger:hover { background: #F9E2E2; }
     .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    .seg-control {
-      display: inline-flex;
-      background: var(--sand);
-      padding: 4px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      gap: 4px;
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-    }
+    .seg-control { display: inline-flex; background: var(--sand); padding: 4px; border-radius: 11px; border: 1px solid var(--line); gap: 4px; }
+    .seg-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
     .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
 
-    .summary-box {
-      background: var(--sand);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 16px;
-    }
+    .summary-box { background: var(--sand); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
     .summary-line { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; }
-    .summary-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 18px;
-      font-weight: 800;
-      border-top: 1px solid var(--line);
-      padding-top: 10px;
-      margin-top: 10px;
-    }
+    .summary-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
 
-    .extras-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 8px; }
     .extra-item {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 11px;
-      background: #FCFBF9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #FCFBF9;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;
     }
     .extra-item label { margin: 0; color: var(--ink); display: flex; align-items: center; gap: 7px; cursor: pointer; }
     .extra-item input[type="checkbox"] { width: auto; }
     .extra-item input[type="number"] { width: 64px; padding: 5px 7px; font-size: 12px; }
 
-    .rates-box {
-      background: #FCFBF9;
-      border: 1px dashed #CFC6B8;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 12px;
-    }
+    .rates-box { background: #FCFBF9; border: 1px dashed #CFC6B8; border-radius: 12px; padding: 14px; margin-top: 12px; }
 
-    .saved-item {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #FCFBF9;
-    }
+    .saved-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #FCFBF9; }
     .saved-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 
     .table-wrap { overflow-x: auto; }
@@ -335,23 +179,16 @@
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
     th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--sand);
-      color: var(--ink);
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--sand); color: var(--ink); }
     .badge.abandoned { background: #FDF2F2; color: var(--danger); border: 1px solid #ECCACA; }
     .badge.done { background: #EDF7F0; color: var(--ok); border: 1px solid #C6E3CE; }
+    .badge.crew { background: #F5F1EB; color: var(--ink); border: 1px solid #DDD3C5; margin-right: 4px; margin-top: 4px; }
 
     .pos { color: var(--ok); font-weight: 700; }
     .neg { color: var(--danger); font-weight: 700; }
 
-    .chk-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-    .chk-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; color: var(--ink); }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; color: var(--ink); }
     .chk-label input { width: auto; }
 
     .bar-bg { height: 10px; background: var(--sand); border-radius: 999px; overflow: hidden; margin-top: 6px; }
@@ -359,18 +196,9 @@
 
     .month-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .month-chip {
-      border: 1px solid var(--line);
-      background: #FCFBF9;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-      text-align: left;
-    }
+    .month-chip { border: 1px solid var(--line); background: #FCFBF9; padding: 7px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; text-align: left; }
     .month-chip.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
 
-    /* Calendário */
     .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; font-weight: 600; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
@@ -379,31 +207,12 @@
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
     .cal-dow { text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); padding: 6px 0; }
-    .cal-day {
-      min-height: 92px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 7px;
-      background: #FFFFFF;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 0.15s ease;
-    }
+    .cal-day { min-height: 92px; border: 1px solid var(--line); border-radius: 10px; padding: 7px; background: #FFFFFF; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color 0.15s ease; }
     .cal-day:hover { border-color: var(--accent); }
     .cal-day.muted { background: #F5F2EC; color: var(--muted); }
     .cal-day.selected { outline: 2px solid var(--accent); }
     .cal-day-num { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
-    .cal-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .cal-pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cal-pill.shoot { background: var(--cal-shoot-bg); color: var(--cal-shoot); border-left: 3px solid var(--cal-shoot); }
     .cal-pill.due { background: var(--cal-due-bg); color: var(--cal-due); border-left: 3px solid var(--cal-due); }
 
@@ -411,47 +220,15 @@
     .cal-event-card.shoot { border-left: 4px solid var(--cal-shoot); }
     .cal-event-card.due { border-left: 4px solid var(--cal-due); }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(24, 20, 17, 0.55);
-      display: none; align-items: center; justify-content: center; z-index: 60; padding: 18px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.55); display: none; align-items: center; justify-content: center; z-index: 60; padding: 18px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-      width: 100%; max-width: 480px; padding: 22px; box-shadow: var(--shadow-md);
-    }
+    .modal-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: var(--shadow-md); }
 
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 22px; right: 22px; background: var(--accent); color: #FFFFFF;
-      padding: 12px 18px; border-radius: 11px; font-size: 13px; font-weight: 600;
-      display: none; z-index: 80; box-shadow: var(--shadow-md);
-    }
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--accent); color: #FFFFFF; padding: 12px 18px; border-radius: 11px; font-size: 13px; font-weight: 600; display: none; z-index: 80; box-shadow: var(--shadow-md); }
 
-    /* PDF Render Layer */
-    #pdf-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 20, 17, 0.72);
-      display: none;
-      align-items: flex-start;
-      justify-content: flex-start;
-      z-index: 90;
-      padding: 24px 16px;
-      overflow: auto;
-    }
+    #pdf-overlay { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.72); display: none; align-items: flex-start; justify-content: flex-start; z-index: 90; padding: 24px 16px; overflow: auto; }
     #pdf-overlay > div { margin: 0 auto; min-width: 794px; }
-    #pdf-sheet {
-      width: 794px;
-      min-width: 794px;
-      max-width: 794px;
-      background: #FFFFFF;
-      color: #2B2520;
-      padding: 44px;
-      border-radius: 6px;
-      box-shadow: var(--shadow-md);
-    }
+    #pdf-sheet { width: 794px; min-width: 794px; max-width: 794px; background: #FFFFFF; color: #2B2520; padding: 44px; border-radius: 6px; box-shadow: var(--shadow-md); }
     .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
     .pdf-head img { height: 52px; width: auto; object-fit: contain; }
     .pdf-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
@@ -463,32 +240,17 @@
     @media print {
       body * { visibility: hidden; }
       #pdf-sheet, #pdf-sheet * { visibility: visible; }
-      #pdf-overlay {
-        position: static !important;
-        background: #FFFFFF !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
-      #pdf-sheet {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        padding: 16px !important;
-        box-shadow: none !important;
-      }
+      #pdf-overlay { position: static !important; background: #FFFFFF !important; padding: 0 !important; overflow: visible !important; }
+      #pdf-sheet { position: fixed; left: 0; top: 0; width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 16px !important; box-shadow: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- ECRÃ DE BLOQUEIO POR PIN -->
   <div id="pin-lock-screen" role="dialog" aria-modal="true" aria-labelledby="pin-title">
     <div class="pin-card">
       <img id="pin-logo-img" alt="PLUG PROD." />
       <h2 id="pin-title" style="margin:0 0 6px;font-size:20px;">Acesso Restrito</h2>
-      <p id="pin-subtitle" style="margin:0 0 14px;font-size:13px;color:var(--muted);">Introduz o PIN da equipa para desbloquear.</p>
+      <p id="pin-subtitle" style="margin:0 0 14px;font-size:13px;color:var(--muted);">Introduz o PIN para desbloquear.</p>
 
       <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')submeterPin()" />
       <input id="pin-confirm-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmar PIN" style="display:none;margin-top:8px;" onkeydown="if(event.key==='Enter')submeterPin()" />
@@ -517,7 +279,6 @@
       <button class="nav-btn" data-tab="orcamentacao" onclick="switchTab('orcamentacao', this)">Orçamentação</button>
       <button class="nav-btn" data-tab="precos" onclick="switchTab('precos', this)">Tabelas de Preços</button>
       <button class="nav-btn" data-tab="calendario" onclick="switchTab('calendario', this)">Calendário</button>
-      <button class="nav-btn" data-tab="equipa" onclick="switchTab('equipa', this)">Equipa <span class="badge-count" id="badge-equipa">0</span></button>
       <button class="nav-btn" data-tab="projetos" onclick="switchTab('projetos', this)">Projetos <span class="badge-count" id="badge-abertos">0</span></button>
       <button class="nav-btn" data-tab="arquivo" onclick="switchTab('arquivo', this)">Arquivo <span class="badge-count" id="badge-arquivo">0</span></button>
       <button class="nav-btn" data-tab="financeiro" onclick="switchTab('financeiro', this)">Financeiro</button>
@@ -529,22 +290,10 @@
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel active">
       <div class="grid-3">
-        <div class="card">
-          <div class="kpi-label">Faturação Total</div>
-          <div class="kpi-val pos" id="kpi-faturacao">0,00 €</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Lucro Líquido Acumulado</div>
-          <div class="kpi-val" id="kpi-lucro">0,00 €</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Projetos em Aberto</div>
-          <div class="kpi-val" id="kpi-abertos">0</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Projetos Arquivados</div>
-          <div class="kpi-val" id="kpi-arquivados">0</div>
-        </div>
+        <div class="card"><div class="kpi-label">Faturação Total</div><div class="kpi-val pos" id="kpi-faturacao">0,00 €</div></div>
+        <div class="card"><div class="kpi-label">Lucro Líquido Acumulado</div><div class="kpi-val" id="kpi-lucro">0,00 €</div></div>
+        <div class="card"><div class="kpi-label">Projetos em Aberto</div><div class="kpi-val" id="kpi-abertos">0</div></div>
+        <div class="card"><div class="kpi-label">Projetos Arquivados</div><div class="kpi-val" id="kpi-arquivados">0</div></div>
       </div>
 
       <div class="grid-2">
@@ -581,10 +330,7 @@
             </div>
           </div>
           <div class="row-3">
-            <div id="obj-cat-wrap">
-              <label>Categoria</label>
-              <select id="obj-cat"></select>
-            </div>
+            <div id="obj-cat-wrap"><label>Categoria</label><select id="obj-cat"></select></div>
             <div><label>Meta</label><input id="obj-meta" type="number" step="0.01" min="0" /></div>
             <div id="obj-manual-wrap" style="display:none;"><label>Valor Atual</label><input id="obj-manual" type="number" step="0.01" value="0" /></div>
           </div>
@@ -612,18 +358,9 @@
           </div>
 
           <div class="row-3">
-            <div>
-              <label>Categoria</label>
-              <select id="orc-categoria" onchange="onCategoriaChange()"></select>
-            </div>
-            <div>
-              <label>Data Prevista Gravação</label>
-              <input id="orc-data" type="date" onchange="calcularOrcamento()" />
-            </div>
-            <div>
-              <label>Prazo Entrega (dias úteis após pago 100%)</label>
-              <select id="orc-urgencia" onchange="calcularOrcamento()"></select>
-            </div>
+            <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
+            <div><label>Data Prevista Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
+            <div><label>Prazo Entrega (dias úteis após pago 100%)</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
           </div>
 
           <div id="modo-packs-panel">
@@ -680,6 +417,13 @@
             <div><label>IVA (%)</label><input id="orc-iva" type="number" min="0" max="100" step="1" value="0" oninput="calcularOrcamento()" /></div>
           </div>
 
+          <label>Quem vai comigo neste projeto (opcional)</label>
+          <div class="chk-row" id="orc-equipa-row">
+            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Adão" /> Adão</label>
+            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Ruben" /> Ruben</label>
+            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Krekke" /> Krekke</label>
+          </div>
+
           <label>Etapas Aplicáveis para Conclusão Automática</label>
           <div class="chk-row">
             <label class="chk-label"><input type="checkbox" id="req-fotos" /> Fotos Entregues</label>
@@ -729,7 +473,7 @@
         <div class="card-header">
           <div>
             <h2>Tabelas de Preços — Packs, Extras & Urgências</h2>
-            <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">As alterações aplicam-se de imediato na Orçamentação e ficam guardadas localmente e na fila de sincronização.</p>
+            <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">As alterações aplicam-se de imediato na Orçamentação e ficam guardadas localmente e na nuvem.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <select id="precos-cat-select" onchange="renderTabelaPrecos()" style="width:auto;min-width:220px;"></select>
@@ -763,9 +507,7 @@
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <h3>Prazos & Urgências</h3>
-        </div>
+        <div class="card-header"><h3>Prazos & Urgências</h3></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Opção</th><th style="width:130px;">Dias Úteis</th><th style="width:130px;">Acréscimo (€)</th></tr></thead>
@@ -813,50 +555,6 @@
       </div>
     </section>
 
-    <!-- EQUIPA / CHAMADAS WHATSAPP -->
-    <section id="tab-equipa" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h2>Nova Chamada de Equipa (WhatsApp)</h2>
-            <button class="btn secondary sm" onclick="atualizarEstadoEquipa()">↻ Atualizar Respostas</button>
-          </div>
-
-          <div class="row-2">
-            <div><label>Projeto / Trabalho</label><input id="eq-projeto" placeholder="Ex: Videoclipe / Evento" /></div>
-            <div><label>Local / Morada</label><input id="eq-local" placeholder="Ex: Lisboa / Estúdio X" /></div>
-          </div>
-
-          <div class="row-2">
-            <div><label>Data</label><input id="eq-data" type="date" /></div>
-            <div><label>Horário</label><input id="eq-hora" type="time" value="09:00" /></div>
-          </div>
-
-          <label>Telefone WhatsApp (opcional, p/ abrir conversa direta)</label>
-          <input id="eq-telefone" placeholder="Ex: 351912345678" />
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-            <button class="btn" onclick="criarChamadaEGerarMensagem()">Criar Chamada & Gerar Links</button>
-          </div>
-
-          <label style="margin-top:16px;">Mensagem Pronta para WhatsApp</label>
-          <textarea id="eq-mensagem" rows="12" readonly></textarea>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="btn secondary sm" onclick="copiarMensagemEquipa()">Copiar Mensagem</button>
-            <button class="btn sm" onclick="abrirWhatsAppEquipa()">Abrir no WhatsApp</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Respostas da Equipa</h2>
-          </div>
-          <div id="lista-chamadas-equipa"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- PROJETOS EM ABERTO -->
     <section id="tab-projetos" class="tab-panel">
       <div class="card">
@@ -869,6 +567,7 @@
             <thead>
               <tr>
                 <th>Projeto</th>
+                <th>Equipa</th>
                 <th>Financeiro & Prazo</th>
                 <th>Etapas (Conclusão Automática)</th>
                 <th>Ações</th>
@@ -897,6 +596,7 @@
             <thead>
               <tr>
                 <th>Projeto</th>
+                <th>Equipa</th>
                 <th>Valores & Datas</th>
                 <th>Estado</th>
                 <th>Ações</th>
@@ -924,18 +624,9 @@
         </div>
 
         <div class="grid-3" style="margin-bottom:10px;">
-          <div class="card" style="background:var(--bg);">
-            <div class="kpi-label">Faturação (<span id="lbl-mes-fat">—</span>)</div>
-            <div class="kpi-val pos" id="fin-mes-fat">0,00 €</div>
-          </div>
-          <div class="card" style="background:var(--bg);">
-            <div class="kpi-label">Despesas (<span id="lbl-mes-desp">—</span>)</div>
-            <div class="kpi-val neg" id="fin-mes-desp">0,00 €</div>
-          </div>
-          <div class="card" style="background:var(--bg);">
-            <div class="kpi-label">Lucro Líquido (<span id="lbl-mes-lucro">—</span>)</div>
-            <div class="kpi-val" id="fin-mes-lucro">0,00 €</div>
-          </div>
+          <div class="card" style="background:var(--bg);"><div class="kpi-label">Faturação (<span id="lbl-mes-fat">—</span>)</div><div class="kpi-val pos" id="fin-mes-fat">0,00 €</div></div>
+          <div class="card" style="background:var(--bg);"><div class="kpi-label">Despesas (<span id="lbl-mes-desp">—</span>)</div><div class="kpi-val neg" id="fin-mes-desp">0,00 €</div></div>
+          <div class="card" style="background:var(--bg);"><div class="kpi-label">Lucro Líquido (<span id="lbl-mes-lucro">—</span>)</div><div class="kpi-val" id="fin-mes-lucro">0,00 €</div></div>
         </div>
 
         <div class="month-chips" id="month-chips"></div>
@@ -947,13 +638,7 @@
           <label>Descrição</label>
           <input id="trx-desc" placeholder="Ex: Gasolina, Alojamento, Fatura Cliente" />
           <div class="row-2">
-            <div>
-              <label>Tipo</label>
-              <select id="trx-tipo">
-                <option value="Despesa">Despesa</option>
-                <option value="Receita">Receita</option>
-              </select>
-            </div>
+            <div><label>Tipo</label><select id="trx-tipo"><option value="Despesa">Despesa</option><option value="Receita">Receita</option></select></div>
             <div><label>Valor (€)</label><input id="trx-valor" type="number" step="0.01" min="0" /></div>
           </div>
           <div class="row-2">
@@ -1009,7 +694,6 @@
     </section>
   </main>
 
-  <!-- MODAL CONFIRMAÇÃO / AÇÕES -->
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal-card">
       <h3 id="modal-title" style="margin-top:0;">Confirmar</h3>
@@ -1022,7 +706,6 @@
     </div>
   </div>
 
-  <!-- OVERLAY PDF -->
   <div id="pdf-overlay" onclick="if(event.target===this)fecharPdfOverlay()">
     <div>
       <div id="pdf-sheet">
@@ -1089,6 +772,8 @@
     const DEFAULT_PIN = '3235';
     let PIN_MODE = 'unlock';
 
+    const MEMBROS_EQUIPA = ['Adão', 'Ruben', 'Krekke'];
+
     const CATEGORIAS = [
       'Videoclipes',
       'Eventos',
@@ -1104,171 +789,154 @@
       'Videoclipes': {
         prazoBase: 20, plano: '50_reserva_50_sessao',
         packs: [
-          { id: 'vc-eco', nome: 'Pack Eco (4h, Teaser)', preco: 340, fotos: false, edicao: true },
-          { id: 'vc-classico', nome: 'Pack Clássico (6h, 40 fotos, Teaser)', preco: 375, fotos: true, edicao: true },
-          { id: 'vc-premium', nome: 'Pack Premium (8h, 100 fotos, Reels BTS)', preco: 500, fotos: true, edicao: true },
-          { id: 'vc-studio', nome: 'Pack Studio / Performance (5h, 25 fotos)', preco: 420, fotos: true, edicao: true },
-          { id: 'vc-cinema', nome: 'Pack Cinema 2 Dias (12h, 120 fotos, Making Of)', preco: 780, fotos: true, edicao: true }
+          { id: 'vc-eco', nome: 'Pack Eco (4K, 4h, 2 holofotes, 4 cenários, Teaser)', preco: 340, fotos: false, edicao: true },
+          { id: 'vc-classico', nome: 'Pack Clássico (4K, 6h, 40 fotos, 2 holofotes, 5 cenários, Teaser)', preco: 375, fotos: true, edicao: true },
+          { id: 'vc-premium', nome: 'Pack Premium (4K, 8h, 100 fotos, 4 holofotes, 6+ cenários, Reels BTS, Teaser)', preco: 500, fotos: true, edicao: true },
+          { id: 'vc-multi-eco', nome: 'Pack Multi Eco (4 videoclipes 4K, 4 dias, 15 fotos/cada, 4 teasers)', preco: 1250, fotos: true, edicao: true },
+          { id: 'vc-multi-classico', nome: 'Pack Multi Clássico (6 videoclipes 4K, 6 dias, 60 fotos/cada, 6 teasers)', preco: 2000, fotos: true, edicao: true },
+          { id: 'vc-multi-premium', nome: 'Pack Multi Premium (8 videoclipes 4K, 8 dias, 100 fotos/cada, 8 teasers, 8 Reels BTS)', preco: 3600, fotos: true, edicao: true }
         ],
         extras: [
           { id: 'fumo', nome: 'Máquina de Fumo', preco: 25 },
-          { id: 'haze', nome: 'Hazer Profissional', preco: 35 },
           { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
-          { id: 'drone', nome: 'Drone', preco: 100 },
-          { id: 'fpv', nome: 'Drone FPV', preco: 140 },
-          { id: 'reels-bts', nome: 'Reels BTS', preco: 50 },
-          { id: 'legendas', nome: 'Legendas / Lyrics', preco: 20 },
-          { id: 'color-extra', nome: 'Color Grading Avançado', preco: 45 },
-          { id: 'iluminacao', nome: 'Kit Iluminação Extra', preco: 55 },
-          { id: 'gimbal-op', nome: '2.º Operador / Câmara', preco: 120 },
-          { id: 'teleprompter', nome: 'Teleprompter / Monitor Diretor', preco: 35 },
-          { id: 'storyboard', nome: 'Storyboard & Decupagem', preco: 60 }
+          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
+          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 },
+          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
+          { id: 'reels-bts', nome: 'Reels BTS (20-30 seg)', preco: 50 },
+          { id: 'video-bts', nome: 'Vídeo BTS (YT/Insta)', preco: 130 },
+          { id: 'legendas', nome: 'Legendas (por vídeo)', preco: 20 }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (20 dias úteis após pago 100%)', dias: 20, preco: 0 },
-          { id: '15d', nome: '15 dias úteis após pago 100%', dias: 15, preco: 35 },
-          { id: '10d', nome: '10 dias úteis após pago 100%', dias: 10, preco: 60 },
-          { id: '5d', nome: '5 dias úteis após pago 100%', dias: 5, preco: 100 }
+          { id: 'std', nome: 'Padrão (20 dias úteis)', dias: 20, preco: 0 },
+          { id: '10d', nome: 'Em 10 dias úteis', dias: 10, preco: 60 },
+          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 100 }
         ]
       },
       'Eventos': {
         prazoBase: 15, plano: '50_reserva_50_sessao',
-        packs: [
-          { id: 'ev-base', nome: 'Cobertura Base (4h)', preco: 280, fotos: true, edicao: true },
-          { id: 'ev-medio', nome: 'Cobertura Intermédia (6h + Highlight)', preco: 410, fotos: true, edicao: true },
-          { id: 'ev-full', nome: 'Cobertura Completa (8h + Reels)', preco: 520, fotos: true, edicao: true },
-          { id: 'ev-corp', nome: 'Evento Corporativo / Conferência (Dia)', preco: 650, fotos: true, edicao: true },
-          { id: 'ev-festival', nome: 'Festival / Gala Multi-Câmara', preco: 980, fotos: true, edicao: true }
-        ],
+        packs: [{ id: 'ev-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true }],
         extras: [
-          { id: 'hora-extra', nome: 'Hora Extra', preco: 45 },
-          { id: 'drone', nome: 'Drone', preco: 100 },
-          { id: 'reels-bts', nome: 'Reels Entrega Rápida (24h)', preco: 50 },
-          { id: 'galeria-extra', nome: 'Galeria Extra (+100 fotos)', preco: 40 },
-          { id: 'audio-mesa', nome: 'Captação Áudio de Mesa', preco: 35 },
-          { id: 'segundo-op', nome: '2.º Operador', preco: 120 },
-          { id: 'livestream', nome: 'Suporte Livestream / Captura', preco: 150 }
+          { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
+          { id: 'drone', nome: 'Drone', preco: 100 }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis após pago 100%)', dias: 15, preco: 0 },
-          { id: '10d', nome: '10 dias úteis após pago 100%', dias: 10, preco: 30 },
-          { id: '5d', nome: '5 dias úteis após pago 100%', dias: 5, preco: 60 }
+          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
+          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 60 }
         ]
       },
       'Marcas & Negócios (Pontual)': {
         prazoBase: 15, plano: '50_reserva_50_sessao',
         packs: [
-          { id: 'mn-basico', nome: 'Pack Básico (2h, 15 fotos)', preco: 180, fotos: true, edicao: true },
-          { id: 'mn-prime', nome: 'Pack Prime (3h, 30-60 fotos)', preco: 200, fotos: true, edicao: true },
-          { id: 'mn-elite', nome: 'Pack Elite (6h, 50-90 fotos)', preco: 260, fotos: true, edicao: true },
-          { id: 'mn-ugc', nome: 'Pack UGC / Produto (3 Reels + 20 fotos)', preco: 240, fotos: true, edicao: true },
-          { id: 'mn-campanha', nome: 'Campanha Comercial Completa', preco: 590, fotos: true, edicao: true }
+          { id: 'mn-basico', nome: 'Pack Básico (1 vídeo 30-60s, 2h, 15 fotos, 2 holofotes)', preco: 180, fotos: true, edicao: true },
+          { id: 'mn-prime', nome: 'Pack Prime (1 vídeo 30-60s, 3h, 30-60 fotos, 2 holofotes)', preco: 200, fotos: true, edicao: true },
+          { id: 'mn-elite', nome: 'Pack Elite (1 vídeo 30-60s, 6h, 50-90 fotos, 2 holofotes)', preco: 260, fotos: true, edicao: true }
         ],
         extras: [
-          { id: 'templates', nome: 'Templates Redes (cada)', preco: 15 },
-          { id: 'drone', nome: 'Drone', preco: 100 },
-          { id: 'legendas', nome: 'Legendas / Hook Design', preco: 15 },
-          { id: 'reel-extra', nome: 'Reel Extra', preco: 45 },
-          { id: 'moodboard', nome: 'Direção Criativa / Moodboard', preco: 50 },
-          { id: 'formatos-ads', nome: 'Adaptações Ads (9:16 + 1:1 + 16:9)', preco: 65 }
+          { id: 'fumo', nome: 'Máquina de Fumo', preco: 25 },
+          { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
+          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
+          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 },
+          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
+          { id: 'templates', nome: 'Templates para Redes (cada)', preco: 15 },
+          { id: 'video-bts', nome: 'Vídeo BTS (YT/Insta)', preco: 130 },
+          { id: 'legendas', nome: 'Legendas (por vídeo)', preco: 15 }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis após pago 100%)', dias: 15, preco: 0 },
-          { id: '5d', nome: '5 dias úteis após pago 100%', dias: 5, preco: 60 }
+          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
+          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 60 },
+          { id: '1d', nome: 'No dia seguinte', dias: 1, preco: 100 }
         ]
       },
       'Marcas & Negócios (Mensal)': {
         prazoBase: 0, plano: 'mensal',
         packs: [
-          { id: 'mns-eco', nome: 'Eco Mensal (10 publ.)', preco: 345, fotos: true, edicao: true },
-          { id: 'mns-classico', nome: 'Clássico Mensal (16 publ.)', preco: 525, fotos: true, edicao: true },
-          { id: 'mns-premium', nome: 'Premium Mensal (24 publ.)', preco: 795, fotos: true, edicao: true },
-          { id: 'mns-creator', nome: 'Creator Mensal (8 Reels + 30 fotos)', preco: 620, fotos: true, edicao: true },
-          { id: 'mns-scale', nome: 'Scale Mensal (36 publ. + Campanha)', preco: 1120, fotos: true, edicao: true }
+          { id: 'mns-eco', nome: 'Pack Eco (10 publ./mês, 1 visita até 8h)', preco: 345, fotos: true, edicao: true },
+          { id: 'mns-classico', nome: 'Pack Clássico (16 publ./mês, 2 visitas até 8h/dia)', preco: 525, fotos: true, edicao: true },
+          { id: 'mns-premium', nome: 'Pack Premium (24 publ./mês, 4 visitas até 8h/dia)', preco: 795, fotos: true, edicao: true }
         ],
         extras: [
-          { id: 'redes', nome: 'Gestão Redes (/mês)', preco: 50 },
-          { id: 'ads', nome: 'Meta Ads (/mês)', preco: 40 },
-          { id: 'relatorio', nome: 'Relatório Mensal & Estratégia', preco: 35 },
-          { id: 'captacao-extra', nome: 'Sessão Extra Captação', preco: 120 },
-          { id: 'tiktok-ads', nome: 'TikTok / Shorts Ads (/mês)', preco: 45 }
+          { id: 'redes', nome: 'Gestão de Redes Sociais (/mês)', preco: 50 },
+          { id: 'ads', nome: 'Planeamento de Meta Ads (/mês)', preco: 40 }
         ],
         urgencias: [{ id: 'std', nome: 'Contínuo mensal', dias: 0, preco: 0 }]
       },
       'Shows': {
         prazoBase: 15, plano: '50_reserva_50_sessao',
         packs: [
-          { id: 'sh-eco', nome: 'Pack Eco (1 show)', preco: 230, fotos: true, edicao: true },
-          { id: 'sh-duo', nome: 'Pack Duo (2 shows)', preco: 380, fotos: true, edicao: true },
-          { id: 'sh-premium', nome: 'Pack Premium (3 shows)', preco: 500, fotos: true, edicao: true },
-          { id: 'sh-tour', nome: 'Pack Tour / Festival (Aftermovie + Fotos)', preco: 720, fotos: true, edicao: true }
+          { id: 'sh-eco', nome: 'Pack Eco (1 show, 1 dia, 1 Reels, 50 fotos)', preco: 230, fotos: true, edicao: true },
+          { id: 'sh-classico', nome: 'Pack Clássico (2 shows, 2 dias, 2 Reels, 120 fotos)', preco: 370, fotos: true, edicao: true },
+          { id: 'sh-premium', nome: 'Pack Premium (3 shows, 3 dias, 3 Reels, 190 fotos)', preco: 500, fotos: true, edicao: true }
         ],
         extras: [
-          { id: 'drone', nome: 'Drone', preco: 100 },
-          { id: 'reels-bts', nome: 'Reels BTS', preco: 50 },
-          { id: 'backstage', nome: 'Acesso Backstage / Camarins', preco: 40 },
-          { id: 'multi-cam', nome: 'Multi-Câmara / Áudio Linha', preco: 90 },
-          { id: 'press-kit', nome: 'Press Kit Fotográfico (24h)', preco: 55 }
+          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
+          { id: 'reels-bts', nome: 'Reels BTS (20-35 seg)', preco: 50 },
+          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
+          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis após pago 100%)', dias: 15, preco: 0 },
-          { id: '5d', nome: '5 dias úteis após pago 100%', dias: 5, preco: 45 }
+          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
+          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 45 },
+          { id: '2d', nome: 'Em 2 dias úteis', dias: 2, preco: 80 },
+          { id: '1d', nome: 'No dia seguinte', dias: 1, preco: 120 }
         ]
       },
       'Casamentos': {
         prazoBase: 90, plano: '30_50_20',
         packs: [
-          { id: 'cs-retrato', nome: 'Foto - Pack Retrato', preco: 550, fotos: true, edicao: false },
-          { id: 'cs-filme', nome: 'Vídeo - Pack Filme', preco: 900, fotos: false, edicao: true },
-          { id: 'cs-historia', nome: 'Conjunto - Pack História', preco: 1950, fotos: true, edicao: true },
-          { id: 'cs-editorial', nome: 'Editorial / Destination (2 Dias + Álbum)', preco: 2650, fotos: true, edicao: true }
+          { id: 'cs-retrato', nome: 'Foto - Pack Retrato (1 fotógrafo, 6-8h, 300-400 fotos)', preco: 550, fotos: true, edicao: false },
+          { id: 'cs-album', nome: 'Foto - Pack Albúm (2 fotógrafos, 8-12h, 450-600 fotos + álbum 15)', preco: 800, fotos: true, edicao: false },
+          { id: 'cs-sequencia', nome: 'Vídeo - Pack Sequência (1 videógrafo, 6-8h, highlight 2-3m)', preco: 650, fotos: false, edicao: true },
+          { id: 'cs-filme', nome: 'Vídeo - Pack Filme (2 videógrafos, 8-12h, reels + highlight 4-8m)', preco: 900, fotos: false, edicao: true },
+          { id: 'cs-capitulo', nome: 'Conjunto - Pack Capítulo (1 foto + 1 vídeo, 8-10h, 400-500 fotos, álbum 15, 5 reels)', preco: 1350, fotos: true, edicao: true },
+          { id: 'cs-historia', nome: 'Conjunto - Pack História (1 foto + 1 vídeo + 1 híbrido, 10-14h, 500-650 fotos, álbum 30)', preco: 1950, fotos: true, edicao: true }
         ],
         extras: [
-          { id: 'album', nome: 'Álbum Premium', preco: 160 },
-          { id: 'mini-albuns', nome: 'Mini-Álbuns Pais (par)', preco: 95 },
-          { id: 'drone', nome: 'Drone', preco: 150 },
-          { id: 'reels', nome: '5 Reels', preco: 100 },
-          { id: 'teaser-48h', nome: 'Teaser 48h', preco: 120 },
-          { id: 'pre-casamento', nome: 'Sessão Pré-Casamento', preco: 220 },
-          { id: 'pos-casamento', nome: 'Sessão Pós-Casamento', preco: 200 }
+          { id: 'hora-extra-foto', nome: 'Hora Extra Foto (/h)', preco: 40 },
+          { id: 'pre-casamento-foto', nome: 'Sessão Fotos Pré-Casamento', preco: 180 },
+          { id: 'pen-usb', nome: 'Pen USB Personalizada', preco: 25 },
+          { id: 'album-15', nome: 'Álbum (15 fotos)', preco: 140 },
+          { id: 'album-30', nome: 'Álbum (30 fotos)', preco: 180 },
+          { id: 'fotografo-extra', nome: 'Fotógrafo Extra', preco: 200 },
+          { id: 'hora-extra-video', nome: 'Hora Extra Vídeo (/h)', preco: 70 },
+          { id: 'pre-casamento-video', nome: 'Sessão Vídeo Pré-Casamento', preco: 180 },
+          { id: 'reels-5', nome: '5 Reels (20/45 segs)', preco: 100 },
+          { id: 'drone', nome: 'Drone (dependente do local)', preco: 150 },
+          { id: 'video-documentario', nome: 'Vídeo Documentário', preco: 520 },
+          { id: 'videografo-extra', nome: 'Videógrafo Extra', preco: 200 }
         ],
-        urgencias: [
-          { id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 },
-          { id: '45d', nome: '45 dias úteis após pago 100%', dias: 45, preco: 150 }
-        ]
+        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 }]
       },
       'Batizados': {
         prazoBase: 90, plano: '50_reserva_50_antes',
         packs: [
-          { id: 'bt-bencao', nome: 'Foto - Pack Benção', preco: 300, fotos: true, edicao: false },
-          { id: 'bt-filme', nome: 'Vídeo - Pack Memória', preco: 520, fotos: false, edicao: true },
-          { id: 'bt-tesouro', nome: 'Conjunto - Pack Tesouro', preco: 1250, fotos: true, edicao: true }
+          { id: 'bt-bencao', nome: 'Foto - Pack Benção (1 fotógrafo, 2-3h, 180-250 fotos)', preco: 300, fotos: true, edicao: false },
+          { id: 'bt-luz', nome: 'Foto - Pack Luz (2 fotógrafos, 4-6h, 250-400 fotos + álbum 15)', preco: 450, fotos: true, edicao: false },
+          { id: 'bt-raiz', nome: 'Vídeo - Pack Raíz (1 videógrafo, 2-3h, highlight 2-3m)', preco: 400, fotos: false, edicao: true },
+          { id: 'bt-filme', nome: 'Vídeo - Pack Filme (2 videógrafos, 4-6h, reels + highlight 3-5m)', preco: 550, fotos: false, edicao: true },
+          { id: 'bt-presente', nome: 'Conjunto - Pack Presente (1 foto + 1 vídeo, até 5h, 200-400 fotos, álbum 15)', preco: 750, fotos: true, edicao: true },
+          { id: 'bt-tesouro', nome: 'Conjunto - Pack Tesouro (1 foto + 1 vídeo + 1 híbrido, até 8h, 300-500 fotos, álbum 30)', preco: 1250, fotos: true, edicao: true }
         ],
         extras: [
-          { id: 'album', nome: 'Álbum', preco: 140 },
-          { id: 'drone', nome: 'Drone', preco: 100 },
-          { id: 'reels', nome: '2 Reels', preco: 65 },
-          { id: 'convite-digital', nome: 'Convite / Agradecimento Digital', preco: 30 },
-          { id: 'copias-familia', nome: 'Conjunto Cópias Família', preco: 45 }
+          { id: 'hora-extra-foto', nome: 'Hora Extra Foto (/h)', preco: 40 },
+          { id: 'pre-batismo-foto', nome: 'Sessão Fotos Pré-Batismo', preco: 180 },
+          { id: 'pen-usb', nome: 'Pen USB Personalizada', preco: 25 },
+          { id: 'album-15', nome: 'Álbum (15 fotos)', preco: 140 },
+          { id: 'album-30', nome: 'Álbum (30 fotos)', preco: 180 },
+          { id: 'fotografo-extra', nome: 'Fotógrafo Extra', preco: 150 },
+          { id: 'hora-extra-video', nome: 'Hora Extra Vídeo (/h)', preco: 70 },
+          { id: 'pre-batismo-video', nome: 'Sessão Vídeo Pré-Batismo', preco: 180 },
+          { id: 'reels-5', nome: '5 Reels (20/45 segs)', preco: 100 },
+          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
+          { id: 'video-cerimonia', nome: 'Vídeo Cerimónia', preco: 120 },
+          { id: 'videografo-extra', nome: 'Videógrafo Extra', preco: 150 }
         ],
-        urgencias: [
-          { id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 },
-          { id: '30d', nome: '30 dias úteis após pago 100%', dias: 30, preco: 80 }
-        ]
+        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 }]
       },
       'Outros': {
         prazoBase: 15, plano: '50_reserva_50_sessao',
-        packs: [
-          { id: 'out-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true },
-          { id: 'out-sessao', nome: 'Sessão Avulsa (2h)', preco: 160, fotos: true, edicao: true },
-          { id: 'out-podcast', nome: 'Podcast / Entrevista (2h, Multi-Cam)', preco: 260, fotos: false, edicao: true }
-        ],
-        extras: [
-          { id: 'extra-gen', nome: 'Equipamento / Suporte', preco: 50 },
-          { id: 'edicao-avulsa', nome: 'Pacote Edição Avulsa', preco: 80 },
-          { id: 'legendas-srt', nome: 'Legendas SRT / Tradução', preco: 25 }
-        ],
-        urgencias: [{ id: 'std', nome: 'Padrão (15 dias úteis após pago 100%)', dias: 15, preco: 0 }]
+        packs: [{ id: 'out-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true }],
+        extras: [],
+        urgencias: [{ id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 }]
       }
     };
 
@@ -1281,7 +949,6 @@
       despesasFixas: [],
       objetivos: [],
       catalogoOverrides: {},
-      chamadasEquipa: [],
       logoBase64: '',
       rates: { captacao: 55, edicao: 35, reel: 45, horizontal: 140, foto: 8 }
     };
@@ -1294,158 +961,30 @@
     let DIA_CALENDARIO = HOJE_ISO;
     let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 0, parcelas: '—', entregaTexto: '—' };
 
-    /* ================= EQUIPA (RSVP POR TOKEN) ================= */
-    const EQUIPA_MEMBROS = [
-      { key: 'adao', nome: 'Adão' },
-      { key: 'ruben', nome: 'Ruben' },
-      { key: 'krekke', nome: 'Krekke' }
-    ];
-
-    function gerarTokenChamada() {
-      const arr = new Uint8Array(8);
-      crypto.getRandomValues(arr);
-      return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    /* ================= EQUIPA POR PROJETO ================= */
+    function obterEquipaSelecionadaForm() {
+      return Array.from(document.querySelectorAll('.orc-equipa-chk:checked')).map(c => c.value);
     }
 
-    function buildRsvpUrl(call, memberKey, vote) {
-      return `${APPS_SCRIPT_API_URL}?action=rsvp&callId=${encodeURIComponent(call.id)}&token=${encodeURIComponent(call.token)}&member=${encodeURIComponent(memberKey)}&vote=${encodeURIComponent(vote)}`;
+    function renderBadgesEquipa(equipa) {
+      const list = Array.isArray(equipa) ? equipa : [];
+      if (!list.length) return '<span style="font-size:12px;color:var(--muted);">Só eu</span>';
+      return list.map(m => `<span class="badge crew">${m}</span>`).join('');
     }
 
-    function montarTextoWhatsApp(call) {
-      const linhas = [
-        `PLUG PROD. — Chamada de equipa`,
-        `Trabalho: ${call.projeto || 'Trabalho'}`,
-        `Data/Hora: ${call.dataHora}`,
-        call.local ? `Local: ${call.local}` : null,
-        ``,
-        `Confirma a tua disponibilidade (apenas resposta, sem acesso ao painel):`
-      ].filter(Boolean);
-
-      EQUIPA_MEMBROS.forEach(m => {
-        linhas.push(
-          ``,
-          `${m.nome}:`,
-          `• Posso: ${buildRsvpUrl(call, m.key, 'posso')}`,
-          `• Não posso: ${buildRsvpUrl(call, m.key, 'nao_posso')}`
-        );
-      });
-      return linhas.join('\n');
-    }
-
-    async function criarChamadaEGerarMensagem() {
-      const projeto = document.getElementById('eq-projeto').value.trim() || 'Trabalho';
-      const local = document.getElementById('eq-local').value.trim();
-      const data = document.getElementById('eq-data').value || HOJE_ISO;
-      const hora = document.getElementById('eq-hora').value || '09:00';
-
-      const call = {
-        id: 'call_' + Math.random().toString(36).slice(2, 9),
-        token: gerarTokenChamada(),
-        projeto,
-        local,
-        dataHora: `${data} às ${hora}`,
-        respostas: { adao: 'pendente', ruben: 'pendente', krekke: 'pendente' }
-      };
-
-      STATE.chamadasEquipa = STATE.chamadasEquipa || [];
-      STATE.chamadasEquipa.unshift(call);
+    async function toggleMembroProjeto(id, membro) {
+      const p = STATE.projetos.find(x => x.id === id);
+      if (!p) return;
+      const atual = Array.isArray(p.equipa) ? [...p.equipa] : [];
+      if (atual.includes(membro)) {
+        p.equipa = atual.filter(x => x !== membro);
+      } else {
+        p.equipa = [...atual, membro];
+      }
       persistLocal();
-
-      document.getElementById('eq-mensagem').value = montarTextoWhatsApp(call);
-      renderChamadasEquipa();
-      showToast('Chamada criada com token privado.');
-      await syncToCloud('saveTeamCall', call);
-    }
-
-    function verMensagemChamada(callId) {
-      const call = (STATE.chamadasEquipa || []).find(x => x.id === callId);
-      if (!call) return;
-      if (!call.token) {
-        call.token = gerarTokenChamada();
-        persistLocal();
-        syncToCloud('saveTeamCall', call);
-      }
-      document.getElementById('eq-mensagem').value = montarTextoWhatsApp(call);
-      showToast('Mensagem carregada.');
-    }
-
-    function copiarMensagemEquipa() {
-      const txt = document.getElementById('eq-mensagem').value;
-      if (!txt) return showToast('Gera uma chamada primeiro.');
-      navigator.clipboard?.writeText(txt);
-      showToast('Mensagem copiada.');
-    }
-
-    function abrirWhatsAppEquipa() {
-      const txt = document.getElementById('eq-mensagem').value;
-      if (!txt) return showToast('Gera uma chamada primeiro.');
-      const tel = (document.getElementById('eq-telefone').value || '').replace(/\D/g, '');
-      const url = tel
-        ? `https://wa.me/${tel}?text=${encodeURIComponent(txt)}`
-        : `https://wa.me/?text=${encodeURIComponent(txt)}`;
-      window.open(url, '_blank');
-    }
-
-    function badgeResposta(val) {
-      if (val === 'posso') return '<span class="badge done">Posso</span>';
-      if (val === 'nao_posso') return '<span class="badge abandoned">Não posso</span>';
-      return '<span class="badge">Pendente</span>';
-    }
-
-    function renderChamadasEquipa() {
-      const list = STATE.chamadasEquipa || [];
-      const badge = document.getElementById('badge-equipa');
-      if (badge) badge.textContent = list.length;
-
-      const el = document.getElementById('lista-chamadas-equipa');
-      if (!el) return;
-      if (!list.length) {
-        el.innerHTML = '<p style="font-size:13px;color:var(--muted);">Ainda não há chamadas enviadas.</p>';
-        return;
-      }
-
-      el.innerHTML = list.map(c => `
-        <div class="saved-item">
-          <div class="saved-top">
-            <div>
-              <strong>${c.projeto}</strong>
-              <div style="font-size:12px;color:var(--muted);">${c.dataHora}${c.local ? ' · ' + c.local : ''}</div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn secondary sm" onclick="verMensagemChamada('${c.id}')">Ver Msg</button>
-              <button class="btn danger sm" onclick="apagarChamadaEquipa('${c.id}')">×</button>
-            </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;">
-            <div>Adão: ${badgeResposta(c.respostas?.adao)}</div>
-            <div>Ruben: ${badgeResposta(c.respostas?.ruben)}</div>
-            <div>Krekke: ${badgeResposta(c.respostas?.krekke)}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function apagarChamadaEquipa(callId) {
-      STATE.chamadasEquipa = (STATE.chamadasEquipa || []).filter(c => c.id !== callId);
-      persistLocal();
-      renderChamadasEquipa();
-      await syncToCloud('deleteTeamCall', { id: callId });
-    }
-
-    async function atualizarEstadoEquipa() {
-      try {
-        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const cloud = await res.json();
-        if (Array.isArray(cloud.chamadasEquipa)) {
-          STATE.chamadasEquipa = cloud.chamadasEquipa;
-          persistLocal();
-          renderChamadasEquipa();
-          showToast('Respostas atualizadas.');
-        }
-      } catch {
-        showToast('Não foi possível atualizar agora.');
-      }
+      renderProjetos();
+      renderCalendario();
+      await syncToCloud('updateProject', p);
     }
 
     /* ================= TABELAS DE PREÇOS ================= */
@@ -1463,14 +1002,8 @@
         if (!base || !ov) return;
 
         const target = CATALOGO[cat];
-        target.packs = base.packs.map(p => ({
-          ...p,
-          preco: ov.packs && ov.packs[p.id] !== undefined ? Number(ov.packs[p.id]) : p.preco
-        }));
-        target.extras = base.extras.map(e => ({
-          ...e,
-          preco: ov.extras && ov.extras[e.id] !== undefined ? Number(ov.extras[e.id]) : e.preco
-        }));
+        target.packs = base.packs.map(p => ({ ...p, preco: ov.packs && ov.packs[p.id] !== undefined ? Number(ov.packs[p.id]) : p.preco }));
+        target.extras = base.extras.map(e => ({ ...e, preco: ov.extras && ov.extras[e.id] !== undefined ? Number(ov.extras[e.id]) : e.preco }));
         target.urgencias = base.urgencias.map(u => ({
           ...u,
           dias: ov.urgencias?.[u.id]?.dias !== undefined ? Number(ov.urgencias[u.id].dias) : u.dias,
@@ -1493,17 +1026,11 @@
       const cfg = CATALOGO[cat] || CATALOGO['Outros'];
 
       document.getElementById('tbl-precos-packs').innerHTML = cfg.packs.map(p => `
-        <tr>
-          <td><strong>${p.nome}</strong></td>
-          <td><input type="number" step="0.5" min="0" class="preco-pack-input" data-id="${p.id}" value="${Number(p.preco) || 0}" /></td>
-        </tr>
+        <tr><td><strong>${p.nome}</strong></td><td><input type="number" step="0.5" min="0" class="preco-pack-input" data-id="${p.id}" value="${Number(p.preco) || 0}" /></td></tr>
       `).join('');
 
       document.getElementById('tbl-precos-extras').innerHTML = cfg.extras.map(e => `
-        <tr>
-          <td>${e.nome}</td>
-          <td><input type="number" step="0.5" min="0" class="preco-extra-input" data-id="${e.id}" value="${Number(e.preco) || 0}" /></td>
-        </tr>
+        <tr><td>${e.nome}</td><td><input type="number" step="0.5" min="0" class="preco-extra-input" data-id="${e.id}" value="${Number(e.preco) || 0}" /></td></tr>
       `).join('');
 
       document.getElementById('tbl-precos-urgencias').innerHTML = cfg.urgencias.map(u => `
@@ -1520,12 +1047,8 @@
       STATE.catalogoOverrides = STATE.catalogoOverrides || {};
       STATE.catalogoOverrides[cat] = STATE.catalogoOverrides[cat] || { packs: {}, extras: {}, urgencias: {} };
 
-      document.querySelectorAll('.preco-pack-input').forEach(inp => {
-        STATE.catalogoOverrides[cat].packs[inp.dataset.id] = Math.max(0, Number(inp.value) || 0);
-      });
-      document.querySelectorAll('.preco-extra-input').forEach(inp => {
-        STATE.catalogoOverrides[cat].extras[inp.dataset.id] = Math.max(0, Number(inp.value) || 0);
-      });
+      document.querySelectorAll('.preco-pack-input').forEach(inp => { STATE.catalogoOverrides[cat].packs[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
+      document.querySelectorAll('.preco-extra-input').forEach(inp => { STATE.catalogoOverrides[cat].extras[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
       document.querySelectorAll('.urg-dias-input').forEach(inp => {
         const id = inp.dataset.id;
         const preco = Number(document.querySelector(`.urg-preco-input[data-id="${id}"]`)?.value) || 0;
@@ -1567,20 +1090,18 @@
       await syncToCloud('saveCatalogOverrides', {});
     }
 
-    /* ================= PIN (3235 por defeito, sempre pedido ao abrir) ================= */
+    /* ================= PIN ================= */
     async function hashPin(pin) {
       const enc = new TextEncoder().encode(pin);
       const buf = await crypto.subtle.digest('SHA-256', enc);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-
     async function garantirPinPadrao() {
       if (!localStorage.getItem(PIN_STORAGE_KEY)) {
         const h = await hashPin(DEFAULT_PIN);
         localStorage.setItem(PIN_STORAGE_KEY, h);
       }
     }
-
     function mostrarEcraPin(modo, allowCancel = false) {
       PIN_MODE = modo;
       const screen = document.getElementById('pin-lock-screen');
@@ -1596,137 +1117,74 @@
       logo.src = STATE.logoBase64 || DEFAULT_LOGO_URL;
       logo.onerror = () => { logo.style.display = 'none'; };
       logo.style.display = 'block';
-
-      err.textContent = '';
-      pinInput.value = '';
-      confirmInput.value = '';
+      err.textContent = ''; pinInput.value = ''; confirmInput.value = '';
 
       if (modo === 'setup') {
-        title.textContent = 'Alterar PIN';
-        sub.textContent = 'Escolhe um novo PIN numérico de 4 a 8 dígitos.';
-        confirmInput.style.display = 'block';
-        submitBtn.textContent = 'Guardar PIN';
+        title.textContent = 'Alterar PIN'; sub.textContent = 'Escolhe um novo PIN numérico de 4 a 8 dígitos.';
+        confirmInput.style.display = 'block'; submitBtn.textContent = 'Guardar PIN';
         cancelBtn.style.display = allowCancel ? 'inline-flex' : 'none';
       } else {
-        title.textContent = 'Acesso Restrito';
-        sub.textContent = 'Introduz o PIN para desbloquear.';
-        confirmInput.style.display = 'none';
-        submitBtn.textContent = 'Desbloquear';
-        cancelBtn.style.display = 'none';
+        title.textContent = 'Acesso Restrito'; sub.textContent = 'Introduz o PIN para desbloquear.';
+        confirmInput.style.display = 'none'; submitBtn.textContent = 'Desbloquear'; cancelBtn.style.display = 'none';
       }
-
-      document.body.classList.add('locked');
-      screen.classList.add('open');
-      setTimeout(() => pinInput.focus(), 50);
+      document.body.classList.add('locked'); screen.classList.add('open'); setTimeout(() => pinInput.focus(), 50);
     }
-
-    function cancelarSetupPin() {
-      document.getElementById('pin-lock-screen').classList.remove('open');
-      document.body.classList.remove('locked');
-    }
-
+    function cancelarSetupPin() { document.getElementById('pin-lock-screen').classList.remove('open'); document.body.classList.remove('locked'); }
     async function submeterPin() {
       const pin = document.getElementById('pin-input').value.trim();
       const err = document.getElementById('pin-error');
-
-      if (!/^\d{4,8}$/.test(pin)) {
-        err.textContent = 'O PIN deve ter entre 4 e 8 dígitos.';
-        return;
-      }
-
+      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'O PIN deve ter entre 4 e 8 dígitos.'; return; }
       if (PIN_MODE === 'setup') {
         const conf = document.getElementById('pin-confirm-input').value.trim();
-        if (pin !== conf) {
-          err.textContent = 'Os PINs não coincidem.';
-          return;
-        }
-        const h = await hashPin(pin);
-        localStorage.setItem(PIN_STORAGE_KEY, h);
-        document.getElementById('pin-lock-screen').classList.remove('open');
-        document.body.classList.remove('locked');
-        showToast('PIN atualizado.');
-        return;
+        if (pin !== conf) { err.textContent = 'Os PINs não coincidem.'; return; }
+        localStorage.setItem(PIN_STORAGE_KEY, await hashPin(pin));
+        cancelarSetupPin(); showToast('PIN atualizado.'); return;
       }
-
       const savedHash = localStorage.getItem(PIN_STORAGE_KEY) || await hashPin(DEFAULT_PIN);
-      const enteredHash = await hashPin(pin);
-      if (enteredHash !== savedHash) {
-        err.textContent = 'PIN incorreto.';
-        return;
-      }
-
-      document.getElementById('pin-lock-screen').classList.remove('open');
-      document.body.classList.remove('locked');
-      showToast('Desbloqueado.');
+      if (await hashPin(pin) !== savedHash) { err.textContent = 'PIN incorreto.'; return; }
+      cancelarSetupPin(); showToast('Desbloqueado.');
     }
-
     function abrirConfigPin() { mostrarEcraPin('setup', true); }
     function bloquearApp() { mostrarEcraPin('unlock', false); }
 
-    /* ================= UTILITÁRIOS ================= */
-    function fmtEUR(v) {
-      return (Number(v) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    }
+    /* ================= UTILITÁRIOS & SYNC ================= */
+    function fmtEUR(v) { return (Number(v) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
     function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
-
     function addDiasUteis(dataISO, dias) {
       if (!dataISO || !dias) return null;
       const [y, m, d] = dataISO.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       let restantes = Number(dias);
-      while (restantes > 0) {
-        dt.setDate(dt.getDate() + 1);
-        const dow = dt.getDay();
-        if (dow !== 0 && dow !== 6) restantes--;
-      }
+      while (restantes > 0) { dt.setDate(dt.getDate() + 1); const dow = dt.getDay(); if (dow !== 0 && dow !== 6) restantes--; }
       return dt.toISOString().slice(0, 10);
     }
-
-    function setSyncPill(kind, text) {
-      const el = document.getElementById('sync-status');
-      el.className = 'sync-pill' + (kind ? ' ' + kind : '');
-      el.textContent = text;
-    }
-
-    /* ================= SINCRONIZAÇÃO COM RETRY + FILA ================= */
-    function loadQueue() {
-      try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; }
-    }
-    function saveQueue(q) {
-      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q));
-    }
+    function setSyncPill(kind, text) { const el = document.getElementById('sync-status'); el.className = 'sync-pill' + (kind ? ' ' + kind : ''); el.textContent = text; }
+    function loadQueue() { try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; } }
+    function saveQueue(q) { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); }
 
     async function postComRetry(payload, tentativas = 3) {
       let ultimoErro = null;
       for (let i = 0; i < tentativas; i++) {
         try {
           await fetch(APPS_SCRIPT_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            method: 'POST', mode: 'no-cors', cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload)
           });
           return true;
-        } catch (err) {
-          ultimoErro = err;
-          await new Promise(r => setTimeout(r, 450 * (i + 1)));
-        }
+        } catch (err) { ultimoErro = err; await new Promise(r => setTimeout(r, 450 * (i + 1))); }
       }
       throw ultimoErro || new Error('Falha de rede');
     }
 
     async function syncToCloud(action, data) {
-      const item = { id: uid(), action, data, ts: Date.now() };
       const queue = loadQueue();
-      queue.push(item);
+      queue.push({ id: uid(), action, data, ts: Date.now() });
       saveQueue(queue);
       setSyncPill('warn', `● A sincronizar (${queue.length})...`);
       await flushSyncQueue();
@@ -1734,31 +1192,19 @@
 
     async function flushSyncQueue() {
       const queue = loadQueue();
-      if (!queue.length) {
-        setSyncPill('', '● Sincronizado');
-        return;
-      }
+      if (!queue.length) { setSyncPill('', '● Sincronizado'); return; }
       const restantes = [];
       for (const item of queue) {
-        try {
-          await postComRetry({ action: item.action, data: item.data }, 3);
-        } catch {
-          restantes.push(item);
-        }
+        try { await postComRetry({ action: item.action, data: item.data }, 3); }
+        catch { restantes.push(item); }
       }
       saveQueue(restantes);
-      if (restantes.length === 0) {
-        setSyncPill('', '● Sincronizado');
-      } else {
-        setSyncPill('err', `● Pendente (${restantes.length}) — clique p/ tentar`);
-      }
+      setSyncPill(restantes.length ? 'err' : '', restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado');
     }
 
     async function carregarEstadoInicial() {
       await garantirPinPadrao();
       mostrarEcraPin('unlock', false);
-      document.getElementById('eq-data').value = HOJE_ISO;
-
       try {
         const local = localStorage.getItem('plug_prod_state_v1');
         if (local) {
@@ -1767,12 +1213,7 @@
         }
       } catch (e) { console.warn(e); }
 
-      aplicarOverridesCatalogo();
-      renderLogo();
-      popularSelects();
-      aplicarRatesNosInputs();
-      onCategoriaChange();
-      renderTudo();
+      aplicarOverridesCatalogo(); renderLogo(); popularSelects(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
 
       try {
         setSyncPill('warn', '● A ligar à nuvem...');
@@ -1788,16 +1229,10 @@
               despesasFixas: cloud.despesasFixas || STATE.despesasFixas,
               objetivos: cloud.objetivos || STATE.objetivos,
               catalogoOverrides: cloud.catalogoOverrides || STATE.catalogoOverrides,
-              chamadasEquipa: cloud.chamadasEquipa || STATE.chamadasEquipa,
               logoBase64: cloud.logoBase64 || STATE.logoBase64,
               rates: { ...STATE.rates, ...(cloud.rates || {}) }
             };
-            aplicarOverridesCatalogo();
-            persistLocal();
-            renderLogo();
-            aplicarRatesNosInputs();
-            onCategoriaChange();
-            renderTudo();
+            aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
           }
         }
         await flushSyncQueue();
@@ -1807,43 +1242,25 @@
       }
     }
 
-    function persistLocal() {
-      localStorage.setItem('plug_prod_state_v1', JSON.stringify(STATE));
-    }
+    function persistLocal() { localStorage.setItem('plug_prod_state_v1', JSON.stringify(STATE)); }
 
     function renderLogo() {
-      const headerImg = document.getElementById('header-logo-img');
-      const headerFb = document.getElementById('header-logo-fallback');
-      const pdfImg = document.getElementById('pdf-logo-img');
-      const pdfTxt = document.getElementById('pdf-logo-text');
-      const pinImg = document.getElementById('pin-logo-img');
-
       const src = STATE.logoBase64 || DEFAULT_LOGO_URL;
-
-      headerImg.src = src;
-      headerImg.onload = () => { headerImg.style.display = 'block'; headerFb.style.display = 'none'; };
-      headerImg.onerror = () => { headerImg.style.display = 'none'; headerFb.style.display = 'inline-block'; };
-
-      pdfImg.src = src;
-      pdfImg.onload = () => { pdfImg.style.display = 'block'; pdfTxt.style.display = 'none'; };
-      pdfImg.onerror = () => { pdfImg.style.display = 'none'; pdfTxt.style.display = 'block'; };
-
-      pinImg.src = src;
-      pinImg.onload = () => { pinImg.style.display = 'block'; };
-      pinImg.onerror = () => { pinImg.style.display = 'none'; };
+      [['header-logo-img', 'header-logo-fallback'], ['pdf-logo-img', 'pdf-logo-text']].forEach(([imgId, fbId]) => {
+        const img = document.getElementById(imgId), fb = document.getElementById(fbId);
+        img.src = src;
+        img.onload = () => { img.style.display = 'block'; fb.style.display = 'none'; };
+        img.onerror = () => { img.style.display = 'none'; fb.style.display = 'inline-block'; };
+      });
+      const pinImg = document.getElementById('pin-logo-img');
+      pinImg.src = src; pinImg.onload = () => { pinImg.style.display = 'block'; }; pinImg.onerror = () => { pinImg.style.display = 'none'; };
     }
 
     function handleLogoUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        STATE.logoBase64 = reader.result;
-        persistLocal();
-        renderLogo();
-        showToast('Logótipo atualizado.');
-        await syncToCloud('saveLogo', { logoBase64: STATE.logoBase64 });
-      };
+      reader.onload = async () => { STATE.logoBase64 = reader.result; persistLocal(); renderLogo(); showToast('Logótipo atualizado.'); await syncToCloud('saveLogo', { logoBase64: STATE.logoBase64 }); };
       reader.readAsDataURL(file);
     }
 
@@ -1854,7 +1271,6 @@
       if (btn) btn.classList.add('active');
       if (tabId === 'calendario') renderCalendario();
       if (tabId === 'precos') renderTabelaPrecos();
-      if (tabId === 'equipa') atualizarEstadoEquipa();
     }
 
     /* ================= MODAL ================= */
@@ -1864,18 +1280,11 @@
       document.getElementById('modal-desc').textContent = desc || '';
       document.getElementById('modal-fields').innerHTML = fieldsHtml;
       const btn = document.getElementById('modal-confirm-btn');
-      btn.textContent = confirmText;
-      MODAL_CALLBACK = onConfirm;
-      btn.onclick = async () => {
-        if (MODAL_CALLBACK) await MODAL_CALLBACK();
-        fecharModal();
-      };
+      btn.textContent = confirmText; MODAL_CALLBACK = onConfirm;
+      btn.onclick = async () => { if (MODAL_CALLBACK) await MODAL_CALLBACK(); fecharModal(); };
       document.getElementById('modal-backdrop').classList.add('open');
     }
-    function fecharModal() {
-      document.getElementById('modal-backdrop').classList.remove('open');
-      MODAL_CALLBACK = null;
-    }
+    function fecharModal() { document.getElementById('modal-backdrop').classList.remove('open'); MODAL_CALLBACK = null; }
 
     /* ================= ORÇAMENTAÇÃO ================= */
     function popularSelects() {
@@ -1903,10 +1312,7 @@
         horizontal: Number(document.getElementById('rate-horizontal').value) || 0,
         foto: Number(document.getElementById('rate-foto').value) || 0
       };
-      persistLocal();
-      calcularOrcamento();
-      showToast('Rates gravados.');
-      await syncToCloud('saveRates', STATE.rates);
+      persistLocal(); calcularOrcamento(); showToast('Rates gravados.'); await syncToCloud('saveRates', STATE.rates);
     }
 
     function setModoOrcamento(modo) {
@@ -1921,10 +1327,8 @@
     function onCategoriaChange() {
       const cat = document.getElementById('orc-categoria').value;
       const cfg = CATALOGO[cat] || CATALOGO['Outros'];
-
       document.getElementById('orc-pack').innerHTML = cfg.packs.map(p => `<option value="${p.id}">${p.nome} — ${fmtEUR(p.preco)}</option>`).join('');
       document.getElementById('orc-urgencia').innerHTML = cfg.urgencias.map(u => `<option value="${u.id}" data-dias="${u.dias}" data-preco="${u.preco}">${u.nome}${u.preco ? ' (+' + fmtEUR(u.preco) + ')' : ''}</option>`).join('');
-
       document.getElementById('orc-extras-grid').innerHTML = cfg.extras.map(ex => `
         <div class="extra-item">
           <label><input type="checkbox" class="extra-chk" data-id="${ex.id}" data-nome="${ex.nome}" data-preco="${ex.preco}" onchange="calcularOrcamento()" /> ${ex.nome} (${fmtEUR(ex.preco)})</label>
@@ -1935,7 +1339,6 @@
       const selLanc = document.getElementById('orc-lancamento');
       const opt50 = selLanc.querySelector('option[value="reserva_50"]');
       const opt30 = selLanc.querySelector('option[value="reserva_30"]');
-
       if (cat === 'Casamentos') {
         if (opt50) opt50.disabled = true;
         if (opt30) opt30.disabled = false;
@@ -1944,7 +1347,6 @@
         if (opt50) opt50.disabled = false;
         if (selLanc.value === 'reserva_30') selLanc.value = 'reserva_50';
       }
-
       onPackChange();
     }
 
@@ -1965,18 +1367,10 @@
       const valor = Number(document.getElementById('livre-valor').value);
       if (!desc || !valor) return showToast('Preenche descrição e valor.');
       LINHAS_LIVRES.push({ id: uid(), desc, valor });
-      document.getElementById('livre-desc').value = '';
-      document.getElementById('livre-valor').value = '';
-      renderLinhasLivres();
-      calcularOrcamento();
+      document.getElementById('livre-desc').value = ''; document.getElementById('livre-valor').value = '';
+      renderLinhasLivres(); calcularOrcamento();
     }
-
-    function removerLinhaLivre(id) {
-      LINHAS_LIVRES = LINHAS_LIVRES.filter(l => l.id !== id);
-      renderLinhasLivres();
-      calcularOrcamento();
-    }
-
+    function removerLinhaLivre(id) { LINHAS_LIVRES = LINHAS_LIVRES.filter(l => l.id !== id); renderLinhasLivres(); calcularOrcamento(); }
     function renderLinhasLivres() {
       document.getElementById('lista-linhas-livres').innerHTML = LINHAS_LIVRES.map(l => `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;">
@@ -1989,45 +1383,26 @@
     function calcularOrcamento() {
       const cat = document.getElementById('orc-categoria').value;
       const cfg = CATALOGO[cat] || CATALOGO['Outros'];
-      const itens = [];
-      let subtotal = 0;
+      const itens = []; let subtotal = 0;
 
       if (MODO_ORCAMENTO === 'packs') {
         const pack = cfg.packs.find(p => p.id === document.getElementById('orc-pack').value) || cfg.packs[0];
         if (pack) { itens.push({ desc: pack.nome, valor: pack.preco }); subtotal += pack.preco; }
       } else {
-        const rCap = Number(document.getElementById('rate-captacao').value) || 0;
-        const rEdi = Number(document.getElementById('rate-edicao').value) || 0;
-        const rReel = Number(document.getElementById('rate-reel').value) || 0;
-        const rHor = Number(document.getElementById('rate-horizontal').value) || 0;
-        const rFoto = Number(document.getElementById('rate-foto').value) || 0;
-
-        const qCap = Number(document.getElementById('qtd-captacao').value) || 0;
-        const qEdi = Number(document.getElementById('qtd-edicao').value) || 0;
-        const qReel = Number(document.getElementById('qtd-reel').value) || 0;
-        const qHor = Number(document.getElementById('qtd-horizontal').value) || 0;
-        const qFoto = Number(document.getElementById('qtd-foto').value) || 0;
-
-        [
-          ['Captação', qCap, rCap, 'h'],
-          ['Edição', qEdi, rEdi, 'h'],
-          ['Reels', qReel, rReel, 'un'],
-          ['Vídeos Horizontais', qHor, rHor, 'un'],
-          ['Fotos Editadas', qFoto, rFoto, 'un']
-        ].forEach(([label, q, r, unit]) => {
+        const rCap = Number(document.getElementById('rate-captacao').value) || 0, rEdi = Number(document.getElementById('rate-edicao').value) || 0;
+        const rReel = Number(document.getElementById('rate-reel').value) || 0, rHor = Number(document.getElementById('rate-horizontal').value) || 0, rFoto = Number(document.getElementById('rate-foto').value) || 0;
+        const qCap = Number(document.getElementById('qtd-captacao').value) || 0, qEdi = Number(document.getElementById('qtd-edicao').value) || 0;
+        const qReel = Number(document.getElementById('qtd-reel').value) || 0, qHor = Number(document.getElementById('qtd-horizontal').value) || 0, qFoto = Number(document.getElementById('qtd-foto').value) || 0;
+        [['Captação', qCap, rCap, 'h'], ['Edição', qEdi, rEdi, 'h'], ['Reels', qReel, rReel, 'un'], ['Vídeos Horizontais', qHor, rHor, 'un'], ['Fotos Editadas', qFoto, rFoto, 'un']].forEach(([label, q, r, unit]) => {
           if (q > 0) { const v = q * r; itens.push({ desc: `${label} (${q}${unit})`, valor: v }); subtotal += v; }
         });
       }
 
       document.querySelectorAll('.extra-chk:checked').forEach(chk => {
-        const id = chk.dataset.id;
-        const qtd = Number(document.querySelector(`.extra-qtd[data-id="${id}"]`)?.value) || 1;
-        const preco = Number(chk.dataset.preco) || 0;
-        const v = preco * qtd;
-        itens.push({ desc: `${chk.dataset.nome}${qtd > 1 ? ' x' + qtd : ''}`, valor: v });
-        subtotal += v;
+        const qtd = Number(document.querySelector(`.extra-qtd[data-id="${chk.dataset.id}"]`)?.value) || 1;
+        const v = (Number(chk.dataset.preco) || 0) * qtd;
+        itens.push({ desc: `${chk.dataset.nome}${qtd > 1 ? ' x' + qtd : ''}`, valor: v }); subtotal += v;
       });
-
       LINHAS_LIVRES.forEach(l => { itens.push({ desc: l.desc, valor: l.valor }); subtotal += l.valor; });
 
       const urgOpt = document.getElementById('orc-urgencia').selectedOptions[0];
@@ -2045,20 +1420,16 @@
       const ivaVal = aposDesconto * (ivaPct / 100);
       const total = aposDesconto + ivaVal;
 
-      let parcelas = '50% Reserva + 50% na Sessão';
+      let parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% Restante (${fmtEUR(total * 0.5)})`;
       if (cfg.plano === '30_50_20') parcelas = `30% Reserva (${fmtEUR(total * 0.3)}) · 50% até 1 mês antes (${fmtEUR(total * 0.5)}) · 20% na entrega (${fmtEUR(total * 0.2)})`;
       else if (cfg.plano === '50_reserva_50_antes') parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% até 15 dias antes (${fmtEUR(total * 0.5)})`;
       else if (cfg.plano === 'mensal') parcelas = `Mensalidade recorrente (${fmtEUR(total)}/mês)`;
-      else parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% Restante (${fmtEUR(total * 0.5)})`;
 
       const dataGrav = document.getElementById('orc-data').value;
       const dataPrev = dataGrav ? addDiasUteis(dataGrav, diasEntrega) : null;
-      const entregaTexto = cfg.plano === 'mensal'
-        ? 'Contínuo mensal'
-        : `${diasEntrega} dias úteis após pago 100%${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`;
+      const entregaTexto = cfg.plano === 'mensal' ? 'Contínuo mensal' : `${diasEntrega} dias úteis após pago 100%${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`;
 
       CALC_ATUAL = { itens, subtotal, deslocacao, descontoVal, ivaVal, total, diasEntrega, parcelas, entregaTexto, dataPrevEntrega: dataPrev };
-
       document.getElementById('sum-subtotal').textContent = fmtEUR(subtotal);
       document.getElementById('sum-deslocacao').textContent = fmtEUR(deslocacao);
       document.getElementById('sum-desconto').textContent = '-' + fmtEUR(descontoVal);
@@ -2071,8 +1442,7 @@
     function obterDadosFormularioOrcamento() {
       calcularOrcamento();
       return {
-        id: uid(),
-        ref: 'ORC-' + String(Math.floor(100000 + Math.random() * 900000)),
+        id: uid(), ref: 'ORC-' + String(Math.floor(100000 + Math.random() * 900000)),
         cliente: document.getElementById('orc-cliente').value.trim() || 'Cliente',
         email: document.getElementById('orc-email').value.trim(),
         nome: document.getElementById('orc-nome').value.trim() || document.getElementById('orc-categoria').value,
@@ -2081,111 +1451,59 @@
         dataEntregaPrevista: CALC_ATUAL.dataPrevEntrega || '',
         urgenciaId: document.getElementById('orc-urgencia').value,
         modo: MODO_ORCAMENTO,
-        reqEtapas: {
-          fotos: document.getElementById('req-fotos').checked,
-          edicao: document.getElementById('req-edicao').checked,
-          finalizacao: document.getElementById('req-finalizacao').checked
-        },
+        equipa: obterEquipaSelecionadaForm(),
+        reqEtapas: { fotos: document.getElementById('req-fotos').checked, edicao: document.getElementById('req-edicao').checked, finalizacao: document.getElementById('req-finalizacao').checked },
         lancamentoInicial: document.getElementById('orc-lancamento').value,
-        calc: { ...CALC_ATUAL },
-        criadoEm: HOJE_ISO
+        calc: { ...CALC_ATUAL }, criadoEm: HOJE_ISO
       };
     }
 
-    async function guardarOrcamento() {
-      const orc = obterDadosFormularioOrcamento();
-      STATE.orcamentos.unshift(orc);
-      persistLocal();
-      renderOrcamentos();
-      showToast('Orçamento guardado.');
-      await syncToCloud('saveQuote', orc);
-    }
-
-    async function converterOrcamentoAtualEmProjeto() {
-      const orc = obterDadosFormularioOrcamento();
-      await criarProjetoAPartirDeOrcamento(orc);
-    }
-
-    async function converterGuardadoEmProjeto(id) {
-      const orc = STATE.orcamentos.find(o => o.id === id);
-      if (!orc) return;
-      await criarProjetoAPartirDeOrcamento(orc);
-    }
+    async function guardarOrcamento() { const orc = obterDadosFormularioOrcamento(); STATE.orcamentos.unshift(orc); persistLocal(); renderOrcamentos(); showToast('Orçamento guardado.'); await syncToCloud('saveQuote', orc); }
+    async function converterOrcamentoAtualEmProjeto() { await criarProjetoAPartirDeOrcamento(obterDadosFormularioOrcamento()); }
+    async function converterGuardadoEmProjeto(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) await criarProjetoAPartirDeOrcamento(orc); }
 
     async function criarProjetoAPartirDeOrcamento(orc) {
       const total = Number(orc.calc.total) || 0;
       let lancamento = orc.lancamentoInicial;
-      if (orc.categoria === 'Casamentos' && lancamento === 'reserva_50') {
-        lancamento = 'reserva_30';
-      }
+      if (orc.categoria === 'Casamentos' && lancamento === 'reserva_50') lancamento = 'reserva_30';
 
-      let valorPago = 0;
-      let dataInicioEntrega = '';
-
+      let valorPago = 0, dataInicioEntrega = '';
       if (lancamento === 'reserva_50') valorPago = total * 0.5;
       else if (lancamento === 'reserva_30') valorPago = total * 0.3;
       else if (lancamento === 'total_100') { valorPago = total; dataInicioEntrega = HOJE_ISO; }
 
       const diasEntrega = Number(orc.calc.diasEntrega) || 15;
-      const prazoFinal = dataInicioEntrega
-        ? addDiasUteis(dataInicioEntrega, diasEntrega)
-        : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : ''));
+      const prazoFinal = dataInicioEntrega ? addDiasUteis(dataInicioEntrega, diasEntrega) : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : ''));
 
       const projeto = {
-        id: uid(),
-        ref: orc.ref,
-        cliente: orc.cliente,
-        email: orc.email,
-        nome: orc.nome,
-        categoria: orc.categoria,
-        dataGravacao: orc.dataGravacao,
-        diasEntrega,
-        dataInicioEntrega,
-        prazoEntrega: prazoFinal,
-        valorTotal: total,
-        valorPago,
+        id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, nome: orc.nome, categoria: orc.categoria,
+        equipa: Array.isArray(orc.equipa) ? orc.equipa : [],
+        dataGravacao: orc.dataGravacao, diasEntrega, dataInicioEntrega, prazoEntrega: prazoFinal,
+        valorTotal: total, valorPago,
         reqEtapas: orc.reqEtapas || { fotos: false, edicao: true, finalizacao: true },
         etapas: { fotos: false, edicao: false, finalizacao: false },
-        arquivado: false,
-        status: 'Em Aberto',
-        criadoEm: HOJE_ISO
+        arquivado: false, status: 'Em Aberto', criadoEm: HOJE_ISO
       };
-
       STATE.projetos.unshift(projeto);
 
       if (valorPago > 0) {
         const trx = {
-          id: uid(),
-          data: HOJE_ISO,
-          descricao: `${projeto.nome} (${projeto.cliente}) — ${
-            lancamento === 'total_100'
-              ? 'Pagamento 100%'
-              : lancamento === 'reserva_30'
-                ? 'Reserva 30%'
-                : 'Reserva 50%'
-          }`,
-          tipo: 'Receita',
-          categoria: projeto.categoria,
-          valor: valorPago,
-          projetoId: projeto.id
+          id: uid(), data: HOJE_ISO,
+          descricao: `${projeto.nome} (${projeto.cliente}) — ${lancamento === 'total_100' ? 'Pagamento 100%' : lancamento === 'reserva_30' ? 'Reserva 30%' : 'Reserva 50%'}`,
+          tipo: 'Receita', categoria: projeto.categoria, valor: valorPago, projetoId: projeto.id
         };
         STATE.transacoes.unshift(trx);
         await syncToCloud('saveTransaction', trx);
       }
 
-      persistLocal();
-      renderTudo();
-      showToast('Projeto criado em Projetos.');
+      persistLocal(); renderTudo(); showToast('Projeto criado em Projetos.');
       await syncToCloud('saveProject', projeto);
       switchTab('projetos', document.querySelector('.nav-btn[data-tab="projetos"]'));
     }
 
     function renderOrcamentos() {
       const el = document.getElementById('lista-orcamentos');
-      if (!STATE.orcamentos.length) {
-        el.innerHTML = '<p style="font-size:13px;color:var(--muted);">Ainda não há orçamentos guardados.</p>';
-        return;
-      }
+      if (!STATE.orcamentos.length) { el.innerHTML = '<p style="font-size:13px;color:var(--muted);">Ainda não há orçamentos guardados.</p>'; return; }
       el.innerHTML = STATE.orcamentos.map(o => `
         <div class="saved-item">
           <div class="saved-top">
@@ -2203,13 +1521,7 @@
         </div>
       `).join('');
     }
-
-    async function apagarOrcamento(id) {
-      STATE.orcamentos = STATE.orcamentos.filter(o => o.id !== id);
-      persistLocal();
-      renderOrcamentos();
-      await syncToCloud('deleteQuote', { id });
-    }
+    async function apagarOrcamento(id) { STATE.orcamentos = STATE.orcamentos.filter(o => o.id !== id); persistLocal(); renderOrcamentos(); await syncToCloud('deleteQuote', { id }); }
 
     /* ================= PDF & GMAIL ================= */
     function preencherPdfSheet(orc) {
@@ -2219,7 +1531,6 @@
       document.getElementById('pdf-email').textContent = orc.email || '';
       document.getElementById('pdf-projeto').textContent = `${orc.nome} · ${orc.categoria}`;
       document.getElementById('pdf-gravacao').textContent = orc.dataGravacao ? `Gravação: ${orc.dataGravacao}` : '';
-
       const c = orc.calc || CALC_ATUAL;
       document.getElementById('pdf-itens').innerHTML = (c.itens || []).map(i => `<tr><td>${i.desc}</td><td style="text-align:right;">${fmtEUR(i.valor)}</td></tr>`).join('');
       document.getElementById('pdf-subtotal').textContent = fmtEUR(c.subtotal);
@@ -2231,66 +1542,30 @@
       document.getElementById('pdf-entrega').textContent = c.entregaTexto || '—';
       renderLogo();
     }
-
-    function descarregarOrcamentoPDF() {
-      const orc = obterDadosFormularioOrcamento();
-      preencherPdfSheet(orc);
-      document.getElementById('pdf-overlay').style.display = 'flex';
-    }
-
-    function abrirPdfDeOrcamento(id) {
-      const orc = STATE.orcamentos.find(o => o.id === id);
-      if (!orc) return;
-      preencherPdfSheet(orc);
-      document.getElementById('pdf-overlay').style.display = 'flex';
-    }
-
+    function descarregarOrcamentoPDF() { preencherPdfSheet(obterDadosFormularioOrcamento()); document.getElementById('pdf-overlay').style.display = 'flex'; }
+    function abrirPdfDeOrcamento(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) { preencherPdfSheet(orc); document.getElementById('pdf-overlay').style.display = 'flex'; } }
     function fecharPdfOverlay() { document.getElementById('pdf-overlay').style.display = 'none'; }
 
     async function executarDownloadPDF() {
       const original = document.getElementById('pdf-sheet');
       const nome = (document.getElementById('orc-nome').value.trim() || 'Orcamento').replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isMobile = isIOS || /Android/i.test(navigator.userAgent);
-
-      if (isMobile) {
-        showToast('A abrir pré-visualização para Guardar como PDF...');
-        window.print();
-        return;
-      }
-
+      const isMobile = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isMobile) { showToast('A abrir pré-visualização para Guardar como PDF...'); window.print(); return; }
       const host = document.createElement('div');
       host.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#FFFFFF;z-index:200;opacity:0.01;pointer-events:none;';
       const clone = original.cloneNode(true);
       clone.style.cssText = 'width:794px;min-width:794px;max-width:794px;margin:0;box-shadow:none;transform:none;';
-      host.appendChild(clone);
-      document.body.appendChild(host);
-
+      host.appendChild(clone); document.body.appendChild(host);
       try {
-        if (typeof html2pdf !== 'function') throw new Error('html2pdf indisponível');
-        await html2pdf().set({
-          margin: [8, 8, 8, 8],
-          filename: `PLUG_PROD_${nome}.pdf`,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, width: 794, windowWidth: 794, backgroundColor: '#FFFFFF', useCORS: true, allowTaint: true, logging: false, scrollX: 0, scrollY: 0 },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(clone).save();
+        await html2pdf().set({ margin: [8, 8, 8, 8], filename: `PLUG_PROD_${nome}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, width: 794, windowWidth: 794, backgroundColor: '#FFFFFF', useCORS: true, allowTaint: true, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(clone).save();
         showToast('PDF descarregado.');
-      } catch {
-        window.print();
-      } finally {
-        host.remove();
-      }
+      } catch { window.print(); } finally { host.remove(); }
     }
 
     function enviarPorGmail() {
       const orc = obterDadosFormularioOrcamento();
       const assunto = encodeURIComponent(`Orçamento PLUG PROD. — ${orc.nome} (${orc.ref})`);
-      const corpo = encodeURIComponent(
-        `Olá ${orc.cliente},\n\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\n` +
-        `Total: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n\nCumprimentos,\nPLUG PROD.`
-      );
+      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n\nCumprimentos,\nPLUG PROD.`);
       window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(orc.email)}&su=${assunto}&body=${corpo}`, '_blank');
     }
 
@@ -2298,141 +1573,63 @@
     function obterEventosCalendario() {
       const eventos = [];
       STATE.projetos.forEach(p => {
-        if (p.dataGravacao) {
-          eventos.push({
-            id: p.id + '_shoot',
-            tipo: 'shoot',
-            label: 'Gravação',
-            data: p.dataGravacao,
-            projeto: p.nome,
-            cliente: p.cliente,
-            categoria: p.categoria,
-            arquivado: !!p.arquivado
-          });
-        }
+        if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
         const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || 15) : '');
-        if (prazo) {
-          eventos.push({
-            id: p.id + '_due',
-            tipo: 'due',
-            label: 'Prazo Entrega',
-            data: prazo,
-            projeto: p.nome,
-            cliente: p.cliente,
-            categoria: p.categoria,
-            arquivado: !!p.arquivado
-          });
-        }
+        if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
       });
       return eventos;
     }
-
-    function mudarMesCalendario(delta) {
-      const [y, m] = MES_CALENDARIO.split('-').map(Number);
-      const dt = new Date(y, m - 1 + delta, 1);
-      MES_CALENDARIO = dt.toISOString().slice(0, 7);
-      DIA_CALENDARIO = MES_CALENDARIO + '-01';
-      renderCalendario();
-    }
-    function selecionarMesCalendario(val) {
-      if (!val) return;
-      MES_CALENDARIO = val;
-      DIA_CALENDARIO = val + '-01';
-      renderCalendario();
-    }
-    function irParaMesCalendarioAtual() {
-      MES_CALENDARIO = HOJE_ISO.slice(0, 7);
-      DIA_CALENDARIO = HOJE_ISO;
-      renderCalendario();
-    }
+    function mudarMesCalendario(delta) { const [y, m] = MES_CALENDARIO.split('-').map(Number); MES_CALENDARIO = new Date(y, m - 1 + delta, 1).toISOString().slice(0, 7); DIA_CALENDARIO = MES_CALENDARIO + '-01'; renderCalendario(); }
+    function selecionarMesCalendario(val) { if (val) { MES_CALENDARIO = val; DIA_CALENDARIO = val + '-01'; renderCalendario(); } }
+    function irParaMesCalendarioAtual() { MES_CALENDARIO = HOJE_ISO.slice(0, 7); DIA_CALENDARIO = HOJE_ISO; renderCalendario(); }
+    function selecionarDiaCalendario(iso) { DIA_CALENDARIO = iso; MES_CALENDARIO = iso.slice(0, 7); renderCalendario(); }
 
     function renderCalendario() {
       document.getElementById('cal-mes-input').value = MES_CALENDARIO;
       const [year, month] = MES_CALENDARIO.split('-').map(Number);
       const nomeMes = new Date(year, month - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
       document.getElementById('cal-titulo-mes').textContent = `Calendário — ${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}`;
-
-      const dows = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-      document.getElementById('cal-dow-row').innerHTML = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      document.getElementById('cal-dow-row').innerHTML = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
 
       const eventos = obterEventosCalendario();
-      const firstDay = new Date(year, month - 1, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7;
+      const startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
       const gridStart = new Date(year, month - 1, 1 - startOffset);
-
       let cellsHtml = '';
       for (let i = 0; i < 42; i++) {
         const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
         const iso = dt.toISOString().slice(0, 10);
         const inMonth = dt.getMonth() === month - 1;
         const dayEvs = eventos.filter(e => e.data === iso);
-        const pills = dayEvs.slice(0, 3).map(e =>
-          `<div class="cal-pill ${e.tipo}" title="${e.label}: ${e.projeto}">${e.tipo === 'shoot' ? '● Grav.' : '◆ Prazo'} ${e.projeto}</div>`
-        ).join('');
-        const extra = dayEvs.length > 3 ? `<div style="font-size:10px;color:var(--muted);">+${dayEvs.length - 3} mais</div>` : '';
-
-        cellsHtml += `
-          <div class="cal-day ${inMonth ? '' : 'muted'} ${iso === DIA_CALENDARIO ? 'selected' : ''}" onclick="selecionarDiaCalendario('${iso}')">
-            <div class="cal-day-num"><span>${dt.getDate()}</span>${iso === HOJE_ISO ? '<span class="badge">Hoje</span>' : ''}</div>
-            ${pills}${extra}
-          </div>
-        `;
+        const pills = dayEvs.slice(0, 3).map(e => `<div class="cal-pill ${e.tipo}">${e.tipo === 'shoot' ? '● Grav.' : '◆ Prazo'} ${e.projeto}</div>`).join('');
+        cellsHtml += `<div class="cal-day ${inMonth ? '' : 'muted'} ${iso === DIA_CALENDARIO ? 'selected' : ''}" onclick="selecionarDiaCalendario('${iso}')"><div class="cal-day-num"><span>${dt.getDate()}</span>${iso === HOJE_ISO ? '<span class="badge">Hoje</span>' : ''}</div>${pills}</div>`;
       }
       document.getElementById('cal-grid').innerHTML = cellsHtml;
-      renderDetalhesDiaCalendario(eventos);
-    }
 
-    function selecionarDiaCalendario(iso) {
-      DIA_CALENDARIO = iso;
-      MES_CALENDARIO = iso.slice(0, 7);
-      renderCalendario();
-    }
-
-    function renderDetalhesDiaCalendario(eventos) {
       document.getElementById('cal-dia-data').textContent = DIA_CALENDARIO;
       const dayEvs = eventos.filter(e => e.data === DIA_CALENDARIO);
-      document.getElementById('cal-dia-lista').innerHTML = dayEvs.length
-        ? dayEvs.map(e => `
-            <div class="cal-event-card ${e.tipo}">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>${e.projeto}</strong>
-                <span class="badge">${e.label}</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}${e.arquivado ? ' · Arquivado' : ''}</div>
-            </div>
-          `).join('')
-        : '<p style="font-size:13px;color:var(--muted);">Sem gravações ou prazos neste dia.</p>';
+      document.getElementById('cal-dia-lista').innerHTML = dayEvs.length ? dayEvs.map(e => `
+        <div class="cal-event-card ${e.tipo}">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${e.projeto}</strong><span class="badge">${e.label}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}</div>
+          <div style="margin-top:6px;">${renderBadgesEquipa(e.equipa)}</div>
+        </div>
+      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem gravações ou prazos neste dia.</p>';
 
-      const futuros = eventos
-        .filter(e => !e.arquivado && e.data >= HOJE_ISO)
-        .sort((a, b) => a.data.localeCompare(b.data))
-        .slice(0, 8);
-
-      document.getElementById('cal-proximos-lista').innerHTML = futuros.length
-        ? futuros.map(e => `
-            <div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;">
-              <div style="display:flex;justify-content:space-between;font-size:12px;">
-                <strong>${e.data}</strong>
-                <span>${e.label}</span>
-              </div>
-              <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente})</span></div>
-            </div>
-          `).join('')
-        : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras registadas.</p>';
+      const futuros = eventos.filter(e => !e.arquivado && e.data >= HOJE_ISO).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 8);
+      document.getElementById('cal-proximos-lista').innerHTML = futuros.length ? futuros.map(e => `
+        <div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${e.data}</strong><span>${e.label}</span></div>
+          <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente})</span></div>
+        </div>
+      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras registadas.</p>';
     }
 
     /* ================= PROJETOS & ARQUIVO ================= */
     function verificarConclusaoAutomatica(p) {
       const req = p.reqEtapas || { fotos: false, edicao: true, finalizacao: true };
-      const okFotos = !req.fotos || !!p.etapas?.fotos;
-      const okEdicao = !req.edicao || !!p.etapas?.edicao;
-      const okFin = !req.finalizacao || !!p.etapas?.finalizacao;
+      const ok = (!req.fotos || !!p.etapas?.fotos) && (!req.edicao || !!p.etapas?.edicao) && (!req.finalizacao || !!p.etapas?.finalizacao);
       const pagoCompleto = (Number(p.valorPago) || 0) >= (Number(p.valorTotal) || 0) - 0.01 && (Number(p.valorTotal) || 0) > 0;
-      if (okFotos && okEdicao && okFin && pagoCompleto) {
-        p.arquivado = true;
-        p.status = 'Concluído';
-        p.concluidoEm = HOJE_ISO;
-      }
+      if (ok && pagoCompleto) { p.arquivado = true; p.status = 'Concluído'; p.concluidoEm = HOJE_ISO; }
     }
 
     async function toggleEtapaProjeto(id, etapa) {
@@ -2440,10 +1637,7 @@
       if (!p) return;
       p.etapas = p.etapas || { fotos: false, edicao: false, finalizacao: false };
       p.etapas[etapa] = !p.etapas[etapa];
-      verificarConclusaoAutomatica(p);
-      persistLocal();
-      renderTudo();
-      await syncToCloud('updateProject', p);
+      verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); await syncToCloud('updateProject', p);
     }
 
     function abrirModalPagamento(id) {
@@ -2459,26 +1653,10 @@
           const val = Number(document.getElementById('modal-valor-pag').value) || 0;
           if (val <= 0) return;
           p.valorPago = (Number(p.valorPago) || 0) + val;
-          if (!p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
-            p.dataInicioEntrega = HOJE_ISO;
-            p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
-          }
-          const trx = {
-            id: uid(),
-            data: HOJE_ISO,
-            descricao: `${p.nome} (${p.cliente}) — Pagamento`,
-            tipo: 'Receita',
-            categoria: p.categoria,
-            valor: val,
-            projetoId: p.id
-          };
-          STATE.transacoes.unshift(trx);
-          verificarConclusaoAutomatica(p);
-          persistLocal();
-          renderTudo();
-          showToast('Pagamento registado.');
-          await syncToCloud('saveTransaction', trx);
-          await syncToCloud('updateProject', p);
+          if (!p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) { p.dataInicioEntrega = HOJE_ISO; p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15); }
+          const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id };
+          STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); showToast('Pagamento registado.');
+          await syncToCloud('saveTransaction', trx); await syncToCloud('updateProject', p);
         }
       });
     }
@@ -2488,42 +1666,18 @@
       if (!p) return;
       abrirModal({
         title: 'Marcar Projeto como Abandonado',
-        desc: `"${p.nome}" (${p.cliente}) vai para o Arquivo como Abandonado, sem ser marcado como finalizado.`,
+        desc: `"${p.nome}" (${p.cliente}) vai para o Arquivo como Abandonado.`,
         confirmText: 'Mover para Arquivo',
-        onConfirm: async () => {
-          p.arquivado = true;
-          p.status = 'Abandonado';
-          p.abandonadoEm = HOJE_ISO;
-          persistLocal();
-          renderTudo();
-          showToast('Projeto movido para Arquivo (Abandonado).');
-          await syncToCloud('updateProject', p);
-        }
+        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p.abandonadoEm = HOJE_ISO; persistLocal(); renderTudo(); showToast('Projeto movido para Arquivo.'); await syncToCloud('updateProject', p); }
       });
     }
 
-    async function reabrirProjeto(id) {
-      const p = STATE.projetos.find(x => x.id === id);
-      if (!p) return;
-      p.arquivado = false;
-      p.status = 'Em Aberto';
-      persistLocal();
-      renderTudo();
-      showToast('Projeto reaberto.');
-      await syncToCloud('updateProject', p);
-    }
-
-    async function apagarProjeto(id) {
-      STATE.projetos = STATE.projetos.filter(p => p.id !== id);
-      persistLocal();
-      renderTudo();
-      await syncToCloud('deleteProject', { id });
-    }
+    async function reabrirProjeto(id) { const p = STATE.projetos.find(x => x.id === id); if (!p) return; p.arquivado = false; p.status = 'Em Aberto'; persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
+    async function apagarProjeto(id) { STATE.projetos = STATE.projetos.filter(p => p.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteProject', { id }); }
 
     function renderProjetos() {
       const abertos = STATE.projetos.filter(p => !p.arquivado);
       const arquivo = STATE.projetos.filter(p => p.arquivado);
-
       document.getElementById('badge-abertos').textContent = abertos.length;
       document.getElementById('badge-arquivo').textContent = arquivo.length;
       document.getElementById('kpi-abertos').textContent = abertos.length;
@@ -2532,11 +1686,14 @@
       document.getElementById('tbl-projetos').innerHTML = abertos.length ? abertos.map(p => {
         const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
         const req = p.reqEtapas || { fotos: false, edicao: true, finalizacao: true };
+        const eq = Array.isArray(p.equipa) ? p.equipa : [];
         return `
           <tr>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div></td>
             <td>
-              <strong>${p.nome}</strong> <span class="badge">${p.categoria}</span>
-              <div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div>
+              <div class="chk-row">
+                ${MEMBROS_EQUIPA.map(m => `<label class="chk-label"><input type="checkbox" ${eq.includes(m) ? 'checked' : ''} onchange="toggleMembroProjeto('${p.id}','${m}')" /> ${m}</label>`).join('')}
+              </div>
             </td>
             <td>
               <div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: <span class="pos">${fmtEUR(p.valorPago)}</span></div>
@@ -2552,289 +1709,140 @@
             </td>
             <td style="white-space:nowrap;">
               <button class="btn sm" onclick="abrirModalPagamento('${p.id}')">+ Pagamento</button>
-              <button class="btn warn sm" onclick="marcarProjetoAbandonado('${p.id}')">Projeto Abandonado</button>
+              <button class="btn warn sm" onclick="marcarProjetoAbandonado('${p.id}')">Abandonar</button>
               <button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button>
             </td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem projetos em aberto.</td></tr>';
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos em aberto.</td></tr>';
 
       document.getElementById('tbl-arquivo').innerHTML = arquivo.length ? arquivo.map(p => {
         const isAband = p.status === 'Abandonado';
         return `
           <tr>
-            <td>
-              <strong>${p.nome}</strong> <span class="badge">${p.categoria}</span>
-              <div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div>
-            </td>
-            <td>
-              <div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</div>
-              <div style="font-size:12px;color:var(--muted);">Grav.: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div>
-            </td>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div></td>
+            <td>${renderBadgesEquipa(p.equipa)}</td>
+            <td><div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</div><div style="font-size:12px;color:var(--muted);">Grav.: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div></td>
             <td><span class="badge ${isAband ? 'abandoned' : 'done'}">${p.status || 'Concluído'}</span></td>
-            <td style="white-space:nowrap;">
-              <button class="btn secondary sm" onclick="reabrirProjeto('${p.id}')">Reabrir</button>
-              <button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button>
-            </td>
+            <td style="white-space:nowrap;"><button class="btn secondary sm" onclick="reabrirProjeto('${p.id}')">Reabrir</button><button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button></td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem projetos arquivados.</td></tr>';
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos arquivados.</td></tr>';
     }
 
-    /* ================= FINANCEIRO & FIXAS ================= */
-    function mudarMes(delta) {
-      const [y, m] = MES_FINANCEIRO.split('-').map(Number);
-      MES_FINANCEIRO = new Date(y, m - 1 + delta, 1).toISOString().slice(0, 7);
-      renderFinanceiro();
-    }
+    /* ================= FINANCEIRO, FIXAS, DASHBOARD & CSV ================= */
+    function mudarMes(delta) { const [y, m] = MES_FINANCEIRO.split('-').map(Number); MES_FINANCEIRO = new Date(y, m - 1 + delta, 1).toISOString().slice(0, 7); renderFinanceiro(); }
     function selecionarMesInput(val) { if (val) { MES_FINANCEIRO = val; renderFinanceiro(); } }
     function irParaMesAtual() { MES_FINANCEIRO = HOJE_ISO.slice(0, 7); renderFinanceiro(); }
 
     async function adicionarTransacao() {
-      const desc = document.getElementById('trx-desc').value.trim();
-      const tipo = document.getElementById('trx-tipo').value;
-      const valor = Number(document.getElementById('trx-valor').value);
-      const categoria = document.getElementById('trx-cat').value;
-      const data = document.getElementById('trx-data').value || HOJE_ISO;
+      const desc = document.getElementById('trx-desc').value.trim(), tipo = document.getElementById('trx-tipo').value;
+      const valor = Number(document.getElementById('trx-valor').value), categoria = document.getElementById('trx-cat').value, data = document.getElementById('trx-data').value || HOJE_ISO;
       if (!desc || !valor) return showToast('Preenche descrição e valor.');
       const trx = { id: uid(), descricao: desc, tipo, valor, categoria, data };
-      STATE.transacoes.unshift(trx);
-      document.getElementById('trx-desc').value = '';
-      document.getElementById('trx-valor').value = '';
-      MES_FINANCEIRO = data.slice(0, 7);
-      persistLocal();
-      renderTudo();
-      showToast('Transação guardada.');
-      await syncToCloud('saveTransaction', trx);
+      STATE.transacoes.unshift(trx); document.getElementById('trx-desc').value = ''; document.getElementById('trx-valor').value = '';
+      MES_FINANCEIRO = data.slice(0, 7); persistLocal(); renderTudo(); showToast('Transação guardada.'); await syncToCloud('saveTransaction', trx);
     }
-
-    async function apagarTransacao(id) {
-      STATE.transacoes = STATE.transacoes.filter(t => t.id !== id);
-      persistLocal();
-      renderTudo();
-      await syncToCloud('deleteTransaction', { id });
-    }
+    async function apagarTransacao(id) { STATE.transacoes = STATE.transacoes.filter(t => t.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteTransaction', { id }); }
 
     function renderFinanceiro() {
       document.getElementById('fin-mes-input').value = MES_FINANCEIRO;
       ['lbl-mes-fat', 'lbl-mes-desp', 'lbl-mes-lucro'].forEach(id => document.getElementById(id).textContent = MES_FINANCEIRO);
-
       const mesTrx = STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO));
       const fat = mesTrx.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
       const desp = mesTrx.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
       const lucro = fat - desp;
-
-      document.getElementById('fin-mes-fat').textContent = fmtEUR(fat);
-      document.getElementById('fin-mes-desp').textContent = fmtEUR(desp);
-      const elLucro = document.getElementById('fin-mes-lucro');
-      elLucro.textContent = fmtEUR(lucro);
-      elLucro.className = 'kpi-val ' + (lucro >= 0 ? 'pos' : 'neg');
-
-      const mesesSet = new Set([HOJE_ISO.slice(0, 7), MES_FINANCEIRO, ...STATE.transacoes.map(t => (t.data || '').slice(0, 7)).filter(Boolean)]);
-      const meses = Array.from(mesesSet).sort().reverse();
+      document.getElementById('fin-mes-fat').textContent = fmtEUR(fat); document.getElementById('fin-mes-desp').textContent = fmtEUR(desp);
+      const elLucro = document.getElementById('fin-mes-lucro'); elLucro.textContent = fmtEUR(lucro); elLucro.className = 'kpi-val ' + (lucro >= 0 ? 'pos' : 'neg');
+      const meses = Array.from(new Set([HOJE_ISO.slice(0, 7), MES_FINANCEIRO, ...STATE.transacoes.map(t => (t.data || '').slice(0, 7)).filter(Boolean)])).sort().reverse();
       document.getElementById('month-chips').innerHTML = meses.map(m => {
         const l = STATE.transacoes.filter(t => (t.data || '').startsWith(m)).reduce((acc, t) => acc + (t.tipo === 'Receita' ? Number(t.valor) : -Number(t.valor)), 0);
         return `<button class="month-chip ${m === MES_FINANCEIRO ? 'active' : ''}" onclick="selecionarMesInput('${m}')"><strong>${m}</strong> · ${fmtEUR(l)}</button>`;
       }).join('');
-
-      document.getElementById('tbl-transacoes').innerHTML = mesTrx.length ? mesTrx.map(t => `
-        <tr>
-          <td>${t.data}</td>
-          <td>${t.descricao}</td>
-          <td><span class="badge">${t.categoria || 'Geral'}</span></td>
-          <td class="${t.tipo === 'Receita' ? 'pos' : 'neg'}">${t.tipo === 'Receita' ? '+' : '-'}${fmtEUR(t.valor)}</td>
-          <td><button class="btn danger sm" onclick="apagarTransacao('${t.id}')">×</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem movimentos neste mês.</td></tr>';
+      document.getElementById('tbl-transacoes').innerHTML = mesTrx.length ? mesTrx.map(t => `<tr><td>${t.data}</td><td>${t.descricao}</td><td><span class="badge">${t.categoria || 'Geral'}</span></td><td class="${t.tipo === 'Receita' ? 'pos' : 'neg'}">${t.tipo === 'Receita' ? '+' : '-'}${fmtEUR(t.valor)}</td><td><button class="btn danger sm" onclick="apagarTransacao('${t.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem movimentos neste mês.</td></tr>';
     }
 
     async function adicionarDespesaFixa() {
-      const descricao = document.getElementById('df-desc').value.trim();
-      const valor = Number(document.getElementById('df-valor').value);
-      const dia = Math.min(31, Math.max(1, Number(document.getElementById('df-dia').value) || 1));
-      const categoria = document.getElementById('df-cat').value.trim() || 'Operacional / Fixas';
+      const descricao = document.getElementById('df-desc').value.trim(), valor = Number(document.getElementById('df-valor').value);
+      const dia = Math.min(31, Math.max(1, Number(document.getElementById('df-dia').value) || 1)), categoria = document.getElementById('df-cat').value.trim() || 'Operacional / Fixas';
       if (!descricao || !valor) return showToast('Preenche descrição e valor.');
       const df = { id: uid(), descricao, valor, dia, categoria };
-      STATE.despesasFixas.push(df);
-      document.getElementById('df-desc').value = '';
-      document.getElementById('df-valor').value = '';
-      persistLocal();
-      renderFixas();
-      showToast('Despesa fixa adicionada.');
-      await syncToCloud('saveFixedExpense', df);
+      STATE.despesasFixas.push(df); document.getElementById('df-desc').value = ''; document.getElementById('df-valor').value = '';
+      persistLocal(); renderFixas(); showToast('Despesa fixa adicionada.'); await syncToCloud('saveFixedExpense', df);
     }
-
-    async function apagarDespesaFixa(id) {
-      STATE.despesasFixas = STATE.despesasFixas.filter(d => d.id !== id);
-      persistLocal();
-      renderFixas();
-      await syncToCloud('deleteFixedExpense', { id });
-    }
-
+    async function apagarDespesaFixa(id) { STATE.despesasFixas = STATE.despesasFixas.filter(d => d.id !== id); persistLocal(); renderFixas(); await syncToCloud('deleteFixedExpense', { id }); }
     async function lancarFixasMesAtual() {
       if (!STATE.despesasFixas.length) return showToast('Não há despesas fixas configuradas.');
-      const mes = HOJE_ISO.slice(0, 7);
-      let lançadas = 0;
+      const mes = HOJE_ISO.slice(0, 7); let lançadas = 0;
       for (const df of STATE.despesasFixas) {
         const refTag = `[FIXA:${df.id}:${mes}]`;
         if (STATE.transacoes.some(t => (t.descricao || '').includes(refTag))) continue;
-        const diaStr = String(Math.min(28, df.dia || 1)).padStart(2, '0');
-        const trx = { id: uid(), data: `${mes}-${diaStr}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0 };
-        STATE.transacoes.unshift(trx);
-        lançadas++;
-        await syncToCloud('saveTransaction', trx);
+        const trx = { id: uid(), data: `${mes}-${String(Math.min(28, df.dia || 1)).padStart(2, '0')}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0 };
+        STATE.transacoes.unshift(trx); lançadas++; await syncToCloud('saveTransaction', trx);
       }
-      persistLocal();
-      renderTudo();
-      showToast(lançadas ? `${lançadas} despesa(s) fixa(s) lançada(s).` : 'Fixas já lançadas este mês.');
+      persistLocal(); renderTudo(); showToast(lançadas ? `${lançadas} despesa(s) fixa(s) lançada(s).` : 'Fixas já lançadas este mês.');
     }
-
     function renderFixas() {
-      document.getElementById('tbl-fixas').innerHTML = STATE.despesasFixas.length ? STATE.despesasFixas.map(df => `
-        <tr>
-          <td>${df.descricao}</td>
-          <td>Dia ${df.dia}</td>
-          <td><span class="badge">${df.categoria}</span></td>
-          <td class="neg">${fmtEUR(df.valor)}</td>
-          <td><button class="btn danger sm" onclick="apagarDespesaFixa('${df.id}')">×</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem despesas fixas.</td></tr>';
+      document.getElementById('tbl-fixas').innerHTML = STATE.despesasFixas.length ? STATE.despesasFixas.map(df => `<tr><td>${df.descricao}</td><td>Dia ${df.dia}</td><td><span class="badge">${df.categoria}</span></td><td class="neg">${fmtEUR(df.valor)}</td><td><button class="btn danger sm" onclick="apagarDespesaFixa('${df.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem despesas fixas.</td></tr>';
     }
 
-    /* ================= DASHBOARD & OBJETIVOS ================= */
-    function toggleObjetivoCampos() {
-      const manual = document.getElementById('obj-tipo').value === 'Manual';
-      document.getElementById('obj-cat-wrap').style.display = manual ? 'none' : 'block';
-      document.getElementById('obj-manual-wrap').style.display = manual ? 'block' : 'none';
-    }
-
+    function toggleObjetivoCampos() { const manual = document.getElementById('obj-tipo').value === 'Manual'; document.getElementById('obj-cat-wrap').style.display = manual ? 'none' : 'block'; document.getElementById('obj-manual-wrap').style.display = manual ? 'block' : 'none'; }
     async function adicionarObjetivo() {
-      const nome = document.getElementById('obj-nome').value.trim();
-      const tipo = document.getElementById('obj-tipo').value;
-      const categoria = document.getElementById('obj-cat').value;
-      const meta = Number(document.getElementById('obj-meta').value) || 0;
-      const valorManual = Number(document.getElementById('obj-manual').value) || 0;
+      const nome = document.getElementById('obj-nome').value.trim(), tipo = document.getElementById('obj-tipo').value, categoria = document.getElementById('obj-cat').value;
+      const meta = Number(document.getElementById('obj-meta').value) || 0, valorManual = Number(document.getElementById('obj-manual').value) || 0;
       if (!nome || meta <= 0) return showToast('Preenche nome e meta.');
       const obj = { id: uid(), nome, tipo, categoria, meta, valorManual };
-      STATE.objetivos.push(obj);
-      document.getElementById('obj-nome').value = '';
-      document.getElementById('obj-meta').value = '';
-      persistLocal();
-      renderDashboard();
-      showToast('Objetivo guardado.');
-      await syncToCloud('saveGoal', obj);
+      STATE.objetivos.push(obj); document.getElementById('obj-nome').value = ''; document.getElementById('obj-meta').value = '';
+      persistLocal(); renderDashboard(); showToast('Objetivo guardado.'); await syncToCloud('saveGoal', obj);
     }
 
     function renderDashboard() {
       const fatTotal = STATE.transacoes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
       const despTotal = STATE.transacoes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
       const lucroTotal = fatTotal - despTotal;
-
       document.getElementById('kpi-faturacao').textContent = fmtEUR(fatTotal);
-      const elLucro = document.getElementById('kpi-lucro');
-      elLucro.textContent = fmtEUR(lucroTotal);
-      elLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
-
+      const elLucro = document.getElementById('kpi-lucro'); elLucro.textContent = fmtEUR(lucroTotal); elLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
       const mapa = {};
-      STATE.transacoes.forEach(t => {
-        const m = (t.data || '').slice(0, 7);
-        if (!m) return;
-        if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 };
-        if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0);
-        else mapa[m].desp += Number(t.valor || 0);
-      });
+      STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
       const meses = Object.keys(mapa).sort().reverse();
-      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => {
-        const l = mapa[m].fat - mapa[m].desp;
-        return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`;
-      }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais.</td></tr>';
-
+      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => { const l = mapa[m].fat - mapa[m].desp; return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`; }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais.</td></tr>';
       document.getElementById('lista-objetivos').innerHTML = STATE.objetivos.length ? STATE.objetivos.map(o => {
-        const atual = o.tipo === 'Manual'
-          ? Number(o.valorManual || 0)
-          : STATE.transacoes.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
+        const atual = o.tipo === 'Manual' ? Number(o.valorManual || 0) : STATE.transacoes.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
         const pct = Math.min(100, Math.round((atual / (o.meta || 1)) * 100));
-        return `
-          <div style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;font-size:13px;">
-              <strong>${o.nome}</strong>
-              <span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
+        return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${o.nome}</strong><span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
       }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos definidos.</p>';
     }
 
-    /* ================= CSV & BACKUP ================= */
     function downloadCSV(filename, rows) {
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
-
     function exportResumoMensalCSV() {
-      const mapa = {};
-      STATE.transacoes.forEach(t => {
-        const m = (t.data || '').slice(0, 7);
-        if (!m) return;
-        if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 };
-        if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0);
-        else mapa[m].desp += Number(t.valor || 0);
-      });
-      const rows = [['Mes', 'Faturacao', 'Despesas', 'Lucro']];
-      Object.keys(mapa).sort().forEach(m => rows.push([m, mapa[m].fat.toFixed(2), mapa[m].desp.toFixed(2), (mapa[m].fat - mapa[m].desp).toFixed(2)]));
-      downloadCSV('plug_prod_resumo_mensal.csv', rows);
+      const mapa = {}; STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
+      downloadCSV('plug_prod_resumo_mensal.csv', [['Mes', 'Faturacao', 'Despesas', 'Lucro'], ...Object.keys(mapa).sort().map(m => [m, mapa[m].fat.toFixed(2), mapa[m].desp.toFixed(2), (mapa[m].fat - mapa[m].desp).toFixed(2)])]);
     }
-    function exportObjetivosCSV() {
-      downloadCSV('plug_prod_objetivos.csv', [['Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.valorManual || 0])]);
-    }
-    function exportOrcamentosCSV() {
-      downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'Projeto', 'Categoria', 'Total', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.nome, o.categoria, o.calc?.total || 0, o.criadoEm])]);
-    }
+    function exportObjetivosCSV() { downloadCSV('plug_prod_objetivos.csv', [['Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.valorManual || 0])]); }
+    function exportOrcamentosCSV() { downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'Projeto', 'Categoria', 'Total', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.nome, o.categoria, o.calc?.total || 0, o.criadoEm])]); }
     function exportProjetosCSV(arquivados) {
       const list = STATE.projetos.filter(p => !!p.arquivado === arquivados);
-      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'Projeto', 'Categoria', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.nome, p.categoria, p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
+      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'Projeto', 'Categoria', 'Equipa', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.nome, p.categoria, (p.equipa || []).join(', '), p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
     }
     function exportTransacoesCSV(apenasMes) {
       const list = apenasMes ? STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO)) : STATE.transacoes;
       downloadCSV(`plug_prod_transacoes_${apenasMes ? MES_FINANCEIRO : 'tudo'}.csv`, [['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor'], ...list.map(t => [t.data, t.tipo, t.categoria, t.descricao, t.valor])]);
     }
-    function exportFixasCSV() {
-      downloadCSV('plug_prod_despesas_fixas.csv', [['Descricao', 'Dia', 'Categoria', 'Valor'], ...STATE.despesasFixas.map(d => [d.descricao, d.dia, d.categoria, d.valor])]);
-    }
-    function exportarBackupJSON() {
-      const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `plug_prod_backup_${HOJE_ISO}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    function exportFixasCSV() { downloadCSV('plug_prod_despesas_fixas.csv', [['Descricao', 'Dia', 'Categoria', 'Valor'], ...STATE.despesasFixas.map(d => [d.descricao, d.dia, d.categoria, d.valor])]); }
+    function exportarBackupJSON() { const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `plug_prod_backup_${HOJE_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
     function importarBackupJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
           STATE = { ...STATE, ...parsed, rates: { ...STATE.rates, ...(parsed.rates || {}) } };
-          if (STATE.catalogoOverrides) {
-            localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
-          }
-          aplicarOverridesCatalogo();
-          persistLocal();
-          renderLogo();
-          aplicarRatesNosInputs();
-          onCategoriaChange();
-          renderTudo();
-          showToast('Backup restaurado.');
+          if (STATE.catalogoOverrides) localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+          aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo(); showToast('Backup restaurado.');
           await syncToCloud('restoreBackup', STATE);
         } catch { showToast('Ficheiro JSON inválido.'); }
       };
@@ -2842,14 +1850,7 @@
     }
 
     function renderTudo() {
-      renderDashboard();
-      renderOrcamentos();
-      renderProjetos();
-      renderFinanceiro();
-      renderFixas();
-      renderCalendario();
-      renderTabelaPrecos();
-      renderChamadasEquipa();
+      renderDashboard(); renderOrcamentos(); renderProjetos(); renderFinanceiro(); renderFixas(); renderCalendario(); renderTabelaPrecos();
     }
 
     window.addEventListener('DOMContentLoaded', carregarEstadoInicial);
