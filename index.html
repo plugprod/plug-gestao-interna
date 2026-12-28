@@ -228,22 +228,24 @@
 
     .toast { position: fixed; bottom: 22px; right: 22px; background: var(--accent); color: #FFFFFF; padding: 12px 18px; border-radius: 11px; font-size: 13px; font-weight: 600; display: none; z-index: 80; box-shadow: var(--shadow-md); }
 
-    #pdf-overlay { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.72); display: none; align-items: flex-start; justify-content: flex-start; z-index: 90; padding: 24px 16px; overflow: auto; }
-    #pdf-overlay > div { margin: 0 auto; min-width: 794px; }
-    #pdf-sheet { width: 794px; min-width: 794px; max-width: 794px; background: #FFFFFF; color: #2B2520; padding: 44px; border-radius: 6px; box-shadow: var(--shadow-md); }
+    #pdf-overlay { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.72); display: none; align-items: flex-start; justify-content: center; z-index: 90; padding: 24px 16px; overflow: auto; }
+    #pdf-overlay.open { display: flex; }
+    #pdf-overlay > div { margin: 0 auto; width: 100%; max-width: 826px; }
+    #pdf-sheet { width: 100%; max-width: 794px; margin: 0 auto; background: #FFFFFF; color: #2B2520; padding: 40px; border-radius: 6px; box-shadow: var(--shadow-md); }
     .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
     .pdf-head img { height: 52px; width: auto; object-fit: contain; }
     .pdf-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
     .pdf-table th, .pdf-table td { border-bottom: 1px solid #E5DFD5; padding: 9px 8px; }
-    .pdf-totals { width: 320px; margin-left: auto; font-size: 13px; }
+    .pdf-totals { width: 320px; max-width: 100%; margin-left: auto; font-size: 13px; }
     .pdf-totals div { display: flex; justify-content: space-between; padding: 5px 0; }
     .pdf-totals .grand { font-size: 17px; font-weight: 800; border-top: 2px solid #2B2520; margin-top: 6px; padding-top: 8px; }
 
     @media print {
       body * { visibility: hidden; }
       #pdf-sheet, #pdf-sheet * { visibility: visible; }
-      #pdf-overlay { position: static !important; background: #FFFFFF !important; padding: 0 !important; overflow: visible !important; }
-      #pdf-sheet { position: fixed; left: 0; top: 0; width: 100% !important; min-width: 0 !important; max-width: none !important; padding: 16px !important; box-shadow: none !important; }
+      #pdf-overlay { position: static !important; display: block !important; background: #FFFFFF !important; padding: 0 !important; overflow: visible !important; }
+      #pdf-overlay .pdf-actions { display: none !important; }
+      #pdf-sheet { position: static !important; width: 100% !important; max-width: none !important; padding: 12px !important; box-shadow: none !important; }
     }
   </style>
 </head>
@@ -362,7 +364,7 @@
           <div class="row-3">
             <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
             <div><label>Data Prevista Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
-            <div><label>Prazo Entrega (dias úteis após pago 100%)</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
+            <div><label>Prazo Entrega (dias úteis)</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
           </div>
 
           <div id="modo-packs-panel">
@@ -770,8 +772,9 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
+      <div class="pdf-actions" style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
         <button class="btn" onclick="executarDownloadPDF()">Guardar PDF</button>
+        <button class="btn secondary" onclick="window.print()">Imprimir / Guardar</button>
         <button class="btn secondary" onclick="fecharPdfOverlay()">Fechar</button>
       </div>
     </div>
@@ -921,7 +924,7 @@
           { id: 'video-documentario', nome: 'Vídeo Documentário', preco: 520 },
           { id: 'videografo-extra', nome: 'Videógrafo Extra', preco: 200 }
         ],
-        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 }]
+        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após a gravação', dias: 90, preco: 0 }]
       },
       'Batizados': {
         prazoBase: 90, plano: '50_reserva_50_antes',
@@ -1448,13 +1451,17 @@
       const total = aposDesconto + ivaVal;
 
       let parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% Restante (${fmtEUR(total * 0.5)})`;
-      if (cfg.plano === '30_50_20') parcelas = `30% Reserva (${fmtEUR(total * 0.3)}) · 50% até 1 mês antes (${fmtEUR(total * 0.5)}) · 20% na entrega (${fmtEUR(total * 0.2)})`;
+      if (cfg.plano === '30_50_20') parcelas = `30% Reserva (${fmtEUR(total * 0.3)}) · 50% até à véspera do casamento (${fmtEUR(total * 0.5)}) · 20% após entrega (${fmtEUR(total * 0.2)})`;
       else if (cfg.plano === '50_reserva_50_antes') parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% até 15 dias antes (${fmtEUR(total * 0.5)})`;
       else if (cfg.plano === 'mensal') parcelas = `Mensalidade recorrente (${fmtEUR(total)}/mês)`;
 
       const dataGrav = document.getElementById('orc-data').value;
       const dataPrev = dataGrav ? addDiasUteis(dataGrav, diasEntrega) : null;
-      const entregaTexto = cfg.plano === 'mensal' ? 'Contínuo mensal' : `${diasEntrega} dias úteis após pago 100%${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`;
+      const entregaTexto = cfg.plano === 'mensal'
+        ? 'Contínuo mensal'
+        : cfg.plano === '30_50_20'
+          ? `${diasEntrega} dias úteis após a data de gravação${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`
+          : `${diasEntrega} dias úteis após pago 100%${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`;
 
       CALC_ATUAL = { itens, subtotal, deslocacao, descontoVal, ivaVal, total, diasEntrega, parcelas, entregaTexto, dataPrevEntrega: dataPrev };
       document.getElementById('sum-subtotal').textContent = fmtEUR(subtotal);
@@ -1500,8 +1507,12 @@
       else if (lancamento === 'reserva_30') valorPago = total * 0.3;
       else if (lancamento === 'total_100') { valorPago = total; dataInicioEntrega = HOJE_ISO; }
 
-      const diasEntrega = Number(orc.calc.diasEntrega) || 15;
-      const prazoFinal = dataInicioEntrega ? addDiasUteis(dataInicioEntrega, diasEntrega) : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : ''));
+      const diasEntrega = Number(orc.calc.diasEntrega) || (orc.categoria === 'Casamentos' ? 90 : 15);
+      const prazoFinal = orc.categoria === 'Casamentos'
+        ? (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : (orc.dataEntregaPrevista || ''))
+        : (dataInicioEntrega
+            ? addDiasUteis(dataInicioEntrega, diasEntrega)
+            : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : '')));
 
       const projeto = {
         id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, nome: orc.nome, categoria: orc.categoria,
@@ -1584,24 +1595,35 @@
 
       renderLogo();
     }
-    function descarregarOrcamentoPDF() { preencherPdfSheet(obterDadosFormularioOrcamento()); document.getElementById('pdf-overlay').style.display = 'flex'; }
-    function abrirPdfDeOrcamento(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) { preencherPdfSheet(orc); document.getElementById('pdf-overlay').style.display = 'flex'; } }
-    function fecharPdfOverlay() { document.getElementById('pdf-overlay').style.display = 'none'; }
+    function abrirPdfOverlay() { document.getElementById('pdf-overlay').classList.add('open'); }
+    function fecharPdfOverlay() { document.getElementById('pdf-overlay').classList.remove('open'); }
+    function descarregarOrcamentoPDF() { preencherPdfSheet(obterDadosFormularioOrcamento()); abrirPdfOverlay(); }
+    function abrirPdfDeOrcamento(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) { preencherPdfSheet(orc); abrirPdfOverlay(); } }
 
     async function executarDownloadPDF() {
-      const original = document.getElementById('pdf-sheet');
-      const nome = (document.getElementById('orc-nome').value.trim() || 'Orcamento').replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
-      const isMobile = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (isMobile) { showToast('A abrir pré-visualização para Guardar como PDF...'); window.print(); return; }
-      const host = document.createElement('div');
-      host.style.cssText = 'position:fixed;left:0;top:0;width:794px;background:#FFFFFF;z-index:200;opacity:0.01;pointer-events:none;';
-      const clone = original.cloneNode(true);
-      clone.style.cssText = 'width:794px;min-width:794px;max-width:794px;margin:0;box-shadow:none;transform:none;';
-      host.appendChild(clone); document.body.appendChild(host);
-      try {
-        await html2pdf().set({ margin: [8, 8, 8, 8], filename: `PLUG_PROD_${nome}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, width: 794, windowWidth: 794, backgroundColor: '#FFFFFF', useCORS: true, allowTaint: true, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(clone).save();
-        showToast('PDF descarregado.');
-      } catch { window.print(); } finally { host.remove(); }
+      const sheet = document.getElementById('pdf-sheet');
+      const refText = (document.getElementById('pdf-ref').textContent || document.getElementById('orc-nome').value || 'Orcamento')
+        .trim().replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
+
+      if (typeof window.html2pdf === 'function') {
+        try {
+          await window.html2pdf().set({
+            margin: [8, 8, 8, 8],
+            filename: `PLUG_PROD_${refText}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, backgroundColor: '#FFFFFF', useCORS: true, allowTaint: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(sheet).save();
+          showToast('PDF descarregado.');
+          return;
+        } catch (err) {
+          console.warn('html2pdf fallback para print:', err);
+        }
+      }
+
+      abrirPdfOverlay();
+      showToast('A abrir janela de impressão / guardar PDF...');
+      requestAnimationFrame(() => setTimeout(() => window.print(), 120));
     }
 
     function enviarPorGmail() {
@@ -1617,7 +1639,7 @@
       const eventos = [];
       STATE.projetos.forEach(p => {
         if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
-        const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || 15) : '');
+        const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || (p.categoria === 'Casamentos' ? 90 : 15)) : '');
         if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
       });
       return eventos;
@@ -1696,7 +1718,10 @@
           const val = Number(document.getElementById('modal-valor-pag').value) || 0;
           if (val <= 0) return;
           p.valorPago = (Number(p.valorPago) || 0) + val;
-          if (!p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) { p.dataInicioEntrega = HOJE_ISO; p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15); }
+          if (p.categoria !== 'Casamentos' && !p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
+            p.dataInicioEntrega = HOJE_ISO;
+            p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
+          }
           const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id };
           STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); showToast('Pagamento registado.');
           await syncToCloud('saveTransaction', trx); await syncToCloud('updateProject', p);
@@ -1896,10 +1921,6 @@
       renderDashboard(); renderOrcamentos(); renderProjetos(); renderFinanceiro(); renderFixas(); renderCalendario(); renderTabelaPrecos();
     }
 
-    window.addEventListener('DOMContentLoaded', carregarEstadoInicial);
-  </script>
-</body>
-</html>
     window.addEventListener('DOMContentLoaded', carregarEstadoInicial);
   </script>
 </body>
