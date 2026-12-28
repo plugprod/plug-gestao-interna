@@ -861,12 +861,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Substitui pelo URL /exec publicado no Google Apps Script
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwRdNImFeMSF0wpgK2jiA83ubVPceswr_fAki0v6inP8KpKAaNLlfDOvmFF7ax0GhvWEg/exec';
 
     const PIN_STORAGE_KEY = 'plug_prod_pin_hash_v1';
     const PIN_SESSION_KEY = 'plug_prod_pin_unlocked_v1';
-    let PIN_MODE = 'unlock'; // 'unlock' | 'setup'
+    let PIN_MODE = 'unlock';
 
     const CATEGORIAS = [
       'Videoclipes',
@@ -1216,6 +1215,7 @@
         if (badge) { badge.textContent = '● A guardar na nuvem...'; badge.style.color = '#8C5A2B'; }
         fetch(APPS_SCRIPT_API_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             projetos: STATE.projetos,
@@ -1226,14 +1226,51 @@
             config: { rates: STATE.rates, logoBase64: STATE.logoBase64 }
           })
         })
-        .then(r => r.json())
-        .then(() => {
+        .then(r => r.text())
+        .then(txt => {
+          const res = JSON.parse(txt);
+          if (res && res.ok) {
+            if (badge) { badge.textContent = '● Sincronizado na Nuvem'; badge.style.color = '#2E6F40'; }
+          } else {
+            throw new Error('Resposta inválida');
+          }
+        })
+        .catch(() => {
+          if (badge) { badge.textContent = '● Falha ao enviar (ver rede)'; badge.style.color = '#A63A3A'; }
+        });
+      }
+    }
+
+    function sincronizarDaNuvem(silencioso = false) {
+      const badge = document.getElementById('sync-status');
+      if (!APPS_SCRIPT_API_URL || !APPS_SCRIPT_API_URL.startsWith('http')) return;
+
+      if (badge) { badge.textContent = '● A atualizar...'; badge.style.color = '#8C5A2B'; }
+      const urlSemCache = APPS_SCRIPT_API_URL + (APPS_SCRIPT_API_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+
+      fetch(urlSemCache, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+        .then(r => r.text())
+        .then(txt => {
+          const db = JSON.parse(txt);
+          if (db && Array.isArray(db.projetos)) {
+            STATE.projetos = db.projetos;
+            STATE.orcamentos = db.orcamentos || [];
+            STATE.transacoes = db.transacoes || [];
+            STATE.despesasFixas = db.despesasFixas || [];
+            STATE.objetivos = db.objetivos || [];
+            if (db.config?.rates) STATE.rates = db.config.rates;
+            if (db.config?.logoBase64) STATE.logoBase64 = db.config.logoBase64;
+            localStorage.setItem('plug_prod_v3', JSON.stringify(STATE));
+            aplicarRatesNosInputs();
+            aplicarLogoCarregado();
+            renderAll();
+            if (!silencioso) showToast('Dados atualizados da nuvem.');
+          }
           if (badge) { badge.textContent = '● Sincronizado na Nuvem'; badge.style.color = '#2E6F40'; }
         })
         .catch(() => {
-          if (badge) { badge.textContent = '● Guardado localmente (Offline)'; badge.style.color = '#A63A3A'; }
+          if (badge) { badge.textContent = '● Modo Offline'; badge.style.color = '#786E65'; }
         });
-      }
     }
 
     function carregarEstadoInicial() {
@@ -1254,33 +1291,16 @@
       }
 
       const badge = document.getElementById('sync-status');
-      if (APPS_SCRIPT_API_URL && APPS_SCRIPT_API_URL.startsWith('http')) {
-        if (badge) { badge.textContent = '● A sincronizar...'; badge.style.color = '#8C5A2B'; }
-        fetch(APPS_SCRIPT_API_URL)
-          .then(r => r.json())
-          .then(db => {
-            if (db && Array.isArray(db.projetos)) {
-              STATE.projetos = db.projetos;
-              STATE.orcamentos = db.orcamentos || [];
-              STATE.transacoes = db.transacoes || [];
-              STATE.despesasFixas = db.despesasFixas || [];
-              STATE.objetivos = db.objetivos || [];
-              if (db.config?.rates) STATE.rates = db.config.rates;
-              if (db.config?.logoBase64) STATE.logoBase64 = db.config.logoBase64;
-              localStorage.setItem('plug_prod_v3', JSON.stringify(STATE));
-              aplicarRatesNosInputs();
-              aplicarLogoCarregado();
-              renderAll();
-            }
-            if (badge) { badge.textContent = '● Sincronizado na Nuvem'; badge.style.color = '#2E6F40'; }
-          })
-          .catch(() => {
-            if (badge) { badge.textContent = '● Modo Offline'; badge.style.color = '#786E65'; }
-          });
-      } else if (badge) {
-        badge.textContent = '● Local (configurar API)';
-        badge.style.color = '#786E65';
+      if (badge) {
+        badge.style.cursor = 'pointer';
+        badge.title = 'Clique para sincronizar agora';
+        badge.onclick = () => sincronizarDaNuvem(false);
       }
+
+      sincronizarDaNuvem(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') sincronizarDaNuvem(true);
+      });
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -1902,6 +1922,20 @@
     function exportObjetivosCSV() {
       downloadCSV('plug_objetivos.csv', ['ID', 'Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'],
         STATE.objetivos.map(o => [o.id, o.nome, o.tipo, o.categoria, o.meta, o.manual]));
+    }
+
+    function exportResumoMensalCSV() {
+      const porMes = {};
+      STATE.transacoes.forEach(t => {
+        const m = String(t.data || '').slice(0, 7) || 'Sem Data';
+        if (!porMes[m]) porMes[m] = { fat: 0, desp: 0, lucro: 0 };
+        if (t.valor >= 0) porMes[m].fat += t.valor;
+        else porMes[m].desp += Math.abs(t.valor);
+        porMes[m].lucro += t.valor;
+      });
+      const meses = Object.keys(porMes).sort().reverse();
+      downloadCSV('plug_resumo_mensal.csv', ['Mês', 'Faturação', 'Despesas', 'Lucro'],
+        meses.map(m => [m, porMes[m].fat, porMes[m].desp, porMes[m].lucro]));
     }
 
     function exportarBackupJSON() {
