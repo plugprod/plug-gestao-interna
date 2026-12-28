@@ -377,12 +377,19 @@
 
     /* PDF Render Layer */
     #pdf-overlay {
-      position: fixed; inset: 0; background: rgba(24, 20, 17, 0.72);
-      display: none; align-items: center; justify-content: center; z-index: 90; padding: 20px;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 17, 0.72);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 90;
+      padding: 24px 16px;
+      overflow: auto;
     }
     #pdf-sheet {
       width: 794px;
-      max-width: 100%;
+      min-width: 794px;
       background: #FFFFFF;
       color: #2B2520;
       padding: 44px;
@@ -1832,7 +1839,7 @@
 
       document.getElementById('pdf-itens').innerHTML = (p.itens || []).map(i =>
         `<tr><td>${i.desc}</td><td style="text-align:right;">${fmtEur(i.valor)}</td></tr>`
-      ).join('');
+      ).join('') || '<tr><td>Serviços audiovisuais</td><td style="text-align:right;">0,00 €</td></tr>';
 
       document.getElementById('pdf-subtotal').textContent = fmtEur(p.subtotal);
       document.getElementById('pdf-deslocacao').textContent = fmtEur(p.deslocacao);
@@ -1842,6 +1849,7 @@
       document.getElementById('pdf-parcelas').textContent = p.parcelas;
       document.getElementById('pdf-entrega').textContent = p.entregaTexto;
 
+      aplicarLogoCarregado();
       document.getElementById('pdf-overlay').style.display = 'flex';
     }
 
@@ -1849,16 +1857,71 @@
       document.getElementById('pdf-overlay').style.display = 'none';
     }
 
-    function executarDownloadPDF() {
+    async function executarDownloadPDF() {
       const el = document.getElementById('pdf-sheet');
-      const nome = (document.getElementById('orc-nome').value.trim() || 'Orcamento').replace(/\s+/g, '_');
-      html2pdf().set({
-        margin: 8,
-        filename: `PLUG_PROD_${nome}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(el).save().then(() => showToast('PDF descarregado.'));
+      const nome = (document.getElementById('orc-nome').value.trim() || 'Orcamento')
+        .replace(/\s+/g, '_')
+        .replace(/[^\w\-]/g, '');
+
+      const imgs = Array.from(el.querySelectorAll('img')).filter(img => img.style.display !== 'none' && img.src);
+      await Promise.all(imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise(res => {
+          img.onload = res;
+          img.onerror = res;
+        });
+      }));
+
+      const prevTransform = el.style.transform;
+      el.style.transform = 'none';
+
+      try {
+        if (typeof html2pdf !== 'function') throw new Error('html2pdf indisponível');
+        await html2pdf()
+          .set({
+            margin: [8, 8, 8, 8],
+            filename: `PLUG_PROD_${nome}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2,
+              backgroundColor: '#FFFFFF',
+              useCORS: true,
+              allowTaint: true,
+              logging: false,
+              scrollX: 0,
+              scrollY: 0,
+              windowWidth: 820
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          })
+          .from(el)
+          .save();
+        showToast('PDF descarregado.');
+      } catch (err) {
+        console.error('Erro PDF:', err);
+        showToast('A abrir janela de impressão para Guardar como PDF...');
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.write(`
+            <!doctype html><html><head><meta charset="utf-8"><title>PLUG PROD. — Orçamento</title>
+            <style>
+              body{margin:0;padding:24px;font-family:Inter,Arial,sans-serif;color:#2B2520;background:#fff;}
+              .pdf-head{display:flex;justify-content:space-between;border-bottom:2px solid #2B2520;padding-bottom:16px;margin-bottom:20px;}
+              .pdf-head img{height:52px;object-fit:contain;}
+              table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;}
+              th,td{border-bottom:1px solid #E5DFD5;padding:8px;text-align:left;}
+              .pdf-totals{width:320px;margin-left:auto;font-size:13px;}
+              .pdf-totals div{display:flex;justify-content:space-between;padding:4px 0;}
+              .grand{font-size:17px;font-weight:800;border-top:2px solid #2B2520;margin-top:6px;padding-top:8px;}
+            </style></head><body>${el.outerHTML}</body></html>
+          `);
+          w.document.close();
+          w.focus();
+          setTimeout(() => { w.print(); }, 300);
+        }
+      } finally {
+        el.style.transform = prevTransform;
+      }
     }
 
     function enviarPorGmail() {
