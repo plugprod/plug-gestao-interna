@@ -289,7 +289,7 @@
         <span id="header-logo-fallback" class="logo-fallback">PLUG PROD.</span>
       </div>
       <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleLogoUpload(event)" />
-      <span id="sync-status" class="sync-pill" onclick="flushSyncQueue()" title="Clique para forçar sincronização">● A aguardar sincronização</span>
+      <span id="sync-status" class="sync-pill" onclick="puxarEstadoNuvem(false)" title="Clique para sincronizar agora">● A aguardar sincronização</span>
       <button class="btn secondary sm" onclick="abrirConfigPin()" title="Alterar PIN">PIN</button>
       <button class="btn secondary sm" id="btn-lock-now" onclick="bloquearApp()" title="Bloquear aplicação">Bloquear</button>
     </div>
@@ -493,7 +493,10 @@
         <div class="card">
           <div class="card-header">
             <h2>Orçamentos Guardados</h2>
-            <button class="btn secondary sm" onclick="exportOrcamentosCSV()">↓ CSV</button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn secondary sm" onclick="puxarEstadoNuvem(false)">↻ Atualizar</button>
+              <button class="btn secondary sm" onclick="exportOrcamentosCSV()">↓ CSV</button>
+            </div>
           </div>
           <div id="lista-orcamentos"></div>
         </div>
@@ -809,6 +812,7 @@
     const PRECOS_STORAGE_KEY = 'plug_prod_catalogo_overrides_v1';
     const DEFAULT_PIN = '3235';
     let PIN_MODE = 'unlock';
+    let CLOUD_POLL_TIMER = null;
 
     const MEMBROS_EQUIPA = ['Adão', 'Ruben', 'Krekke'];
 
@@ -1029,6 +1033,7 @@
       if (!p) return;
       const atual = Array.isArray(p.equipa) ? [...p.equipa] : [];
       p.equipa = atual.includes(membro) ? atual.filter(x => x !== membro) : [...atual, membro];
+      p._updatedAt = Date.now();
       persistLocal();
       renderProjetos();
       renderCalendario();
@@ -1191,11 +1196,12 @@
       const savedHash = localStorage.getItem(PIN_STORAGE_KEY) || await hashPin(DEFAULT_PIN);
       if (await hashPin(pin) !== savedHash) { err.textContent = 'PIN incorreto.'; return; }
       cancelarSetupPin(); showToast('Desbloqueado.');
+      puxarEstadoNuvem(true);
     }
     function abrirConfigPin() { mostrarEcraPin('setup', true); }
     function bloquearApp() { mostrarEcraPin('unlock', false); }
 
-    /* ================= UTILITÁRIOS & SYNC ================= */
+    /* ================= UTILITÁRIOS & SYNC MULTI-DISPOSITIVO ================= */
     function fmtEUR(v) { return (Number(v) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
     function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
     function showToast(msg) {
@@ -1250,6 +1256,83 @@
       setSyncPill(restantes.length ? 'err' : '', restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado');
     }
 
+    function obterIdsApagadosNaFila(deleteAction) {
+      const deleted = new Set();
+      loadQueue().forEach(q => {
+        if (q.action === deleteAction && q.data?.id) deleted.add(q.data.id);
+      });
+      return deleted;
+    }
+
+    function mergeListaPorId(localArr, cloudArr, deletedIds = new Set()) {
+      const map = new Map();
+      (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => {
+        if (item && item.id && !deletedIds.has(item.id)) map.set(item.id, item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (!item || !item.id || deletedIds.has(item.id)) return;
+        const existing = map.get(item.id);
+        if (!existing) {
+          map.set(item.id, item);
+        } else {
+          const tLocal = Number(item._updatedAt || item.ts || 0);
+          const tCloud = Number(existing._updatedAt || existing.ts || 0);
+          map.set(item.id, tLocal >= tCloud ? item : existing);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    async function puxarEstadoNuvem(silencioso = false) {
+      try {
+        if (!silencioso) setSyncPill('warn', '● A ligar à nuvem...');
+        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const cloud = await res.json();
+        if (!cloud || typeof cloud !== 'object') return false;
+
+        const delOrc = obterIdsApagadosNaFila('deleteQuote');
+        const delProj = obterIdsApagadosNaFila('deleteProject');
+        const delTrx = obterIdsApagadosNaFila('deleteTransaction');
+        const delFix = obterIdsApagadosNaFila('deleteFixedExpense');
+
+        STATE.orcamentos = mergeListaPorId(STATE.orcamentos, cloud.orcamentos, delOrc)
+          .sort((a, b) => Number(b._updatedAt || 0) - Number(a._updatedAt || 0) || String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+        STATE.projetos = mergeListaPorId(STATE.projetos, cloud.projetos, delProj);
+        STATE.transacoes = mergeListaPorId(STATE.transacoes, cloud.transacoes, delTrx);
+        STATE.despesasFixas = mergeListaPorId(STATE.despesasFixas, cloud.despesasFixas, delFix);
+        STATE.objetivos = mergeListaPorId(STATE.objetivos, cloud.objetivos);
+
+        if (cloud.catalogoOverrides && Object.keys(cloud.catalogoOverrides).length) {
+          STATE.catalogoOverrides = cloud.catalogoOverrides;
+          localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+        }
+        if (cloud.logoBase64) STATE.logoBase64 = cloud.logoBase64;
+        if (cloud.rates) STATE.rates = { ...STATE.rates, ...cloud.rates };
+
+        aplicarOverridesCatalogo();
+        persistLocal();
+        renderLogo();
+        aplicarRatesNosInputs();
+        renderTudo();
+        await flushSyncQueue();
+        return true;
+      } catch {
+        const q = loadQueue();
+        setSyncPill(q.length ? 'warn' : '', q.length ? `● Pendente (${q.length})` : '● Modo local');
+        return false;
+      }
+    }
+
+    function iniciarPollingNuvem() {
+      clearInterval(CLOUD_POLL_TIMER);
+      CLOUD_POLL_TIMER = setInterval(() => {
+        if (document.visibilityState === 'visible' && !document.body.classList.contains('locked')) {
+          puxarEstadoNuvem(true);
+        }
+      }, 20000);
+    }
+
     async function carregarEstadoInicial() {
       await garantirPinPadrao();
       mostrarEcraPin('unlock', false);
@@ -1263,31 +1346,13 @@
 
       aplicarOverridesCatalogo(); renderLogo(); popularSelects(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
 
-      try {
-        setSyncPill('warn', '● A ligar à nuvem...');
-        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const cloud = await res.json();
-          if (cloud && typeof cloud === 'object') {
-            STATE = {
-              ...STATE,
-              projetos: cloud.projetos || STATE.projetos,
-              orcamentos: cloud.orcamentos || STATE.orcamentos,
-              transacoes: cloud.transacoes || STATE.transacoes,
-              despesasFixas: cloud.despesasFixas || STATE.despesasFixas,
-              objetivos: cloud.objetivos || STATE.objetivos,
-              catalogoOverrides: cloud.catalogoOverrides || STATE.catalogoOverrides,
-              logoBase64: cloud.logoBase64 || STATE.logoBase64,
-              rates: { ...STATE.rates, ...(cloud.rates || {}) }
-            };
-            aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
-          }
+      await puxarEstadoNuvem(false);
+      iniciarPollingNuvem();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !document.body.classList.contains('locked')) {
+          puxarEstadoNuvem(true);
         }
-        await flushSyncQueue();
-      } catch {
-        const q = loadQueue();
-        setSyncPill(q.length ? 'warn' : '', q.length ? `● Pendente (${q.length})` : '● Modo local');
-      }
+      });
     }
 
     function persistLocal() { localStorage.setItem('plug_prod_state_v1', JSON.stringify(STATE)); }
@@ -1319,6 +1384,7 @@
       if (btn) btn.classList.add('active');
       if (tabId === 'calendario') renderCalendario();
       if (tabId === 'precos') renderTabelaPrecos();
+      if (tabId === 'orcamentacao' || tabId === 'projetos') puxarEstadoNuvem(true);
     }
 
     /* ================= MODAL ================= */
@@ -1508,11 +1574,18 @@
         equipa: obterEquipaSelecionadaForm(),
         reqEtapas: { fotos: document.getElementById('req-fotos').checked, edicao: document.getElementById('req-edicao').checked, finalizacao: document.getElementById('req-finalizacao').checked },
         lancamentoInicial: document.getElementById('orc-lancamento').value,
-        calc: { ...CALC_ATUAL }, criadoEm: HOJE_ISO
+        calc: { ...CALC_ATUAL }, criadoEm: HOJE_ISO, _updatedAt: Date.now()
       };
     }
 
-    async function guardarOrcamento() { const orc = obterDadosFormularioOrcamento(); STATE.orcamentos.unshift(orc); persistLocal(); renderOrcamentos(); showToast('Orçamento guardado.'); await syncToCloud('saveQuote', orc); }
+    async function guardarOrcamento() {
+      const orc = obterDadosFormularioOrcamento();
+      STATE.orcamentos.unshift(orc);
+      persistLocal();
+      renderOrcamentos();
+      showToast('Orçamento guardado.');
+      await syncToCloud('saveQuote', orc);
+    }
     async function converterOrcamentoAtualEmProjeto() { await criarProjetoAPartirDeOrcamento(obterDadosFormularioOrcamento()); }
     async function converterGuardadoEmProjeto(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) await criarProjetoAPartirDeOrcamento(orc); }
 
@@ -1541,7 +1614,7 @@
         valorTotal: total, valorPago,
         reqEtapas: orc.reqEtapas || { fotos: false, edicao: true, finalizacao: true },
         etapas: { fotos: false, edicao: false, finalizacao: false },
-        arquivado: false, status: 'Em Aberto', criadoEm: HOJE_ISO
+        arquivado: false, status: 'Em Aberto', criadoEm: HOJE_ISO, _updatedAt: Date.now()
       };
       STATE.projetos.unshift(projeto);
 
@@ -1549,7 +1622,7 @@
         const trx = {
           id: uid(), data: HOJE_ISO,
           descricao: `${projeto.nome} (${projeto.cliente}) — ${lancamento === 'total_100' ? 'Pagamento 100%' : lancamento === 'reserva_30' ? 'Reserva 30%' : 'Reserva 50%'}`,
-          tipo: 'Receita', categoria: projeto.categoria, valor: valorPago, projetoId: projeto.id
+          tipo: 'Receita', categoria: projeto.categoria, valor: valorPago, projetoId: projeto.id, _updatedAt: Date.now()
         };
         STATE.transacoes.unshift(trx);
         await syncToCloud('saveTransaction', trx);
@@ -1632,7 +1705,6 @@
         return new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1200); });
       }));
 
-      // Contentor sem left:-10000px para evitar bugs de scale/corte no iOS WebKit
       const wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;z-index:-1;background:#FFFFFF;';
 
@@ -1802,6 +1874,7 @@
       if (!p) return;
       p.etapas = p.etapas || { fotos: false, edicao: false, finalizacao: false };
       p.etapas[etapa] = !p.etapas[etapa];
+      p._updatedAt = Date.now();
       verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); await syncToCloud('updateProject', p);
     }
 
@@ -1822,7 +1895,8 @@
             p.dataInicioEntrega = HOJE_ISO;
             p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
           }
-          const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id };
+          p._updatedAt = Date.now();
+          const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id, _updatedAt: Date.now() };
           STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); showToast('Pagamento registado.');
           await syncToCloud('saveTransaction', trx); await syncToCloud('updateProject', p);
         }
@@ -1836,11 +1910,11 @@
         title: 'Marcar Projeto como Abandonado',
         desc: `"${p.nome}" (${p.cliente}) vai para o Arquivo como Abandonado.`,
         confirmText: 'Mover para Arquivo',
-        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p.abandonadoEm = HOJE_ISO; persistLocal(); renderTudo(); showToast('Projeto movido para Arquivo.'); await syncToCloud('updateProject', p); }
+        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p.abandonadoEm = HOJE_ISO; p._updatedAt = Date.now(); persistLocal(); renderTudo(); showToast('Projeto movido para Arquivo.'); await syncToCloud('updateProject', p); }
       });
     }
 
-    async function reabrirProjeto(id) { const p = STATE.projetos.find(x => x.id === id); if (!p) return; p.arquivado = false; p.status = 'Em Aberto'; persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
+    async function reabrirProjeto(id) { const p = STATE.projetos.find(x => x.id === id); if (!p) return; p.arquivado = false; p.status = 'Em Aberto'; p._updatedAt = Date.now(); persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
     async function apagarProjeto(id) { STATE.projetos = STATE.projetos.filter(p => p.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteProject', { id }); }
 
     function renderProjetos() {
@@ -1907,7 +1981,7 @@
       const desc = document.getElementById('trx-desc').value.trim(), tipo = document.getElementById('trx-tipo').value;
       const valor = Number(document.getElementById('trx-valor').value), categoria = document.getElementById('trx-cat').value, data = document.getElementById('trx-data').value || HOJE_ISO;
       if (!desc || !valor) return showToast('Preenche descrição e valor.');
-      const trx = { id: uid(), descricao: desc, tipo, valor, categoria, data };
+      const trx = { id: uid(), descricao: desc, tipo, valor, categoria, data, _updatedAt: Date.now() };
       STATE.transacoes.unshift(trx); document.getElementById('trx-desc').value = ''; document.getElementById('trx-valor').value = '';
       MES_FINANCEIRO = data.slice(0, 7); persistLocal(); renderTudo(); showToast('Transação guardada.'); await syncToCloud('saveTransaction', trx);
     }
@@ -1934,7 +2008,7 @@
       const descricao = document.getElementById('df-desc').value.trim(), valor = Number(document.getElementById('df-valor').value);
       const dia = Math.min(31, Math.max(1, Number(document.getElementById('df-dia').value) || 1)), categoria = document.getElementById('df-cat').value.trim() || 'Operacional / Fixas';
       if (!descricao || !valor) return showToast('Preenche descrição e valor.');
-      const df = { id: uid(), descricao, valor, dia, categoria };
+      const df = { id: uid(), descricao, valor, dia, categoria, _updatedAt: Date.now() };
       STATE.despesasFixas.push(df); document.getElementById('df-desc').value = ''; document.getElementById('df-valor').value = '';
       persistLocal(); renderFixas(); showToast('Despesa fixa adicionada.'); await syncToCloud('saveFixedExpense', df);
     }
@@ -1945,7 +2019,7 @@
       for (const df of STATE.despesasFixas) {
         const refTag = `[FIXA:${df.id}:${mes}]`;
         if (STATE.transacoes.some(t => (t.descricao || '').includes(refTag))) continue;
-        const trx = { id: uid(), data: `${mes}-${String(Math.min(28, df.dia || 1)).padStart(2, '0')}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0 };
+        const trx = { id: uid(), data: `${mes}-${String(Math.min(28, df.dia || 1)).padStart(2, '0')}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0, _updatedAt: Date.now() };
         STATE.transacoes.unshift(trx); lançadas++; await syncToCloud('saveTransaction', trx);
       }
       persistLocal(); renderTudo(); showToast(lançadas ? `${lançadas} despesa(s) fixa(s) lançada(s).` : 'Fixas já lançadas este mês.');
@@ -1959,7 +2033,7 @@
       const nome = document.getElementById('obj-nome').value.trim(), tipo = document.getElementById('obj-tipo').value, categoria = document.getElementById('obj-cat').value;
       const meta = Number(document.getElementById('obj-meta').value) || 0, valorManual = Number(document.getElementById('obj-manual').value) || 0;
       if (!nome || meta <= 0) return showToast('Preenche nome e meta.');
-      const obj = { id: uid(), nome, tipo, categoria, meta, valorManual };
+      const obj = { id: uid(), nome, tipo, categoria, meta, valorManual, _updatedAt: Date.now() };
       STATE.objetivos.push(obj); document.getElementById('obj-nome').value = ''; document.getElementById('obj-meta').value = '';
       persistLocal(); renderDashboard(); showToast('Objetivo guardado.'); await syncToCloud('saveGoal', obj);
     }
