@@ -1120,7 +1120,8 @@
         try {
           await postComRetry({ action: item.action, data: item.data }, 2);
           algumOk = true;
-        } catch {
+       } catch (err) {
+          console.error('SYNC_FAIL:', item.action, err);
           restantes.push(item);
         }
       }
