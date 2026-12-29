@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLUG PROD. — Gestão & Orçamentação</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --paper: #ffffff;
+      --ink: #2b2520;
+      --muted: #786e65;
+      --line: #e5dfd5;
+      --accent: #2b2520;
+      --accent-2: #8c6d46;
+      --ok: #2e6f40;
+      --warn: #9a5b13;
+      --danger: #9e2a2b;
+      --soft: #efeae2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.locked { overflow: hidden; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(246, 243, 238, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-img { height: 34px; width: auto; max-width: 140px; object-fit: contain; display: none; }
+    .brand-logo-fallback { font-weight: 800; letter-spacing: 0.14em; font-size: 15px; border: 1.5px solid var(--ink); padding: 5px 10px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .nav-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .sync-pill {
+      font-size: 12px; padding: 5px 10px; border-radius: 999px;
+      background: var(--soft); border: 1px solid var(--line); color: var(--muted); cursor: pointer;
+    }
+    .sync-pill.warn { color: var(--warn); }
+    .sync-pill.err { color: var(--danger); }
+    .container { max-width: 1240px; margin: 18px auto; padding: 0 16px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; box-shadow: 0 2px 10px rgba(43,37,32,0.03); margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    h3 { margin: 14px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; color: var(--ink); font-size: 13px; font-family: inherit;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .row, .row-3 { grid-template-columns: 1fr; } }
+    .btn {
+      border: 1px solid var(--ink); background: var(--ink); color: #fff;
+      padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn.accent { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .btn.warn { background: #fff; color: var(--warn); border-color: #e2c59b; }
+    .btn.danger { background: #fff; color: var(--danger); border-color: #e5bcbc; }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+    .kpi { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .pos { color: var(--ok); }
+    .neg { color: var(--danger); }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-bottom: 12px; }
+    .seg button { border: 0; background: #fff; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: var(--ink); color: #fff; }
+    .extras-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .extras-grid { grid-template-columns: 1fr; } }
+    .extra-item {
+      border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fcfbf9;
+    }
+    .extra-item label { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--ink); cursor: pointer; }
+    .extra-item input[type="checkbox"] { width: auto; }
+    .extra-item input[type="number"] { width: 64px; padding: 5px 6px; }
+    .summary-box { background: #faf8f5; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .sum-line { display: flex; justify-content: space-between; margin: 6px 0; font-size: 13px; }
+    .sum-total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--ink); font-size: 18px; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--soft); color: var(--ink); }
+    .badge.done { background: #e3f2e8; color: var(--ok); }
+    .badge.abandoned { background: #f9e6e6; color: var(--danger); }
+    .badge.crew { background: #efe6d8; color: #5c4323; margin-right: 4px; margin-bottom: 3px; }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; background: var(--soft); padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+    .chk-label input { width: auto; margin: 0; }
+    .bar-bg { height: 9px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; background: var(--ink); }
+    .saved-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fcfbf9; }
+    .saved-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .month-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .month-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .month-chip { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .month-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding: 4px 0; text-transform: uppercase; }
+    .cal-day { min-height: 92px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .cal-day.muted { background: #f5f2ed; color: #a39a90; }
+    .cal-day.selected { border: 2px solid var(--ink); }
+    .cal-day-num { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .cal-pill { font-size: 10px; line-height: 1.25; padding: 3px 5px; border-radius: 6px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-pill.shoot { background: #efe6d8; color: #5c4323; }
+    .cal-pill.due { background: #e3f2e8; color: var(--ok); }
+    .cal-event-card { border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fcfbf9; }
+    .cal-event-card.shoot { border-left-color: var(--accent-2); }
+    .cal-event-card.due { border-left-color: var(--ok); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(25,21,18,0.55); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; max-width: 480px; width: 100%; padding: 18px; border: 1px solid var(--line); }
+
+    #pin-lock-screen { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 20px; }
+    #pin-lock-screen.open { display: flex; }
+    .pin-card { width: 100%; max-width: 380px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 14px 36px rgba(43,37,32,0.12); text-align: center; }
+    .pin-logo { max-height: 44px; max-width: 170px; object-fit: contain; margin: 0 auto 12px; display: none; }
+    .pin-logo-fallback { display: inline-block; font-weight: 800; letter-spacing: 0.14em; font-size: 16px; border: 1.5px solid var(--ink); padding: 6px 12px; margin: 0 auto 12px; }
+    .pin-input { text-align: center; font-size: 22px; letter-spacing: 0.35em; font-weight: 700; padding: 12px; margin-bottom: 10px; }
+    .pin-error { color: var(--danger); font-size: 12px; min-height: 18px; margin-bottom: 8px; font-weight: 600; }
+
+    #pdf-overlay { display: none; position: fixed; inset: 0; background: rgba(25,21,18,0.72); z-index: 100; overflow: auto; padding: 24px; }
+    #pdf-overlay.open { display: block; }
+    .pdf-toolbar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .pdf-sheet { max-width: 820px; margin: 0 auto; background: #fff; color: #2b2520; padding: 36px 40px; border-radius: 6px; box-shadow: 0 16px 48px rgba(0,0,0,0.25); }
+    .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2b2520; padding-bottom: 16px; margin-bottom: 20px; }
+    .pdf-logo-img { max-height: 52px; max-width: 190px; object-fit: contain; display: none; }
+    .pdf-comment-box { margin-top: 16px; padding: 12px 14px; border: 1px solid #e5dfd5; border-left: 3px solid #2b2520; background: #faf8f5; border-radius: 6px; font-size: 12.5px; white-space: pre-wrap; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; z-index: 250; display: none; }
+
+    .price-edit-table input { width: 110px; padding: 6px 8px; }
+    .note-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="pin-lock-screen" class="open">
+    <div class="pin-card">
+      <img id="pin-logo-img" class="pin-logo" alt="PLUG PROD." />
+      <div id="pin-logo-fallback" class="pin-logo-fallback">PLUG PROD.</div>
+      <h2 id="pin-title" style="margin-bottom:4px;">Acesso Restrito</h2>
+      <p id="pin-subtitle" style="font-size:13px;color:var(--muted);margin:0 0 14px;">Introduz o PIN para desbloquear.</p>
+      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')submeterPin()" />
+      <input id="pin-confirm-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmar PIN" style="display:none;" onkeydown="if(event.key==='Enter')submeterPin()" />
+      <div id="pin-error" class="pin-error"></div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button id="pin-submit-btn" class="btn" onclick="submeterPin()">Desbloquear</button>
+        <button id="pin-cancel-setup-btn" class="btn secondary" style="display:none;" onclick="cancelarSetupPin()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <img id="header-logo-img" class="brand-logo-img" alt="PLUG PROD." />
+      <div id="header-logo-fallback" class="brand-logo-fallback">PLUG PROD.</div>
+      <span id="sync-status" class="sync-pill" onclick="puxarEstadoNuvem(false)" title="Clique para sincronizar agora">● A ligar...</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" data-tab="orcamentacao" onclick="switchTab('orcamentacao', this)">Orçamentação</button>
+      <button class="nav-btn" data-tab="calendario" onclick="switchTab('calendario', this)">Calendário</button>
+      <button class="nav-btn" data-tab="projetos" onclick="switchTab('projetos', this)">Projetos</button>
+      <button class="nav-btn" data-tab="arquivo" onclick="switchTab('arquivo', this)">Arquivo</button>
+      <button class="nav-btn" data-tab="financeiro" onclick="switchTab('financeiro', this)">Financeiro</button>
+      <button class="nav-btn" data-tab="precos" onclick="switchTab('precos', this)">Tabelas de Preços</button>
+      <button class="nav-btn" data-tab="definicoes" onclick="switchTab('definicoes', this)">Definições</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="kpi"><div class="kpi-label">Faturação Total (Receitas)</div><div class="kpi-val pos" id="kpi-faturacao">0,00 €</div></div>
+        <div class="kpi"><div class="kpi-label">Lucro Líquido Acumulado</div><div class="kpi-val" id="kpi-lucro">0,00 €</div></div>
+        <div class="kpi"><div class="kpi-label">Projetos em Aberto</div><div class="kpi-val" id="kpi-abertos">0</div></div>
+        <div class="kpi"><div class="kpi-label">Projetos Arquivados</div><div class="kpi-val" id="kpi-arquivados">0</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Resumo Mensal</h2>
+            <button class="btn secondary sm" onclick="exportResumoMensalCSV()">Exportar CSV</button>
+          </div>
+          <table><thead><tr><th>Mês</th><th>Faturação</th><th>Despesas</th><th>Lucro</th></tr></thead><tbody id="tbl-resumo-mensal"></tbody></table>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Objetivos</h2>
+            <button class="btn secondary sm" onclick="exportObjetivosCSV()">Exportar CSV</button>
+          </div>
+          <div id="lista-objetivos"></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
+          <h3>Novo Objetivo</h3>
+          <div class="row">
+            <div><label>Nome</label><input id="obj-nome" placeholder="Ex: 5 Casamentos em 2026" /></div>
+            <div><label>Tipo</label><select id="obj-tipo" onchange="toggleObjetivoCampos()"><option value="Categoria">Por Categoria (Receita)</option><option value="Manual">Manual</option></select></div>
+          </div>
+          <div class="row">
+            <div id="obj-cat-wrap"><label>Categoria</label><select id="obj-cat"></select></div>
+            <div id="obj-manual-wrap" style="display:none;"><label>Valor Atual</label><input id="obj-manual" type="number" value="0" /></div>
+            <div><label>Meta</label><input id="obj-meta" type="number" placeholder="Ex: 5" /></div>
+          </div>
+          <button class="btn sm" onclick="adicionarObjetivo()">Guardar Objetivo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-orcamentacao" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Calculadora de Orçamento</h2>
+          <div class="row">
+            <div><label>Cliente</label><input id="orc-cliente" placeholder="Nome do cliente / marca" /></div>
+            <div><label>Email do Cliente</label><input id="orc-email" type="email" placeholder="cliente@exemplo.com" /></div>
+          </div>
+          <div class="row-3">
+            <div><label>Telemóvel</label><input id="orc-telemovel" type="tel" placeholder="+351 912 345 678" /></div>
+            <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex: Videoclipe — Tema" /></div>
+            <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
+          </div>
+          <div class="row-3">
+            <div><label>Data de Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
+            <div><label>Prazo / Urgência</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
+            <div>
+              <label>Lançamento Inicial ao Converter</label>
+              <select id="orc-lancamento">
+                <option value="reserva_50">Reserva 50% (inicia ao pagar 100%)</option>
+                <option value="reserva_30">Reserva 30% (Casamentos)</option>
+                <option value="total_100">Pago 100% (inicia contagem hoje)</option>
+                <option value="zero">Sem pagamento inicial (0 €)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label>Equipa afetada ao projeto</label>
+            <div class="chk-row">
+              <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="João" /> João</label>
+              <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Ruben" /> Ruben</label>
+              <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Adão" /> Adão</label>
+              <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Krekke" /> Krekke</label>
+            </div>
+          </div>
+
+          <div class="seg">
+            <button id="seg-packs" class="active" onclick="setModoOrcamento('packs')">Packs Fechados</button>
+            <button id="seg-custom" onclick="setModoOrcamento('custom')">Orçamento à Medida</button>
+          </div>
+
+          <div id="modo-packs-panel">
+            <label>Pack</label>
+            <select id="orc-pack" onchange="onPackChange()"></select>
+          </div>
+
+          <div id="modo-custom-panel" style="display:none;">
+            <div class="card" style="background:#faf8f5;padding:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:13px;">Rates Editáveis (temporários/sessão)</strong>
+                <button class="btn secondary sm" onclick="gravarRatesMomentaneamente()">Gravar Rates</button>
+              </div>
+              <div class="row-3">
+                <div><label>Captação (€/h)</label><input id="rate-captacao" type="number" value="55" oninput="calcularOrcamento()" /></div>
+                <div><label>Edição (€/h)</label><input id="rate-edicao" type="number" value="35" oninput="calcularOrcamento()" /></div>
+                <div><label>Reel (€/un)</label><input id="rate-reel" type="number" value="45" oninput="calcularOrcamento()" /></div>
+              </div>
+              <div class="row">
+                <div><label>Vídeo Horizontal (€/un)</label><input id="rate-horizontal" type="number" value="140" oninput="calcularOrcamento()" /></div>
+                <div><label>Foto Editada (€/un)</label><input id="rate-foto" type="number" value="8" oninput="calcularOrcamento()" /></div>
+              </div>
+            </div>
+            <div class="row-3">
+              <div><label>Horas Captação</label><input id="qtd-captacao" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+              <div><label>Horas Edição</label><input id="qtd-edicao" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+              <div><label>Qtd. Reels</label><input id="qtd-reel" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+            </div>
+            <div class="row">
+              <div><label>Qtd. Vídeos Horizontais</label><input id="qtd-horizontal" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+              <div><label>Qtd. Fotos Editadas</label><input id="qtd-foto" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+            </div>
+          </div>
+
+          <h3>Extras</h3>
+          <div id="orc-extras-grid" class="extras-grid"></div>
+
+          <h3>Linha Livre</h3>
+          <div class="row">
+            <div><input id="livre-desc" placeholder="Descrição (ex: Drone extra)" /></div>
+            <div style="display:flex;gap:6px;">
+              <input id="livre-valor" type="number" placeholder="Valor €" />
+              <button class="btn secondary sm" onclick="adicionarLinhaLivre()">+</button>
+            </div>
+          </div>
+          <div id="lista-linhas-livres"></div>
+
+          <h3>Ajustes</h3>
+          <div class="row-3">
+            <div><label>Deslocação (€)</label><input id="orc-deslocacao" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+            <div><label>Desconto (%)</label><input id="orc-desconto" type="number" min="0" max="100" value="0" oninput="calcularOrcamento()" /></div>
+            <div><label>IVA (%)</label><input id="orc-iva" type="number" min="0" max="100" value="23" oninput="calcularOrcamento()" /></div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label>Comentário / Nota para o PDF e Email</label>
+            <textarea id="orc-comentario" placeholder="Ex: Inclui 1 revisão gratuita; condições de IVA, direitos de imagem, etc."></textarea>
+            <div class="note-chips">
+              <button type="button" class="btn secondary sm" onclick="inserirNotaIva('incluido')">+ IVA incluído</button>
+              <button type="button" class="btn secondary sm" onclick="inserirNotaIva('acresce')">+ Acresce IVA</button>
+              <button type="button" class="btn secondary sm" onclick="inserirNotaIva('isento')">+ Isento art. 53.º CIVA</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>Etapas exigidas para concluir automaticamente</label>
+            <div class="chk-row">
+              <label class="chk-label"><input type="checkbox" id="req-fotos" /> Fotos</label>
+              <label class="chk-label"><input type="checkbox" id="req-edicao" checked /> Edição</label>
+              <label class="chk-label"><input type="checkbox" id="req-finalizacao" checked /> Finalização</label>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="sum-line"><span>Subtotal</span><strong id="sum-subtotal">0,00 €</strong></div>
+            <div class="sum-line"><span>Deslocação</span><strong id="sum-deslocacao">0,00 €</strong></div>
+            <div class="sum-line"><span>Desconto</span><strong id="sum-desconto">0,00 €</strong></div>
+            <div class="sum-line"><span>IVA</span><strong id="sum-iva">0,00 €</strong></div>
+            <div class="sum-total"><span>Total</span><span id="sum-total">0,00 €</span></div>
+            <div class="sum-line" style="margin-top:8px;color:var(--muted);"><span>Parcelas</span><span id="sum-parcelas">—</span></div>
+            <div class="sum-line" style="color:var(--muted);"><span>Entrega</span><span id="sum-entrega">—</span></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button class="btn" onclick="guardarOrcamento()">Guardar Orçamento</button>
+            <button class="btn accent" onclick="converterOrcamentoAtualEmProjeto()">Converter em Projeto</button>
+            <button class="btn secondary" onclick="descarregarOrcamentoPDF()">Pré-visualizar / PDF</button>
+            <button class="btn secondary" onclick="enviarPorGmail()">Enviar por Gmail</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Orçamentos Guardados</h2>
+            <button class="btn secondary sm" onclick="exportOrcamentosCSV()">Exportar CSV</button>
+          </div>
+          <div id="lista-orcamentos"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-calendario" class="tab-panel">
+      <div class="card">
+        <div class="month-bar">
+          <h2 id="cal-titulo-mes" style="margin:0;">Calendário</h2>
+          <div class="month-nav">
+            <button class="btn secondary sm" onclick="mudarMesCalendario(-1)">‹ Mês anterior</button>
+            <input id="cal-mes-input" type="month" style="width:auto;" onchange="selecionarMesCalendario(this.value)" />
+            <button class="btn secondary sm" onclick="mudarMesCalendario(1)">Mês seguinte ›</button>
+            <button class="btn sm" onclick="irParaMesCalendarioAtual()">Mês atual</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div id="cal-dow-row" class="cal-grid" style="margin-bottom:4px;"></div>
+            <div id="cal-grid" class="cal-grid"></div>
+          </div>
+          <div>
+            <div class="card" style="background:#faf8f5;margin-bottom:12px;">
+              <h3 style="margin-top:0;">Eventos em <span id="cal-dia-data"></span></h3>
+              <div id="cal-dia-lista"></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <h3 style="margin-top:0;">Próximas Gravações e Prazos</h3>
+              <div id="cal-proximos-lista"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-projetos" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">Projetos em Aberto <span class="badge" id="badge-abertos">0</span></h2>
+          <button class="btn secondary sm" onclick="exportProjetosCSV(false)">Exportar CSV</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Projeto / Cliente</th><th>Equipa</th><th>Valores & Datas</th><th>Etapas</th><th>Ações</th></tr></thead>
+            <tbody id="tbl-projetos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-arquivo" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">Arquivo de Projetos <span class="badge" id="badge-arquivo">0</span></h2>
+          <button class="btn secondary sm" onclick="exportProjetosCSV(true)">Exportar CSV</button>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Projeto / Cliente</th><th>Equipa</th><th>Valores & Datas</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody id="tbl-arquivo"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-financeiro" class="tab-panel">
+      <div class="card">
+        <div class="month-bar">
+          <h2 style="margin:0;">Controlo Financeiro Mensal</h2>
+          <div class="month-nav">
+            <button class="btn secondary sm" onclick="mudarMes(-1)">‹ Mês anterior</button>
+            <input id="fin-mes-input" type="month" style="width:auto;" onchange="selecionarMesInput(this.value)" />
+            <button class="btn secondary sm" onclick="mudarMes(1)">Mês seguinte ›</button>
+            <button class="btn sm" onclick="irParaMesAtual()">Mês atual</button>
+          </div>
+        </div>
+        <div id="month-chips" class="month-chips"></div>
+        <div class="grid-3">
+          <div class="kpi"><div class="kpi-label">Faturação (<span id="lbl-mes-fat"></span>)</div><div class="kpi-val pos" id="fin-mes-fat">0,00 €</div></div>
+          <div class="kpi"><div class="kpi-label">Despesas (<span id="lbl-mes-desp"></span>)</div><div class="kpi-val neg" id="fin-mes-desp">0,00 €</div></div>
+          <div class="kpi"><div class="kpi-label">Lucro Líquido (<span id="lbl-mes-lucro"></span>)</div><div class="kpi-val" id="fin-mes-lucro">0,00 €</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Nova Transação</h2>
+          <div class="row">
+            <div><label>Descrição</label><input id="trx-desc" placeholder="Ex: Cliente X / Combustível" /></div>
+            <div><label>Tipo</label><select id="trx-tipo"><option value="Receita">Receita</option><option value="Despesa">Despesa</option></select></div>
+          </div>
+          <div class="row-3">
+            <div><label>Valor (€)</label><input id="trx-valor" type="number" step="0.01" /></div>
+            <div><label>Categoria</label><select id="trx-cat"></select></div>
+            <div><label>Data</label><input id="trx-data" type="date" /></div>
+          </div>
+          <button class="btn" onclick="adicionarTransacao()">Adicionar Transação</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Despesas Fixas Mensais</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="btn secondary sm" onclick="exportFixasCSV()">CSV</button>
+              <button class="btn accent sm" onclick="lancarFixasMesAtual()">Lançar Fixas do Mês</button>
+            </div>
+          </div>
+          <div class="row-3">
+            <div><input id="df-desc" placeholder="Ex: Adobe CC / Seguro" /></div>
+            <div><input id="df-valor" type="number" step="0.01" placeholder="Valor €" /></div>
+            <div><input id="df-dia" type="number" min="1" max="31" value="1" placeholder="Dia" /></div>
+          </div>
+          <div class="row">
+            <div><input id="df-cat" value="Operacional / Fixas" placeholder="Categoria" /></div>
+            <div><button class="btn secondary" onclick="adicionarDespesaFixa()">Adicionar Fixa</button></div>
+          </div>
+          <table><thead><tr><th>Descrição</th><th>Dia</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody id="tbl-fixas"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">Movimentos do Mês Selecionado</h2>
+          <div style="display:flex;gap:6px;">
+            <button class="btn secondary sm" onclick="exportTransacoesCSV(true)">Exportar Mês (CSV)</button>
+            <button class="btn secondary sm" onclick="exportTransacoesCSV(false)">Exportar Tudo (CSV)</button>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody id="tbl-transacoes"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-precos" class="tab-panel">
+      <div class="card">
+        <div class="month-bar">
+          <h2 style="margin:0;">Tabelas de Preços (Packs, Extras e Urgências)</h2>
+          <div class="month-nav">
+            <select id="precos-cat-select" style="width:auto;" onchange="renderTabelaPrecos()"></select>
+            <button class="btn sm" onclick="guardarTabelaPrecos()">Guardar Categoria</button>
+            <button class="btn secondary sm" onclick="reporPrecosCategoria()">Repor Categoria</button>
+            <button class="btn warn sm" onclick="reporTodosPrecos()">Repor Tudo</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3>Packs Fechados</h3>
+            <table class="price-edit-table"><thead><tr><th>Pack</th><th>Preço (€)</th></tr></thead><tbody id="tbl-precos-packs"></tbody></table>
+          </div>
+          <div>
+            <h3>Extras</h3>
+            <table class="price-edit-table"><thead><tr><th>Extra</th><th>Preço (€)</th></tr></thead><tbody id="tbl-precos-extras"></tbody></table>
+          </div>
+        </div>
+        <h3>Prazos e Urgências</h3>
+        <table class="price-edit-table"><thead><tr><th>Opção</th><th>Dias Úteis</th><th>Acréscimo (€)</th></tr></thead><tbody id="tbl-precos-urgencias"></tbody></table>
+      </div>
+    </section>
+
+    <section id="tab-definicoes" class="tab-panel">
+      <div class="card">
+        <h2>Identidade, Segurança e Backup</h2>
+        <div class="row">
+          <div>
+            <label>Logótipo (PNG / JPG / SVG)</label>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" />
+            <div style="margin-top:8px;">
+              <button type="button" class="btn secondary sm" onclick="removerLogoPersonalizado()">Repor Logótipo Padrão</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" onclick="abrirConfigPin()">Alterar PIN</button>
+            <button class="btn warn" onclick="bloquearApp()">Bloquear Agora</button>
+            <button class="btn" onclick="exportarBackupJSON()">Exportar Backup JSON</button>
+            <label class="btn secondary" style="margin:0;cursor:pointer;">Importar JSON<input type="file" accept="application/json" style="display:none;" onchange="importarBackupJSON(event)" /></label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modal-title" style="margin-bottom:6px;"></h2>
+      <p id="modal-desc" style="font-size:13px;color:var(--muted);margin:0 0 12px;"></p>
+      <div id="modal-fields"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn secondary" onclick="fecharModal()">Cancelar</button>
+        <button id="modal-confirm-btn" class="btn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdf-overlay">
+    <div class="pdf-toolbar">
+      <button class="btn" onclick="executarDownloadPDF()">Descarregar PDF</button>
+      <button class="btn secondary" onclick="fecharPdfOverlay()">Fechar</button>
+    </div>
+    <div id="pdf-sheet" class="pdf-sheet">
+      <div class="pdf-head">
+        <div>
+          <img id="pdf-logo-img" class="pdf-logo-img" alt="PLUG PROD." />
+          <div id="pdf-logo-text" style="font-weight:800;letter-spacing:0.14em;font-size:20px;">PLUG PROD.</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:#786e65;">ORÇAMENTO</div>
+          <div id="pdf-data" style="font-size:13px;font-weight:700;"></div>
+          <div id="pdf-ref" style="font-size:12px;color:#786e65;"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:20px;">
+        <div>
+          <div style="font-size:11px;color:#786e65;text-transform:uppercase;">Cliente</div>
+          <div id="pdf-cliente" style="font-weight:700;font-size:15px;"></div>
+          <div id="pdf-email" style="font-size:13px;color:#786e65;"></div>
+          <div id="pdf-telemovel" style="font-size:13px;color:#786e65;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#786e65;text-transform:uppercase;">Projeto / Categoria</div>
+          <div id="pdf-projeto" style="font-weight:700;font-size:15px;"></div>
+          <div id="pdf-gravacao" style="font-size:13px;color:#786e65;"></div>
+        </div>
+      </div>
+      <table><thead><tr><th>Descrição</th><th style="text-align:right;">Valor</th></tr></thead><tbody id="pdf-itens"></tbody></table>
+      <div style="margin-top:18px;max-width:340px;margin-left:auto;">
+        <div class="sum-line"><span>Subtotal</span><strong id="pdf-subtotal"></strong></div>
+        <div class="sum-line"><span>Deslocação</span><strong id="pdf-deslocacao"></strong></div>
+        <div class="sum-line"><span>Desconto</span><strong id="pdf-desconto"></strong></div>
+        <div class="sum-line"><span>IVA</span><strong id="pdf-iva"></strong></div>
+        <div class="sum-total"><span>Total</span><span id="pdf-total"></span></div>
+      </div>
+      <div style="margin-top:22px;padding-top:14px;border-top:1px solid #e5dfd5;font-size:12px;color:#786e65;">
+        <div><strong>Condições de pagamento:</strong> <span id="pdf-parcelas"></span></div>
+        <div style="margin-top:4px;"><strong>Prazo de entrega:</strong> <span id="pdf-entrega"></span></div>
+      </div>
+      <div id="pdf-comentario-wrap" class="pdf-comment-box" style="display:none;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#786e65;margin-bottom:4px;">Notas / Observações</div>
+        <div id="pdf-comentario"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbz89h-41V3965T5q3K2tTSeR_xO53F3-u0C99U_0oW_9_g6t7q1/exec';
+    const DEFAULT_LOGO_URL = '/logo-plug.png';
+    const PIN_STORAGE_KEY = 'plug_prod_pin_hash_v1';
+    const PRECOS_STORAGE_KEY = 'plug_prod_precos_overrides_v1';
+    const SYNC_QUEUE_KEY = 'plug_prod_sync_queue_v1';
+    const DEFAULT_PIN = '2026';
+    const MEMBROS_EQUIPA = ['João', 'Ruben', 'Adão', 'Krekke'];
+    let PIN_MODE = 'unlock';
+    let CLOUD_POLL_TIMER = null;
+    let PDF_ORC_ATUAL = null;
+
+    const CATEGORIAS = ['Videoclipes', 'Marcas & Empresas', 'Eventos & Festas', 'Casamentos', 'Retenção Mensal', 'Outros'];
+
+    const CATALOGO = {
+      'Videoclipes': {
+        prazoBase: 15, plano: '50_reserva_50_sessao',
+        packs: [
+          { id: 'vc-essencial', nome: 'Pack Essencial', preco: 450, fotos: false, edicao: true },
+          { id: 'vc-prof', nome: 'Pack Profissional', preco: 850, fotos: true, edicao: true },
+          { id: 'vc-premium', nome: 'Pack Premium / Cinema', preco: 1450, fotos: true, edicao: true }
+        ],
+        extras: [
+          { id: 'vc-teasers', nome: 'Teasers / Reels Verticais', preco: 90 },
+          { id: 'vc-bts', nome: 'Behind The Scenes (BTS)', preco: 120 },
+          { id: 'vc-color', nome: 'Color Grading Avançado', preco: 110 },
+          { id: 'vc-drone', nome: 'Captação Aérea (Drone)', preco: 150 }
+        ],
+        urgencias: [
+          { id: 'std', nome: 'Padrão (15 dias úteis após pago 100%)', dias: 15, preco: 0 },
+          { id: 'urg7', nome: 'Prioritário (7 dias úteis após pago 100%)', dias: 7, preco: 180 },
+          { id: 'urg4', nome: 'Express (4 dias úteis após pago 100%)', dias: 4, preco: 320 }
+        ]
+      },
+      'Marcas & Empresas': {
+        prazoBase: 10, plano: '50_reserva_50_sessao',
+        packs: [
+          { id: 'me-base', nome: 'Pack Presença', preco: 550, fotos: true, edicao: true },
+          { id: 'me-camp', nome: 'Pack Campanha', preco: 1100, fotos: true, edicao: true }
+        ],
+        extras: [
+          { id: 'me-reels', nome: 'Pack 4 Reels', preco: 220 },
+          { id: 'me-fotos', nome: 'Fotos Extra (Pack 15)', preco: 110 },
+          { id: 'me-legendas', nome: 'Legendas & Adaptações', preco: 75 }
+        ],
+        urgencias: [
+          { id: 'std', nome: 'Padrão (10 dias úteis após pago 100%)', dias: 10, preco: 0 },
+          { id: 'urg5', nome: 'Prioritário (5 dias úteis após pago 100%)', dias: 5, preco: 150 }
+        ]
+      },
+      'Eventos & Festas': {
+        prazoBase: 12, plano: '50_reserva_50_sessao',
+        packs: [
+          { id: 'ev-base', nome: 'Cobertura Base (até 4h)', preco: 420, fotos: true, edicao: true },
+          { id: 'ev-full', nome: 'Cobertura Completa (até 8h)', preco: 760, fotos: true, edicao: true }
+        ],
+        extras: [
+          { id: 'ev-after', nome: 'Aftermovie Rápido', preco: 160 },
+          { id: 'ev-hora', nome: 'Hora Extra', preco: 95 }
+        ],
+        urgencias: [
+          { id: 'std', nome: 'Padrão (12 dias úteis após pago 100%)', dias: 12, preco: 0 },
+          { id: 'urg5', nome: 'Prioritário (5 dias úteis após pago 100%)', dias: 5, preco: 140 }
+        ]
+      },
+      'Retenção Mensal': {
+        prazoBase: 5, plano: 'mensal',
+        packs: [
+          { id: 'rm-starter', nome: 'Retenção Starter (8 conteúdos/mês)', preco: 650, fotos: true, edicao: true },
+          { id: 'rm-growth', nome: 'Retenção Growth (16 conteúdos/mês)', preco: 1200, fotos: true, edicao: true }
+        ],
+        extras: [{ id: 'rm-extra', nome: 'Sessão Extra Mensal', preco: 260 }],
+        urgencias: [{ id: 'std', nome: 'Contínuo Mensal', dias: 5, preco: 0 }]
+      },
+      'Casamentos': {
+        prazoBase: 90, plano: '30_50_20',
+        packs: [
+          { id: 'cas-ess', nome: 'Essencial (Vídeo + Fotos)', preco: 1850, fotos: true, edicao: true },
+          { id: 'cas-prem', nome: 'Assinatura Completa (2 operadores)', preco: 2750, fotos: true, edicao: true }
+        ],
+        extras: [
+          { id: 'cas-teaser', nome: 'Teaser 48h', preco: 250 },
+          { id: 'cas-album', nome: 'Álbum Fine Art', preco: 340 }
+        ],
+        urgencias: [{ id: 'std', nome: 'Padrão (90 dias úteis após pago 100%)', dias: 90, preco: 0 }]
+      },
+      'Outros': {
+        prazoBase: 15, plano: '50_reserva_50_sessao',
+        packs: [{ id: 'out-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true }],
+        extras: [],
+        urgencias: [{ id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 }]
+      }
+    };
+
+    const CATALOGO_BASE = JSON.parse(JSON.stringify(CATALOGO));
+
+    let STATE = {
+      projetos: [],
+      orcamentos: [],
+      transacoes: [],
+      despesasFixas: [],
+      objetivos: [],
+      catalogoOverrides: {},
+      logoBase64: '',
+      rates: { captacao: 55, edicao: 35, reel: 45, horizontal: 140, foto: 8 }
+    };
+
+    let MODO_ORCAMENTO = 'packs';
+    let LINHAS_LIVRES = [];
+    const HOJE_ISO = new Date().toISOString().slice(0, 10);
+    let MES_FINANCEIRO = HOJE_ISO.slice(0, 7);
+    let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
+    let DIA_CALENDARIO = HOJE_ISO;
+    let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 0, parcelas: '—', entregaTexto: '—' };
+
+    function inserirNotaIva(tipo) {
+      const box = document.getElementById('orc-comentario');
+      const pct = Number(document.getElementById('orc-iva').value) || 23;
+      const frases = {
+        incluido: `Os valores apresentados incluem IVA à taxa legal em vigor de ${pct}%.`,
+        acresce: `Aos valores apresentados acresce IVA à taxa legal em vigor de ${pct}%.`,
+        isento: 'Isento de IVA ao abrigo do artigo 53.º do CIVA.'
+      };
+      const texto = frases[tipo] || '';
+      if (!texto) return;
+      box.value = box.value.trim() ? `${box.value.trim()}\n${texto}` : texto;
+    }
+
+    function obterEquipaSelecionadaForm() {
+      return Array.from(document.querySelectorAll('.orc-equipa-chk:checked')).map(c => c.value);
+    }
+
+    function renderBadgesEquipa(equipa) {
+      const list = Array.isArray(equipa) ? equipa : [];
+      if (!list.length) return '<span style="font-size:12px;color:var(--muted);">Só eu</span>';
+      return list.map(m => `<span class="badge crew">${m}</span>`).join('');
+    }
+
+    async function toggleMembroProjeto(id, membro) {
+      const p = STATE.projetos.find(x => x.id === id);
+      if (!p) return;
+      const atual = Array.isArray(p.equipa) ? [...p.equipa] : [];
+      p.equipa = atual.includes(membro) ? atual.filter(x => x !== membro) : [...atual, membro];
+      p._updatedAt = Date.now();
+      persistLocal();
+      renderProjetos();
+      renderCalendario();
+      await syncToCloud('updateProject', p);
+    }
+
+    function aplicarOverridesCatalogo() {
+      let overrides = STATE.catalogoOverrides;
+      if (!overrides) {
+        try { overrides = JSON.parse(localStorage.getItem(PRECOS_STORAGE_KEY) || 'null'); } catch { overrides = null; }
+      }
+      if (!overrides || typeof overrides !== 'object') return;
+
+      STATE.catalogoOverrides = overrides;
+      CATEGORIAS.forEach(cat => {
+        const base = CATALOGO_BASE[cat];
+        const ov = overrides[cat];
+        if (!base || !ov) return;
+
+        const target = CATALOGO[cat];
+        target.packs = base.packs.map(p => ({ ...p, preco: ov.packs && ov.packs[p.id] !== undefined ? Number(ov.packs[p.id]) : p.preco }));
+        target.extras = base.extras.map(e => ({ ...e, preco: ov.extras && ov.extras[e.id] !== undefined ? Number(ov.extras[e.id]) : e.preco }));
+        target.urgencias = base.urgencias.map(u => ({
+          ...u,
+          dias: ov.urgencias?.[u.id]?.dias !== undefined ? Number(ov.urgencias[u.id].dias) : u.dias,
+          preco: ov.urgencias?.[u.id]?.preco !== undefined ? Number(ov.urgencias[u.id].preco) : u.preco
+        }));
+      });
+    }
+
+    function popularSelectPrecos() {
+      const sel = document.getElementById('precos-cat-select');
+      if (!sel) return;
+      const atual = sel.value || CATEGORIAS[0];
+      sel.innerHTML = CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.value = atual;
+    }
+
+    function renderTabelaPrecos() {
+      popularSelectPrecos();
+      const cat = document.getElementById('precos-cat-select').value;
+      const cfg = CATALOGO[cat] || CATALOGO['Outros'];
+
+      document.getElementById('tbl-precos-packs').innerHTML = cfg.packs.map(p => `
+        <tr><td><strong>${p.nome}</strong></td><td><input type="number" step="0.5" min="0" class="preco-pack-input" data-id="${p.id}" value="${Number(p.preco) || 0}" /></td></tr>
+      `).join('');
+
+      document.getElementById('tbl-precos-extras').innerHTML = cfg.extras.map(e => `
+        <tr><td>${e.nome}</td><td><input type="number" step="0.5" min="0" class="preco-extra-input" data-id="${e.id}" value="${Number(e.preco) || 0}" /></td></tr>
+      `).join('');
+
+      document.getElementById('tbl-precos-urgencias').innerHTML = cfg.urgencias.map(u => `
+        <tr>
+          <td>${u.nome}</td>
+          <td><input type="number" step="1" min="0" class="urg-dias-input" data-id="${u.id}" value="${Number(u.dias) || 0}" /></td>
+          <td><input type="number" step="0.5" min="0" class="urg-preco-input" data-id="${u.id}" value="${Number(u.preco) || 0}" /></td>
+        </tr>
+      `).join('');
+    }
+
+    async function guardarTabelaPrecos() {
+      const cat = document.getElementById('precos-cat-select').value;
+      STATE.catalogoOverrides = STATE.catalogoOverrides || {};
+      STATE.catalogoOverrides[cat] = STATE.catalogoOverrides[cat] || { packs: {}, extras: {}, urgencias: {} };
+
+      document.querySelectorAll('.preco-pack-input').forEach(inp => { STATE.catalogoOverrides[cat].packs[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
+      document.querySelectorAll('.preco-extra-input').forEach(inp => { STATE.catalogoOverrides[cat].extras[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
+      document.querySelectorAll('.urg-dias-input').forEach(inp => {
+        const id = inp.dataset.id;
+        const preco = Number(document.querySelector(`.urg-preco-input[data-id="${id}"]`)?.value) || 0;
+        STATE.catalogoOverrides[cat].urgencias[id] = { dias: Math.max(0, Number(inp.value) || 0), preco: Math.max(0, preco) };
+      });
+
+      localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+      aplicarOverridesCatalogo();
+      persistLocal();
+
+      if (document.getElementById('orc-categoria').value === cat) onCategoriaChange();
+      renderTabelaPrecos();
+      showToast(`Preços de "${cat}" guardados.`);
+      await syncToCloud('saveCatalogOverrides', STATE.catalogoOverrides);
+    }
+
+    async function reporPrecosCategoria() {
+      const cat = document.getElementById('precos-cat-select').value;
+      if (STATE.catalogoOverrides?.[cat]) {
+        delete STATE.catalogoOverrides[cat];
+        localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+        CATALOGO[cat] = JSON.parse(JSON.stringify(CATALOGO_BASE[cat]));
+        persistLocal();
+        if (document.getElementById('orc-categoria').value === cat) onCategoriaChange();
+        renderTabelaPrecos();
+        showToast(`Categoria "${cat}" reposta.`);
+        await syncToCloud('saveCatalogOverrides', STATE.catalogoOverrides);
+      }
+    }
+
+    async function reporTodosPrecos() {
+      STATE.catalogoOverrides = {};
+      localStorage.removeItem(PRECOS_STORAGE_KEY);
+      CATEGORIAS.forEach(cat => { CATALOGO[cat] = JSON.parse(JSON.stringify(CATALOGO_BASE[cat])); });
+      persistLocal();
+      onCategoriaChange();
+      renderTabelaPrecos();
+      showToast('Todas as tabelas repostas.');
+      await syncToCloud('saveCatalogOverrides', {});
+    }
+
+    async function hashPin(pin) {
+      const enc = new TextEncoder().encode(pin);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function garantirPinPadrao() {
+      if (!localStorage.getItem(PIN_STORAGE_KEY)) {
+        const h = await hashPin(DEFAULT_PIN);
+        localStorage.setItem(PIN_STORAGE_KEY, h);
+      }
+    }
+    function mostrarEcraPin(modo, allowCancel = false) {
+      PIN_MODE = modo;
+      const screen = document.getElementById('pin-lock-screen');
+      const title = document.getElementById('pin-title');
+      const sub = document.getElementById('pin-subtitle');
+      const pinInput = document.getElementById('pin-input');
+      const confirmInput = document.getElementById('pin-confirm-input');
+      const submitBtn = document.getElementById('pin-submit-btn');
+      const cancelBtn = document.getElementById('pin-cancel-setup-btn');
+      const err = document.getElementById('pin-error');
+
+      renderLogo();
+      err.textContent = ''; pinInput.value = ''; confirmInput.value = '';
+
+      if (modo === 'setup') {
+        title.textContent = 'Alterar PIN'; sub.textContent = 'Escolhe um novo PIN numérico de 4 a 8 dígitos.';
+        confirmInput.style.display = 'block'; submitBtn.textContent = 'Guardar PIN';
+        cancelBtn.style.display = allowCancel ? 'inline-flex' : 'none';
+      } else {
+        title.textContent = 'Acesso Restrito'; sub.textContent = 'Introduz o PIN para desbloquear.';
+        confirmInput.style.display = 'none'; submitBtn.textContent = 'Desbloquear'; cancelBtn.style.display = 'none';
+      }
+      document.body.classList.add('locked'); screen.classList.add('open'); setTimeout(() => pinInput.focus(), 50);
+    }
+    function cancelarSetupPin() { document.getElementById('pin-lock-screen').classList.remove('open'); document.body.classList.remove('locked'); }
+    async function submeterPin() {
+      const pin = document.getElementById('pin-input').value.trim();
+      const err = document.getElementById('pin-error');
+      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'O PIN deve ter entre 4 e 8 dígitos.'; return; }
+      if (PIN_MODE === 'setup') {
+        const conf = document.getElementById('pin-confirm-input').value.trim();
+        if (pin !== conf) { err.textContent = 'Os PINs não coincidem.'; return; }
+        localStorage.setItem(PIN_STORAGE_KEY, await hashPin(pin));
+        cancelarSetupPin(); showToast('PIN atualizado.'); return;
+      }
+      const savedHash = localStorage.getItem(PIN_STORAGE_KEY) || await hashPin(DEFAULT_PIN);
+      if (await hashPin(pin) !== savedHash) { err.textContent = 'PIN incorreto.'; return; }
+      cancelarSetupPin(); showToast('Desbloqueado.');
+      puxarEstadoNuvem(true);
+    }
+    function abrirConfigPin() { mostrarEcraPin('setup', true); }
+    function bloquearApp() { mostrarEcraPin('unlock', false); }
+
+    function fmtEUR(v) { return (Number(v) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+    function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+    function addDiasUteis(dataISO, dias) {
+      if (!dataISO || !dias) return null;
+      const [y, m, d] = dataISO.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      let restantes = Number(dias);
+      while (restantes > 0) { dt.setDate(dt.getDate() + 1); const dow = dt.getDay(); if (dow !== 0 && dow !== 6) restantes--; }
+      return dt.toISOString().slice(0, 10);
+    }
+    function setSyncPill(kind, text) { const el = document.getElementById('sync-status'); el.className = 'sync-pill' + (kind ? ' ' + kind : ''); el.textContent = text; }
+    function loadQueue() { try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; } }
+    function saveQueue(q) { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); }
+
+    async function postComRetry(payload, tentativas = 3) {
+      let ultimoErro = null;
+      for (let i = 0; i < tentativas; i++) {
+        try {
+          const res = await fetch(APPS_SCRIPT_API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const txt = await res.text();
+          if (txt) {
+            try {
+              const json = JSON.parse(txt);
+              if (json && json.ok === false) throw new Error(json.error || 'Erro no servidor');
+            } catch (e) {
+              if (e.message && e.message !== 'Unexpected token' && !e.message.includes('JSON')) throw e;
+            }
+          }
+          return true;
+        } catch (err) {
+          ultimoErro = err;
+          await new Promise(r => setTimeout(r, 450 * (i + 1)));
+        }
+      }
+      throw ultimoErro || new Error('Falha de rede');
+    }
+
+    async function syncToCloud(action, data) {
+      const queue = loadQueue();
+      queue.push({ id: uid(), action, data, ts: Date.now() });
+      saveQueue(queue);
+      setSyncPill('warn', `● A sincronizar (${queue.length})...`);
+      await flushSyncQueue();
+    }
+
+    async function flushSyncQueue() {
+      const queue = loadQueue();
+      if (!queue.length) { setSyncPill('', '● Sincronizado'); return; }
+      const restantes = [];
+      for (const item of queue) {
+        try { await postComRetry({ action: item.action, data: item.data }, 3); }
+        catch { restantes.push(item); }
+      }
+      saveQueue(restantes);
+      setSyncPill(restantes.length ? 'err' : '', restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado');
+    }
+
+    function obterIdsApagadosNaFila(deleteAction) {
+      const deleted = new Set();
+      loadQueue().forEach(q => {
+        if (q.action === deleteAction && q.data?.id) deleted.add(q.data.id);
+      });
+      return deleted;
+    }
+
+    function mergeListaPorId(localArr, cloudArr, deletedIds = new Set()) {
+      const map = new Map();
+      (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => {
+        if (item && item.id && !deletedIds.has(item.id)) map.set(item.id, item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (!item || !item.id || deletedIds.has(item.id)) return;
+        const existing = map.get(item.id);
+        if (!existing) {
+          map.set(item.id, item);
+        } else {
+          const tLocal = Number(item._updatedAt || item.ts || 0);
+          const tCloud = Number(existing._updatedAt || existing.ts || 0);
+          map.set(item.id, tLocal >= tCloud ? item : existing);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    async function puxarEstadoNuvem(silencioso = false) {
+      try {
+        if (!silencioso) setSyncPill('warn', '● A ligar à nuvem...');
+        await flushSyncQueue();
+        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) return false;
+        const cloud = await res.json();
+        if (!cloud || typeof cloud !== 'object') return false;
+
+        const delOrc = obterIdsApagadosNaFila('deleteQuote');
+        const delProj = obterIdsApagadosNaFila('deleteProject');
+        const delTrx = obterIdsApagadosNaFila('deleteTransaction');
+        const delFix = obterIdsApagadosNaFila('deleteFixedExpense');
+
+        STATE.orcamentos = mergeListaPorId(STATE.orcamentos, cloud.orcamentos, delOrc)
+          .sort((a, b) => Number(b._updatedAt || 0) - Number(a._updatedAt || 0) || String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+        STATE.projetos = mergeListaPorId(STATE.projetos, cloud.projetos, delProj);
+        STATE.transacoes = mergeListaPorId(STATE.transacoes, cloud.transacoes, delTrx);
+        STATE.despesasFixas = mergeListaPorId(STATE.despesasFixas, cloud.despesasFixas, delFix);
+        STATE.objetivos = mergeListaPorId(STATE.objetivos, cloud.objetivos);
+
+        if (cloud.catalogoOverrides && Object.keys(cloud.catalogoOverrides).length) {
+          STATE.catalogoOverrides = cloud.catalogoOverrides;
+          localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+        }
+        if (cloud.logoBase64) STATE.logoBase64 = cloud.logoBase64;
+        if (cloud.rates) STATE.rates = { ...STATE.rates, ...cloud.rates };
+
+        aplicarOverridesCatalogo();
+        persistLocal();
+        renderLogo();
+        aplicarRatesNosInputs();
+        renderTudo();
+        const q = loadQueue();
+        setSyncPill(q.length ? 'err' : '', q.length ? `● Pendente (${q.length})` : '● Sincronizado');
+        return true;
+      } catch {
+        const q = loadQueue();
+        setSyncPill(q.length ? 'warn' : '', q.length ? `● Pendente (${q.length})` : '● Modo local');
+        return false;
+      }
+    }
+
+    function iniciarPollingNuvem() {
+      clearInterval(CLOUD_POLL_TIMER);
+      CLOUD_POLL_TIMER = setInterval(() => {
+        if (document.visibilityState === 'visible' && !document.body.classList.contains('locked')) {
+          puxarEstadoNuvem(true);
+        }
+      }, 20000);
+    }
+
+    async function carregarEstadoInicial() {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+      await garantirPinPadrao();
+      try {
+        const local = localStorage.getItem('plug_prod_state_v1');
+        if (local) {
+          const parsed = JSON.parse(local);
+          STATE = { ...STATE, ...parsed, rates: { ...STATE.rates, ...(parsed.rates || {}) } };
+        }
+      } catch (e) { console.warn(e); }
+
+      mostrarEcraPin('unlock', false);
+      aplicarOverridesCatalogo(); renderLogo(); popularSelects(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
+
+      await puxarEstadoNuvem(false);
+      iniciarPollingNuvem();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !document.body.classList.contains('locked')) {
+          puxarEstadoNuvem(true);
+        }
+      });
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem('plug_prod_state_v1', JSON.stringify(STATE));
+      } catch (e) {
+        console.warn('Falha ao gravar no localStorage (possível limite de tamanho do logo):', e);
+        showToast('Aviso: imagem muito pesada para memória local.');
+      }
+    }
+
+    function aplicarImagemComFallback(imgEl, fbEl, src) {
+      if (!imgEl || !fbEl) return;
+      if (!src) {
+        imgEl.style.display = 'none';
+        fbEl.style.display = 'inline-block';
+        return;
+      }
+      imgEl.onload = () => {
+        imgEl.style.display = 'block';
+        fbEl.style.display = 'none';
+      };
+      imgEl.onerror = () => {
+        if (src !== DEFAULT_LOGO_URL && DEFAULT_LOGO_URL) {
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            fbEl.style.display = 'inline-block';
+          };
+          imgEl.src = DEFAULT_LOGO_URL;
+        } else {
+          imgEl.style.display = 'none';
+          fbEl.style.display = 'inline-block';
+        }
+      };
+      imgEl.src = src;
+    }
+
+    function renderLogo() {
+      const src = (STATE.logoBase64 && STATE.logoBase64.startsWith('data:image'))
+        ? STATE.logoBase64
+        : (location.protocol.startsWith('http') ? DEFAULT_LOGO_URL : '');
+
+      aplicarImagemComFallback(
+        document.getElementById('header-logo-img'),
+        document.getElementById('header-logo-fallback'),
+        src
+      );
+      aplicarImagemComFallback(
+        document.getElementById('pdf-logo-img'),
+        document.getElementById('pdf-logo-text'),
+        src
+      );
+      aplicarImagemComFallback(
+        document.getElementById('pin-logo-img'),
+        document.getElementById('pin-logo-fallback'),
+        src
+      );
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        STATE.logoBase64 = reader.result;
+        persistLocal();
+        renderLogo();
+        showToast('Logótipo atualizado.');
+        await syncToCloud('saveLogo', { logoBase64: STATE.logoBase64 });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function removerLogoPersonalizado() {
+      STATE.logoBase64 = '';
+      persistLocal();
+      renderLogo();
+      showToast('Logótipo reposto.');
+      await syncToCloud('saveLogo', { logoBase64: '' });
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId)?.classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'calendario') renderCalendario();
+      if (tabId === 'precos') renderTabelaPrecos();
+      if (tabId === 'orcamentacao' || tabId === 'projetos') puxarEstadoNuvem(true);
+    }
+
+    let MODAL_CALLBACK = null;
+    function abrirModal({ title, desc, fieldsHtml = '', confirmText = 'Confirmar', onConfirm }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc || '';
+      document.getElementById('modal-fields').innerHTML = fieldsHtml;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmText; MODAL_CALLBACK = onConfirm;
+      btn.onclick = async () => { if (MODAL_CALLBACK) await MODAL_CALLBACK(); fecharModal(); };
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    function fecharModal() { document.getElementById('modal-backdrop').classList.remove('open'); MODAL_CALLBACK = null; }
+
+    function popularSelects() {
+      const catOpts = CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('orc-categoria').innerHTML = catOpts;
+      document.getElementById('obj-cat').innerHTML = catOpts;
+      document.getElementById('trx-cat').innerHTML = [...CATEGORIAS, 'Operacional / Fixas', 'Equipamento', 'Deslocação'].map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('trx-data').value = HOJE_ISO;
+      popularSelectPrecos();
+    }
+
+    function aplicarRatesNosInputs() {
+      document.getElementById('rate-captacao').value = STATE.rates.captacao;
+      document.getElementById('rate-edicao').value = STATE.rates.edicao;
+      document.getElementById('rate-reel').value = STATE.rates.reel;
+      document.getElementById('rate-horizontal').value = STATE.rates.horizontal;
+      document.getElementById('rate-foto').value = STATE.rates.foto;
+    }
+
+    async function gravarRatesMomentaneamente() {
+      STATE.rates = {
+        captacao: Number(document.getElementById('rate-captacao').value) || 0,
+        edicao: Number(document.getElementById('rate-edicao').value) || 0,
+        reel: Number(document.getElementById('rate-reel').value) || 0,
+        horizontal: Number(document.getElementById('rate-horizontal').value) || 0,
+        foto: Number(document.getElementById('rate-foto').value) || 0
+      };
+      persistLocal(); calcularOrcamento(); showToast('Rates gravados.'); await syncToCloud('saveRates', STATE.rates);
+    }
+
+    function setModoOrcamento(modo) {
+      MODO_ORCAMENTO = modo;
+      document.getElementById('seg-packs').classList.toggle('active', modo === 'packs');
+      document.getElementById('seg-custom').classList.toggle('active', modo === 'custom');
+      document.getElementById('modo-packs-panel').style.display = modo === 'packs' ? 'block' : 'none';
+      document.getElementById('modo-custom-panel').style.display = modo === 'custom' ? 'block' : 'none';
+      calcularOrcamento();
+    }
+
+    function onCategoriaChange() {
+      const cat = document.getElementById('orc-categoria').value;
+      const cfg = CATALOGO[cat] || CATALOGO['Outros'];
+      document.getElementById('orc-pack').innerHTML = cfg.packs.map(p => `<option value="${p.id}">${p.nome} — ${fmtEUR(p.preco)}</option>`).join('');
+      document.getElementById('orc-urgencia').innerHTML = cfg.urgencias.map(u => `<option value="${u.id}" data-dias="${u.dias}" data-preco="${u.preco}">${u.nome}${u.preco ? ' (+' + fmtEUR(u.preco) + ')' : ''}</option>`).join('');
+      document.getElementById('orc-extras-grid').innerHTML = cfg.extras.map(ex => `
+        <div class="extra-item">
+          <label><input type="checkbox" class="extra-chk" data-id="${ex.id}" data-nome="${ex.nome}" data-preco="${ex.preco}" onchange="calcularOrcamento()" /> ${ex.nome} (${fmtEUR(ex.preco)})</label>
+          <input type="number" min="1" value="1" class="extra-qtd" data-id="${ex.id}" oninput="calcularOrcamento()" />
+        </div>
+      `).join('');
+
+      const selLanc = document.getElementById('orc-lancamento');
+      const opt50 = selLanc.querySelector('option[value="reserva_50"]');
+      const opt30 = selLanc.querySelector('option[value="reserva_30"]');
+      if (cat === 'Casamentos') {
+        if (opt50) opt50.disabled = true;
+        if (opt30) opt30.disabled = false;
+        selLanc.value = 'reserva_30';
+      } else {
+        if (opt50) opt50.disabled = false;
+        if (selLanc.value === 'reserva_30') selLanc.value = 'reserva_50';
+      }
+      onPackChange();
+    }
+
+    function onPackChange() {
+      const cat = document.getElementById('orc-categoria').value;
+      const cfg = CATALOGO[cat] || CATALOGO['Outros'];
+      const pack = cfg.packs.find(p => p.id === document.getElementById('orc-pack').value) || cfg.packs[0];
+      if (pack) {
+        document.getElementById('req-fotos').checked = !!pack.fotos;
+        document.getElementById('req-edicao').checked = !!pack.edicao;
+        document.getElementById('req-finalizacao').checked = true;
+      }
+      calcularOrcamento();
+    }
+
+    function adicionarLinhaLivre() {
+      const desc = document.getElementById('livre-desc').value.trim();
+      const valor = Number(document.getElementById('livre-valor').value);
+      if (!desc || !valor) return showToast('Preenche descrição e valor.');
+      LINHAS_LIVRES.push({ id: uid(), desc, valor });
+      document.getElementById('livre-desc').value = ''; document.getElementById('livre-valor').value = '';
+      renderLinhasLivres(); calcularOrcamento();
+    }
+    function removerLinhaLivre(id) { LINHAS_LIVRES = LINHAS_LIVRES.filter(l => l.id !== id); renderLinhasLivres(); calcularOrcamento(); }
+    function renderLinhasLivres() {
+      document.getElementById('lista-linhas-livres').innerHTML = LINHAS_LIVRES.map(l => `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;">
+          <span>${l.desc} — <strong>${fmtEUR(l.valor)}</strong></span>
+          <button class="btn danger sm" onclick="removerLinhaLivre('${l.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function calcularOrcamento() {
+      const cat = document.getElementById('orc-categoria').value;
+      const cfg = CATALOGO[cat] || CATALOGO['Outros'];
+      const itens = []; let subtotal = 0;
+
+      if (MODO_ORCAMENTO === 'packs') {
+        const pack = cfg.packs.find(p => p.id === document.getElementById('orc-pack').value) || cfg.packs[0];
+        if (pack) { itens.push({ desc: pack.nome, valor: pack.preco }); subtotal += pack.preco; }
+      } else {
+        const rCap = Number(document.getElementById('rate-captacao').value) || 0, rEdi = Number(document.getElementById('rate-edicao').value) || 0;
+        const rReel = Number(document.getElementById('rate-reel').value) || 0, rHor = Number(document.getElementById('rate-horizontal').value) || 0, rFoto = Number(document.getElementById('rate-foto').value) || 0;
+        const qCap = Number(document.getElementById('qtd-captacao').value) || 0, qEdi = Number(document.getElementById('qtd-edicao').value) || 0;
+        const qReel = Number(document.getElementById('qtd-reel').value) || 0, qHor = Number(document.getElementById('qtd-horizontal').value) || 0, qFoto = Number(document.getElementById('qtd-foto').value) || 0;
+        [['Captação', qCap, rCap, 'h'], ['Edição', qEdi, rEdi, 'h'], ['Reels', qReel, rReel, 'un'], ['Vídeos Horizontais', qHor, rHor, 'un'], ['Fotos Editadas', qFoto, rFoto, 'un']].forEach(([label, q, r, unit]) => {
+          if (q > 0) { const v = q * r; itens.push({ desc: `${label} (${q}${unit})`, valor: v }); subtotal += v; }
+        });
+      }
+
+      document.querySelectorAll('.extra-chk:checked').forEach(chk => {
+        const qtd = Number(document.querySelector(`.extra-qtd[data-id="${chk.dataset.id}"]`)?.value) || 1;
+        const v = (Number(chk.dataset.preco) || 0) * qtd;
+        itens.push({ desc: `${chk.dataset.nome}${qtd > 1 ? ' x' + qtd : ''}`, valor: v }); subtotal += v;
+      });
+      LINHAS_LIVRES.forEach(l => { itens.push({ desc: l.desc, valor: l.valor }); subtotal += l.valor; });
+
+      const urgOpt = document.getElementById('orc-urgencia').selectedOptions[0];
+      const diasEntrega = Number(urgOpt?.dataset.dias ?? cfg.prazoBase ?? 15);
+      const urgPreco = Number(urgOpt?.dataset.preco || 0);
+      if (urgPreco > 0) { itens.push({ desc: `Entrega Prioritária (${diasEntrega} dias úteis)`, valor: urgPreco }); subtotal += urgPreco; }
+
+      const deslocacao = Number(document.getElementById('orc-deslocacao').value) || 0;
+      const descontoPct = Number(document.getElementById('orc-desconto').value) || 0;
+      const ivaPct = Number(document.getElementById('orc-iva').value) || 0;
+
+      const baseComDesloc = subtotal + deslocacao;
+      const descontoVal = baseComDesloc * (descontoPct / 100);
+      const aposDesconto = Math.max(0, baseComDesloc - descontoVal);
+      const ivaVal = aposDesconto * (ivaPct / 100);
+      const total = aposDesconto + ivaVal;
+
+      let parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% Restante (${fmtEUR(total * 0.5)})`;
+      if (cfg.plano === '30_50_20') parcelas = `30% Reserva (${fmtEUR(total * 0.3)}) · 50% até à véspera do casamento (${fmtEUR(total * 0.5)}) · 20% após entrega (${fmtEUR(total * 0.2)})`;
+      else if (cfg.plano === '50_reserva_50_antes') parcelas = `50% Reserva (${fmtEUR(total * 0.5)}) · 50% até 15 dias antes (${fmtEUR(total * 0.5)})`;
+      else if (cfg.plano === 'mensal') parcelas = `Mensalidade recorrente (${fmtEUR(total)}/mês)`;
+
+      const dataGrav = document.getElementById('orc-data').value;
+      const dataPrev = dataGrav ? addDiasUteis(dataGrav, diasEntrega) : null;
+      const entregaTexto = cfg.plano === 'mensal'
+        ? 'Contínuo mensal'
+        : cfg.plano === '30_50_20'
+          ? `${diasEntrega} dias úteis após a data de gravação${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`
+          : `${diasEntrega} dias úteis após pago 100%${dataPrev ? ' (ex: ' + dataPrev + ')' : ''}`;
+
+      CALC_ATUAL = { itens, subtotal, deslocacao, descontoVal, ivaVal, total, diasEntrega, parcelas, entregaTexto, dataPrevEntrega: dataPrev };
+      document.getElementById('sum-subtotal').textContent = fmtEUR(subtotal);
+      document.getElementById('sum-deslocacao').textContent = fmtEUR(deslocacao);
+      document.getElementById('sum-desconto').textContent = '-' + fmtEUR(descontoVal);
+      document.getElementById('sum-iva').textContent = '+' + fmtEUR(ivaVal);
+      document.getElementById('sum-total').textContent = fmtEUR(total);
+      document.getElementById('sum-parcelas').textContent = parcelas;
+      document.getElementById('sum-entrega').textContent = entregaTexto;
+    }
+
+    function obterDadosFormularioOrcamento() {
+      calcularOrcamento();
+      return {
+        id: uid(), ref: 'ORC-' + String(Math.floor(100000 + Math.random() * 900000)),
+        cliente: document.getElementById('orc-cliente').value.trim() || 'Cliente',
+        email: document.getElementById('orc-email').value.trim(),
+        telemovel: document.getElementById('orc-telemovel').value.trim(),
+        nome: document.getElementById('orc-nome').value.trim() || document.getElementById('orc-categoria').value,
+        categoria: document.getElementById('orc-categoria').value,
+        dataGravacao: document.getElementById('orc-data').value || '',
+        dataEntregaPrevista: CALC_ATUAL.dataPrevEntrega || '',
+        urgenciaId: document.getElementById('orc-urgencia').value,
+        modo: MODO_ORCAMENTO,
+        comentario: document.getElementById('orc-comentario').value.trim(),
+        equipa: obterEquipaSelecionadaForm(),
+        reqEtapas: { fotos: document.getElementById('req-fotos').checked, edicao: document.getElementById('req-edicao').checked, finalizacao: document.getElementById('req-finalizacao').checked },
+        lancamentoInicial: document.getElementById('orc-lancamento').value,
+        calc: { ...CALC_ATUAL }, criadoEm: HOJE_ISO, _updatedAt: Date.now()
+      };
+    }
+
+    async function guardarOrcamento() {
+      const orc = obterDadosFormularioOrcamento();
+      STATE.orcamentos.unshift(orc);
+      persistLocal();
+      renderOrcamentos();
+      showToast('Orçamento guardado.');
+      await syncToCloud('saveQuote', orc);
+    }
+    async function converterOrcamentoAtualEmProjeto() { await criarProjetoAPartirDeOrcamento(obterDadosFormularioOrcamento()); }
+    async function converterGuardadoEmProjeto(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) await criarProjetoAPartirDeOrcamento(orc); }
+
+    async function criarProjetoAPartirDeOrcamento(orc) {
+      const total = Number(orc.calc.total) || 0;
+      let lancamento = orc.lancamentoInicial;
+      if (orc.categoria === 'Casamentos' && lancamento === 'reserva_50') lancamento = 'reserva_30';
+
+      let valorPago = 0, dataInicioEntrega = '';
+      if (lancamento === 'reserva_50') valorPago = total * 0.5;
+      else if (lancamento === 'reserva_30') valorPago = total * 0.3;
+      else if (lancamento === 'total_100') { valorPago = total; dataInicioEntrega = HOJE_ISO; }
+
+      const diasEntrega = Number(orc.calc.diasEntrega) || (orc.categoria === 'Casamentos' ? 90 : 15);
+      const prazoFinal = orc.categoria === 'Casamentos'
+        ? (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : (orc.dataEntregaPrevista || ''))
+        : (dataInicioEntrega
+            ? addDiasUteis(dataInicioEntrega, diasEntrega)
+            : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : '')));
+
+      const projeto = {
+        id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, telemovel: orc.telemovel || '', nome: orc.nome, categoria: orc.categoria,
+        equipa: Array.isArray(orc.equipa) ? orc.equipa : [],
+        comentario: orc.comentario || '',
+        dataGravacao: orc.dataGravacao, diasEntrega, dataInicioEntrega, prazoEntrega: prazoFinal,
+        valorTotal: total, valorPago,
+        reqEtapas: orc.reqEtapas || { fotos: false, edicao: true, finalizacao: true },
+        etapas: { fotos: false, edicao: false, finalizacao: false },
+        arquivado: false, status: 'Em Aberto', criadoEm: HOJE_ISO, _updatedAt: Date.now()
+      };
+      STATE.projetos.unshift(projeto);
+
+      if (valorPago > 0) {
+        const trx = {
+          id: uid(), data: HOJE_ISO,
+          descricao: `${projeto.nome} (${projeto.cliente}) — ${lancamento === 'total_100' ? 'Pagamento 100%' : lancamento === 'reserva_30' ? 'Reserva 30%' : 'Reserva 50%'}`,
+          tipo: 'Receita', categoria: projeto.categoria, valor: valorPago, projetoId: projeto.id, _updatedAt: Date.now()
+        };
+        STATE.transacoes.unshift(trx);
+        await syncToCloud('saveTransaction', trx);
+      }
+
+      persistLocal(); renderTudo(); showToast('Projeto criado em Projetos.');
+      await syncToCloud('saveProject', projeto);
+      switchTab('projetos', document.querySelector('.nav-btn[data-tab="projetos"]'));
+    }
+
+    function renderOrcamentos() {
+      const el = document.getElementById('lista-orcamentos');
+      if (!STATE.orcamentos.length) { el.innerHTML = '<p style="font-size:13px;color:var(--muted);">Ainda não há orçamentos guardados.</p>'; return; }
+      el.innerHTML = STATE.orcamentos.map(o => `
+        <div class="saved-item">
+          <div class="saved-top">
+            <div>
+              <strong>${o.nome}</strong> <span class="badge">${o.categoria}</span>
+              <div style="font-size:12px;color:var(--muted);">${o.cliente}${o.telemovel ? ' · ' + o.telemovel : ''} · ${o.ref} · ${o.criadoEm}</div>
+              ${o.comentario ? `<div style="font-size:11px;color:var(--ink);margin-top:4px;font-style:italic;">"${o.comentario}"</div>` : ''}
+            </div>
+            <strong style="font-size:15px;">${fmtEUR(o.calc?.total)}</strong>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+            <button class="btn sm" onclick="converterGuardadoEmProjeto('${o.id}')">Converter em Projeto</button>
+            <button class="btn secondary sm" onclick="abrirPdfDeOrcamento('${o.id}')">PDF</button>
+            <button class="btn danger sm" onclick="apagarOrcamento('${o.id}')">Apagar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    async function apagarOrcamento(id) { STATE.orcamentos = STATE.orcamentos.filter(o => o.id !== id); persistLocal(); renderOrcamentos(); await syncToCloud('deleteQuote', { id }); }
+
+    function preencherPdfSheet(orc) {
+      PDF_ORC_ATUAL = orc;
+      document.getElementById('pdf-data').textContent = orc.criadoEm || HOJE_ISO;
+      document.getElementById('pdf-ref').textContent = orc.ref || '';
+      document.getElementById('pdf-cliente').textContent = orc.cliente || 'Cliente';
+      document.getElementById('pdf-email').textContent = orc.email || '';
+      document.getElementById('pdf-telemovel').textContent = orc.telemovel ? `Tel.: ${orc.telemovel}` : '';
+      document.getElementById('pdf-projeto').textContent = `${orc.nome} · ${orc.categoria}`;
+      document.getElementById('pdf-gravacao').textContent = orc.dataGravacao ? `Gravação: ${orc.dataGravacao}` : '';
+      const c = orc.calc || CALC_ATUAL;
+      document.getElementById('pdf-itens').innerHTML = (c.itens || []).map(i => `<tr><td>${i.desc}</td><td style="text-align:right;">${fmtEUR(i.valor)}</td></tr>`).join('');
+      document.getElementById('pdf-subtotal').textContent = fmtEUR(c.subtotal);
+      document.getElementById('pdf-deslocacao').textContent = fmtEUR(c.deslocacao);
+      document.getElementById('pdf-desconto').textContent = '-' + fmtEUR(c.descontoVal);
+      document.getElementById('pdf-iva').textContent = '+' + fmtEUR(c.ivaVal);
+      document.getElementById('pdf-total').textContent = fmtEUR(c.total);
+      document.getElementById('pdf-parcelas').textContent = c.parcelas || '—';
+      document.getElementById('pdf-entrega').textContent = c.entregaTexto || '—';
+
+      const comWrap = document.getElementById('pdf-comentario-wrap');
+      const comEl = document.getElementById('pdf-comentario');
+      const nota = (orc.comentario || '').trim();
+      if (nota) {
+        comEl.textContent = nota;
+        comWrap.style.display = 'block';
+      } else {
+        comEl.textContent = '';
+        comWrap.style.display = 'none';
+      }
+
+      renderLogo();
+    }
+    function abrirPdfOverlay() { document.getElementById('pdf-overlay').classList.add('open'); }
+    function fecharPdfOverlay() { document.getElementById('pdf-overlay').classList.remove('open'); }
+    function descarregarOrcamentoPDF() { preencherPdfSheet(obterDadosFormularioOrcamento()); abrirPdfOverlay(); }
+    function abrirPdfDeOrcamento(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) { preencherPdfSheet(orc); abrirPdfOverlay(); } }
+
+    async function executarDownloadPDF() {
+      const orc = PDF_ORC_ATUAL || obterDadosFormularioOrcamento();
+      const c = orc.calc || CALC_ATUAL;
+      const refText = (orc.ref || orc.nome || 'Orcamento').trim().replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pageW = 210, margin = 16, contentW = pageW - margin * 2;
+      let y = 18;
+
+      if (STATE.logoBase64 && STATE.logoBase64.startsWith('data:image/') && !STATE.logoBase64.startsWith('data:image/svg')) {
+        try {
+          const fmt = STATE.logoBase64.includes('image/jpeg') || STATE.logoBase64.includes('image/jpg') ? 'JPEG' : 'PNG';
+          doc.addImage(STATE.logoBase64, fmt, margin, y - 6, 36, 12, undefined, 'FAST');
+        } catch {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(18);
+          doc.setTextColor(43, 37, 32);
+          doc.text('PLUG PROD.', margin, y);
+        }
+      } else {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(43, 37, 32);
+        doc.text('PLUG PROD.', margin, y);
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(43, 37, 32);
+      doc.text('ORÇAMENTO', pageW - margin, y, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(120, 110, 101);
+      doc.text(`${orc.criadoEm || HOJE_ISO} · ${orc.ref || ''}`, pageW - margin, y + 5.5, { align: 'right' });
+
+      y += 10;
+      doc.setDrawColor(43, 37, 32);
+      doc.setLineWidth(0.6);
+      doc.line(margin, y, pageW - margin, y);
+      y += 9;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(120, 110, 101);
+      doc.text('CLIENTE', margin, y);
+      doc.text('PROJETO / CATEGORIA', pageW - margin, y, { align: 'right' });
+      y += 5;
+
+      doc.setFontSize(10.5);
+      doc.setTextColor(43, 37, 32);
+      doc.text(orc.cliente || 'Cliente', margin, y);
+      doc.text(`${orc.nome || ''} · ${orc.categoria || ''}`, pageW - margin, y, { align: 'right' });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(120, 110, 101);
+      let yLeft = y + 5;
+      if (orc.email) { doc.text(orc.email, margin, yLeft); yLeft += 4.5; }
+      if (orc.telemovel) { doc.text(`Tel.: ${orc.telemovel}`, margin, yLeft); yLeft += 4.5; }
+
+      let yRight = y + 5;
+      if (orc.dataGravacao) { doc.text(`Gravação: ${orc.dataGravacao}`, pageW - margin, yRight, { align: 'right' }); yRight += 4.5; }
+
+      y = Math.max(yLeft, yRight) + 6;
+
+      doc.setFillColor(239, 234, 226);
+      doc.rect(margin, y, contentW, 8, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(43, 37, 32);
+      doc.text('DESCRIÇÃO', margin + 2.5, y + 5.3);
+      doc.text('VALOR', pageW - margin - 2.5, y + 5.3, { align: 'right' });
+      y += 11;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.8);
+      for (const item of (c.itens || [])) {
+        const lines = doc.splitTextToSize(String(item.desc || ''), contentW - 36);
+        const rowH = Math.max(6.5, lines.length * 4.6 + 2.5);
+        if (y + rowH > 265) { doc.addPage(); y = 18; }
+        doc.setTextColor(43, 37, 32);
+        doc.text(lines, margin + 2.5, y + 2);
+        doc.text(fmtEUR(item.valor), pageW - margin - 2.5, y + 2, { align: 'right' });
+        doc.setDrawColor(229, 223, 213);
+        doc.setLineWidth(0.25);
+        doc.line(margin, y + rowH - 1.5, pageW - margin, y + rowH - 1.5);
+        y += rowH;
+      }
+
+      y += 6;
+      if (y > 230) { doc.addPage(); y = 18; }
+
+      const boxX = pageW - margin - 78;
+      const rowsTot = [
+        ['Subtotal', fmtEUR(c.subtotal)],
+        ['Deslocação', fmtEUR(c.deslocacao)],
+        ['Desconto', '-' + fmtEUR(c.descontoVal)],
+        ['IVA', '+' + fmtEUR(c.ivaVal)]
+      ];
+      doc.setFontSize(9.8);
+      for (const [lbl, val] of rowsTot) {
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(120, 110, 101);
+        doc.text(lbl, boxX, y);
+        doc.setTextColor(43, 37, 32);
+        doc.text(val, pageW - margin, y, { align: 'right' });
+        y += 5.5;
+      }
+
+      doc.setDrawColor(43, 37, 32);
+      doc.setLineWidth(0.5);
+      doc.line(boxX, y - 1, pageW - margin, y - 1);
+      y += 5;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12.5);
+      doc.setTextColor(43, 37, 32);
+      doc.text('Total', boxX, y);
+      doc.text(fmtEUR(c.total), pageW - margin, y, { align: 'right' });
+      y += 12;
+
+      doc.setDrawColor(229, 223, 213);
+      doc.setLineWidth(0.3);
+      doc.line(margin, y, pageW - margin, y);
+      y += 6;
+
+      doc.setFontSize(9);
+      doc.setTextColor(120, 110, 101);
+      const condLines = doc.splitTextToSize(`Condições de pagamento: ${c.parcelas || '—'}`, contentW);
+      doc.text(condLines, margin, y);
+      y += condLines.length * 4.5 + 2;
+
+      const entLines = doc.splitTextToSize(`Prazo de entrega: ${c.entregaTexto || '—'}`, contentW);
+      doc.text(entLines, margin, y);
+      y += entLines.length * 4.5 + 4;
+
+      const nota = (orc.comentario || '').trim();
+      if (nota) {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(43, 37, 32);
+        const notaLines = doc.splitTextToSize(`Notas / Observações: ${nota}`, contentW);
+        doc.text(notaLines, margin, y);
+      }
+
+      doc.save(`PLUG_PROD_${refText}.pdf`);
+      showToast('PDF descarregado.');
+    }
+
+    function enviarPorGmail() {
+      const orc = obterDadosFormularioOrcamento();
+      const assunto = encodeURIComponent(`Orçamento PLUG PROD. — ${orc.nome} (${orc.ref})`);
+      const blocoContacto = orc.telemovel ? `Telemóvel: ${orc.telemovel}\n` : '';
+      const blocoNota = orc.comentario ? `\nNota: ${orc.comentario}\n` : '';
+      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n${blocoContacto}\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n${blocoNota}\nCumprimentos,\nPLUG PROD.`);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(orc.email)}&su=${assunto}&body=${corpo}`, '_blank');
+    }
+
+    function obterEventosCalendario() {
+      const eventos = [];
+      STATE.projetos.forEach(p => {
+        if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
+        const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || (p.categoria === 'Casamentos' ? 90 : 15)) : '');
+        if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
+      });
+      return eventos;
+    }
+    function mudarMesCalendario(delta) { const [y, m] = MES_CALENDARIO.split('-').map(Number); MES_CALENDARIO = new Date(y, m - 1 + delta, 1).toISOString().slice(0, 7); DIA_CALENDARIO = MES_CALENDARIO + '-01'; renderCalendario(); }
+    function selecionarMesCalendario(val) { if (val) { MES_CALENDARIO = val; DIA_CALENDARIO = val + '-01'; renderCalendario(); } }
+    function irParaMesCalendarioAtual() { MES_CALENDARIO = HOJE_ISO.slice(0, 7); DIA_CALENDARIO = HOJE_ISO; renderCalendario(); }
+    function selecionarDiaCalendario(iso) { DIA_CALENDARIO = iso; MES_CALENDARIO = iso.slice(0, 7); renderCalendario(); }
+
+    function renderCalendario() {
+      document.getElementById('cal-mes-input').value = MES_CALENDARIO;
+      const [year, month] = MES_CALENDARIO.split('-').map(Number);
+      const nomeMes = new Date(year, month - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-titulo-mes').textContent = `Calendário — ${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}`;
+      document.getElementById('cal-dow-row').innerHTML = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const eventos = obterEventosCalendario();
+      const startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+      const gridStart = new Date(year, month - 1, 1 - startOffset);
+      let cellsHtml = '';
+      for (let i = 0; i < 42; i++) {
+        const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const iso = dt.toISOString().slice(0, 10);
+        const inMonth = dt.getMonth() === month - 1;
+        const dayEvs = eventos.filter(e => e.data === iso);
+        const pills = dayEvs.slice(0, 3).map(e => `<div class="cal-pill ${e.tipo}">${e.tipo === 'shoot' ? '● Grav.' : '◆ Prazo'} ${e.projeto}</div>`).join('');
+        cellsHtml += `<div class="cal-day ${inMonth ? '' : 'muted'} ${iso === DIA_CALENDARIO ? 'selected' : ''}" onclick="selecionarDiaCalendario('${iso}')"><div class="cal-day-num"><span>${dt.getDate()}</span>${iso === HOJE_ISO ? '<span class="badge">Hoje</span>' : ''}</div>${pills}</div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = cellsHtml;
+
+      document.getElementById('cal-dia-data').textContent = DIA_CALENDARIO;
+      const dayEvs = eventos.filter(e => e.data === DIA_CALENDARIO);
+      document.getElementById('cal-dia-lista').innerHTML = dayEvs.length ? dayEvs.map(e => `
+        <div class="cal-event-card ${e.tipo}">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${e.projeto}</strong><span class="badge">${e.label}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}</div>
+          <div style="margin-top:6px;">${renderBadgesEquipa(e.equipa)}</div>
+        </div>
+      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem gravações ou prazos neste dia.</p>';
+
+      const futuros = eventos.filter(e => !e.arquivado && e.data >= HOJE_ISO).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 8);
+      document.getElementById('cal-proximos-lista').innerHTML = futuros.length ? futuros.map(e => `
+        <div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${e.data}</strong><span>${e.label}</span></div>
+          <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente})</span></div>
+        </div>
+      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras registadas.</p>';
+    }
+
+    function verificarConclusaoAutomatica(p) {
+      const req = p.reqEtapas || { fotos: false, edicao: true, finalizacao: true };
+      const ok = (!req.fotos || !!p.etapas?.fotos) && (!req.edicao || !!p.etapas?.edicao) && (!req.finalizacao || !!p.etapas?.finalizacao);
+      const pagoCompleto = (Number(p.valorPago) || 0) >= (Number(p.valorTotal) || 0) - 0.01 && (Number(p.valorTotal) || 0) > 0;
+      if (ok && pagoCompleto) { p.arquivado = true; p.status = 'Concluído'; p.concluidoEm = HOJE_ISO; }
+    }
+
+    async function toggleEtapaProjeto(id, etapa) {
+      const p = STATE.projetos.find(x => x.id === id);
+      if (!p) return;
+      p.etapas = p.etapas || { fotos: false, edicao: false, finalizacao: false };
+      p.etapas[etapa] = !p.etapas[etapa];
+      p._updatedAt = Date.now();
+      verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); await syncToCloud('updateProject', p);
+    }
+
+    function abrirModalPagamento(id) {
+      const p = STATE.projetos.find(x => x.id === id);
+      if (!p) return;
+      const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
+      abrirModal({
+        title: `Registar Pagamento — ${p.nome}`,
+        desc: `Total: ${fmtEUR(p.valorTotal)} · Já pago: ${fmtEUR(p.valorPago)} · Em falta: ${fmtEUR(emFalta)}`,
+        fieldsHtml: `<label>Valor a lançar (€)</label><input id="modal-valor-pag" type="number" step="0.01" value="${emFalta.toFixed(2)}" />`,
+        confirmText: 'Lançar Receita',
+        onConfirm: async () => {
+          const val = Number(document.getElementById('modal-valor-pag').value) || 0;
+          if (val <= 0) return;
+          p.valorPago = (Number(p.valorPago) || 0) + val;
+          if (p.categoria !== 'Casamentos' && !p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
+            p.dataInicioEntrega = HOJE_ISO;
+            p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
+          }
+          p._updatedAt = Date.now();
+          const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id, _updatedAt: Date.now() };
+          STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); showToast('Pagamento registado.');
+          await syncToCloud('saveTransaction', trx); await syncToCloud('updateProject', p);
+        }
+      });
+    }
+
+    function marcarProjetoAbandonado(id) {
+      const p = STATE.projetos.find(x => x.id === id);
+      if (!p) return;
+      abrirModal({
+        title: 'Marcar Projeto como Abandonado',
+        desc: `"${p.nome}" (${p.cliente}) vai para o Arquivo como Abandonado.`,
+        confirmText: 'Mover para Arquivo',
+        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p.abandonadoEm = HOJE_ISO; p._updatedAt = Date.now(); persistLocal(); renderTudo(); showToast('Projeto movido para Arquivo.'); await syncToCloud('updateProject', p); }
+      });
+    }
+
+    async function reabrirProjeto(id) { const p = STATE.projetos.find(x => x.id === id); if (!p) return; p.arquivado = false; p.status = 'Em Aberto'; p._updatedAt = Date.now(); persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
+    async function apagarProjeto(id) { STATE.projetos = STATE.projetos.filter(p => p.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteProject', { id }); }
+
+    function renderProjetos() {
+      const abertos = STATE.projetos.filter(p => !p.arquivado);
+      const arquivo = STATE.projetos.filter(p => p.arquivado);
+      document.getElementById('badge-abertos').textContent = abertos.length;
+      document.getElementById('badge-arquivo').textContent = arquivo.length;
+      document.getElementById('kpi-abertos').textContent = abertos.length;
+      document.getElementById('kpi-arquivados').textContent = arquivo.length;
+
+      document.getElementById('tbl-projetos').innerHTML = abertos.length ? abertos.map(p => {
+        const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
+        const req = p.reqEtapas || { fotos: false, edicao: true, finalizacao: true };
+        const eq = Array.isArray(p.equipa) ? p.equipa : [];
+        return `
+          <tr>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
+            <td>
+              <div class="chk-row">
+                ${MEMBROS_EQUIPA.map(m => `<label class="chk-label"><input type="checkbox" ${eq.includes(m) ? 'checked' : ''} onchange="toggleMembroProjeto('${p.id}','${m}')" /> ${m}</label>`).join('')}
+              </div>
+            </td>
+            <td>
+              <div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: <span class="pos">${fmtEUR(p.valorPago)}</span></div>
+              <div style="font-size:12px;color:var(--muted);">Em falta: ${fmtEUR(emFalta)}</div>
+              <div style="font-size:12px;margin-top:3px;">Grav.: <strong>${p.dataGravacao || '—'}</strong> · Prazo: <strong>${p.prazoEntrega || '—'}</strong></div>
+            </td>
+            <td>
+              <div class="chk-row">
+                ${req.fotos ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.fotos ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','fotos')" /> Fotos</label>` : ''}
+                ${req.edicao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.edicao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','edicao')" /> Edição</label>` : ''}
+                ${req.finalizacao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.finalizacao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','finalizacao')" /> Finalização</label>` : ''}
+              </div>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn sm" onclick="abrirModalPagamento('${p.id}')">+ Pagamento</button>
+              <button class="btn warn sm" onclick="marcarProjetoAbandonado('${p.id}')">Abandonar</button>
+              <button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos em aberto.</td></tr>';
+
+      document.getElementById('tbl-arquivo').innerHTML = arquivo.length ? arquivo.map(p => {
+        const isAband = p.status === 'Abandonado';
+        return `
+          <tr>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
+            <td>${renderBadgesEquipa(p.equipa)}</td>
+            <td><div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</div><div style="font-size:12px;color:var(--muted);">Grav.: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div></td>
+            <td><span class="badge ${isAband ? 'abandoned' : 'done'}">${p.status || 'Concluído'}</span></td>
+            <td style="white-space:nowrap;"><button class="btn secondary sm" onclick="reabrirProjeto('${p.id}')">Reabrir</button><button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button></td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos arquivados.</td></tr>';
+    }
+
+    function mudarMes(delta) { const [y, m] = MES_FINANCEIRO.split('-').map(Number); MES_FINANCEIRO = new Date(y, m - 1 + delta, 1).toISOString().slice(0, 7); renderFinanceiro(); }
+    function selecionarMesInput(val) { if (val) { MES_FINANCEIRO = val; renderFinanceiro(); } }
+    function irParaMesAtual() { MES_FINANCEIRO = HOJE_ISO.slice(0, 7); renderFinanceiro(); }
+
+    async function adicionarTransacao() {
+      const desc = document.getElementById('trx-desc').value.trim(), tipo = document.getElementById('trx-tipo').value;
+      const valor = Number(document.getElementById('trx-valor').value), categoria = document.getElementById('trx-cat').value, data = document.getElementById('trx-data').value || HOJE_ISO;
+      if (!desc || !valor) return showToast('Preenche descrição e valor.');
+      const trx = { id: uid(), descricao: desc, tipo, valor, categoria, data, _updatedAt: Date.now() };
+      STATE.transacoes.unshift(trx); document.getElementById('trx-desc').value = ''; document.getElementById('trx-valor').value = '';
+      MES_FINANCEIRO = data.slice(0, 7); persistLocal(); renderTudo(); showToast('Transação guardada.'); await syncToCloud('saveTransaction', trx);
+    }
+    async function apagarTransacao(id) { STATE.transacoes = STATE.transacoes.filter(t => t.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteTransaction', { id }); }
+
+    function renderFinanceiro() {
+      document.getElementById('fin-mes-input').value = MES_FINANCEIRO;
+      ['lbl-mes-fat', 'lbl-mes-desp', 'lbl-mes-lucro'].forEach(id => document.getElementById(id).textContent = MES_FINANCEIRO);
+      const mesTrx = STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO));
+      const fat = mesTrx.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const desp = mesTrx.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const lucro = fat - desp;
+      document.getElementById('fin-mes-fat').textContent = fmtEUR(fat); document.getElementById('fin-mes-desp').textContent = fmtEUR(desp);
+      const elLucro = document.getElementById('fin-mes-lucro'); elLucro.textContent = fmtEUR(lucro); elLucro.className = 'kpi-val ' + (lucro >= 0 ? 'pos' : 'neg');
+      const meses = Array.from(new Set([HOJE_ISO.slice(0, 7), MES_FINANCEIRO, ...STATE.transacoes.map(t => (t.data || '').slice(0, 7)).filter(Boolean)])).sort().reverse();
+      document.getElementById('month-chips').innerHTML = meses.map(m => {
+        const l = STATE.transacoes.filter(t => (t.data || '').startsWith(m)).reduce((acc, t) => acc + (t.tipo === 'Receita' ? Number(t.valor) : -Number(t.valor)), 0);
+        return `<button class="month-chip ${m === MES_FINANCEIRO ? 'active' : ''}" onclick="selecionarMesInput('${m}')"><strong>${m}</strong> · ${fmtEUR(l)}</button>`;
+      }).join('');
+      document.getElementById('tbl-transacoes').innerHTML = mesTrx.length ? mesTrx.map(t => `<tr><td>${t.data}</td><td>${t.descricao}</td><td><span class="badge">${t.categoria || 'Geral'}</span></td><td class="${t.tipo === 'Receita' ? 'pos' : 'neg'}">${t.tipo === 'Receita' ? '+' : '-'}${fmtEUR(t.valor)}</td><td><button class="btn danger sm" onclick="apagarTransacao('${t.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem movimentos neste mês.</td></tr>';
+    }
+
+    async function adicionarDespesaFixa() {
+      const descricao = document.getElementById('df-desc').value.trim(), valor = Number(document.getElementById('df-valor').value);
+      const dia = Math.min(31, Math.max(1, Number(document.getElementById('df-dia').value) || 1)), categoria = document.getElementById('df-cat').value.trim() || 'Operacional / Fixas';
+      if (!descricao || !valor) return showToast('Preenche descrição e valor.');
+      const df = { id: uid(), descricao, valor, dia, categoria, _updatedAt: Date.now() };
+      STATE.despesasFixas.push(df); document.getElementById('df-desc').value = ''; document.getElementById('df-valor').value = '';
+      persistLocal(); renderFixas(); showToast('Despesa fixa adicionada.'); await syncToCloud('saveFixedExpense', df);
+    }
+    async function apagarDespesaFixa(id) { STATE.despesasFixas = STATE.despesasFixas.filter(d => d.id !== id); persistLocal(); renderFixas(); await syncToCloud('deleteFixedExpense', { id }); }
+    async function lancarFixasMesAtual() {
+      if (!STATE.despesasFixas.length) return showToast('Não há despesas fixas configuradas.');
+      const mes = HOJE_ISO.slice(0, 7); let lançadas = 0;
+      for (const df of STATE.despesasFixas) {
+        const refTag = `[FIXA:${df.id}:${mes}]`;
+        if (STATE.transacoes.some(t => (t.descricao || '').includes(refTag))) continue;
+        const trx = { id: uid(), data: `${mes}-${String(Math.min(28, df.dia || 1)).padStart(2, '0')}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0, _updatedAt: Date.now() };
+        STATE.transacoes.unshift(trx); lançadas++; await syncToCloud('saveTransaction', trx);
+      }
+      persistLocal(); renderTudo(); showToast(lançadas ? `${lançadas} despesa(s) fixa(s) lançada(s).` : 'Fixas já lançadas este mês.');
+    }
+    function renderFixas() {
+      document.getElementById('tbl-fixas').innerHTML = STATE.despesasFixas.length ? STATE.despesasFixas.map(df => `<tr><td>${df.descricao}</td><td>Dia ${df.dia}</td><td><span class="badge">${df.categoria}</span></td><td class="neg">${fmtEUR(df.valor)}</td><td><button class="btn danger sm" onclick="apagarDespesaFixa('${df.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem despesas fixas.</td></tr>';
+    }
+
+    function toggleObjetivoCampos() { const manual = document.getElementById('obj-tipo').value === 'Manual'; document.getElementById('obj-cat-wrap').style.display = manual ? 'none' : 'block'; document.getElementById('obj-manual-wrap').style.display = manual ? 'block' : 'none'; }
+    async function adicionarObjetivo() {
+      const nome = document.getElementById('obj-nome').value.trim(), tipo = document.getElementById('obj-tipo').value, categoria = document.getElementById('obj-cat').value;
+      const meta = Number(document.getElementById('obj-meta').value) || 0, valorManual = Number(document.getElementById('obj-manual').value) || 0;
+      if (!nome || meta <= 0) return showToast('Preenche nome e meta.');
+      const obj = { id: uid(), nome, tipo, categoria, meta, valorManual, _updatedAt: Date.now() };
+      STATE.objetivos.push(obj); document.getElementById('obj-nome').value = ''; document.getElementById('obj-meta').value = '';
+      persistLocal(); renderDashboard(); showToast('Objetivo guardado.'); await syncToCloud('saveGoal', obj);
+    }
+
+    function renderDashboard() {
+      const fatTotal = STATE.transacoes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const despTotal = STATE.transacoes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const lucroTotal = fatTotal - despTotal;
+      document.getElementById('kpi-faturacao').textContent = fmtEUR(fatTotal);
+      const elLucro = document.getElementById('kpi-lucro'); elLucro.textContent = fmtEUR(lucroTotal); elLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
+      const mapa = {};
+      STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
+      const meses = Object.keys(mapa).sort().reverse();
+      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => { const l = mapa[m].fat - mapa[m].desp; return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`; }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais.</td></tr>';
+      document.getElementById('lista-objetivos').innerHTML = STATE.objetivos.length ? STATE.objetivos.map(o => {
+        const atual = o.tipo === 'Manual' ? Number(o.valorManual || 0) : STATE.transacoes.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
+        const pct = Math.min(100, Math.round((atual / (o.meta || 1)) * 100));
+        return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${o.nome}</strong><span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos definidos.</p>';
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+    function exportResumoMensalCSV() {
+      const mapa = {}; STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
+      downloadCSV('plug_prod_resumo_mensal.csv', [['Mes', 'Faturacao', 'Despesas', 'Lucro'], ...Object.keys(mapa).sort().map(m => [m, mapa[m].fat.toFixed(2), mapa[m].desp.toFixed(2), (mapa[m].fat - mapa[m].desp).toFixed(2)])]);
+    }
+    function exportObjetivosCSV() { downloadCSV('plug_prod_objetivos.csv', [['Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.valorManual || 0])]); }
+    function exportOrcamentosCSV() { downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'Email', 'Telemovel', 'Projeto', 'Categoria', 'Total', 'Comentario', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.email || '', o.telemovel || '', o.nome, o.categoria, o.calc?.total || 0, o.comentario || '', o.criadoEm])]); }
+    function exportProjetosCSV(arquivados) {
+      const list = STATE.projetos.filter(p => !!p.arquivado === arquivados);
+      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'Telemovel', 'Projeto', 'Categoria', 'Equipa', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.telemovel || '', p.nome, p.categoria, (p.equipa || []).join(', '), p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
+    }
+    function exportTransacoesCSV(apenasMes) {
+      const list = apenasMes ? STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO)) : STATE.transacoes;
+      downloadCSV(`plug_prod_transacoes_${apenasMes ? MES_FINANCEIRO : 'tudo'}.csv`, [['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor'], ...list.map(t => [t.data, t.tipo, t.categoria, t.descricao, t.valor])]);
+    }
+    function exportFixasCSV() { downloadCSV('plug_prod_despesas_fixas.csv', [['Descricao', 'Dia', 'Categoria', 'Valor'], ...STATE.despesasFixas.map(d => [d.descricao, d.dia, d.categoria, d.valor])]); }
+    function exportarBackupJSON() { const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `plug_prod_backup_${HOJE_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
+    function importarBackupJSON(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          STATE = { ...STATE, ...parsed, rates: { ...STATE.rates, ...(parsed.rates || {}) } };
+          if (STATE.catalogoOverrides) localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
+          aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo(); showToast('Backup restaurado.');
+          await syncToCloud('restoreBackup', STATE);
+        } catch { showToast('Ficheiro JSON inválido.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderTudo() {
+      renderDashboard(); renderOrcamentos(); renderProjetos(); renderFinanceiro(); renderFixas(); renderCalendario(); renderTabelaPrecos();
+    }
+
+    window.addEventListener('DOMContentLoaded', carregarEstadoInicial);
+  </script>
+</body>
+</html>
