@@ -55,7 +55,7 @@
     }
 
     #pin-lock-screen {
-      position: fixed; inset: 0; z-120; display: none;
+      position: fixed; inset: 0; z-index: 120; display: none;
       align-items: center; justify-content: center; padding: 20px;
       background: rgba(43, 37, 32, 0.78); backdrop-filter: blur(10px);
     }
@@ -245,14 +245,15 @@
       box-sizing: border-box;
       overflow: hidden;
     }
-    .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
+    .pdf-head { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
     .pdf-head img { height: 52px; width: auto; object-fit: contain; }
+    .pdf-meta-right { text-align: right; font-size: 12px; color: #786E65; flex-shrink: 0; white-space: nowrap; }
     .pdf-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; table-layout: fixed; }
-    .pdf-table th, .pdf-table td { border-bottom: 1px solid #E5DFD5; padding: 9px 8px; overflow-wrap: anywhere; }
+    .pdf-table th, .pdf-table td { border-bottom: 1px solid #E5DFD5; padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
     .pdf-table th:last-child, .pdf-table td:last-child { width: 120px; text-align: right; white-space: nowrap; }
     .pdf-totals { width: 320px; max-width: 100%; margin-left: auto; font-size: 13px; }
-    .pdf-totals div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
-    .pdf-totals span:last-child { white-space: nowrap; text-align: right; }
+    .pdf-totals div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; }
+    .pdf-totals span:last-child { white-space: nowrap; text-align: right; flex-shrink: 0; }
     .pdf-totals .grand { font-size: 17px; font-weight: 800; border-top: 2px solid #2B2520; margin-top: 6px; padding-top: 8px; }
 
     @media print {
@@ -746,7 +747,7 @@
             <img id="pdf-logo-img" style="display:none;" alt="PLUG PROD." />
             <div id="pdf-logo-text" style="font-weight:800;font-size:22px;">PLUG PROD.</div>
           </div>
-          <div style="text-align:right;font-size:12px;color:#786E65;">
+          <div class="pdf-meta-right">
             <div style="font-weight:800;font-size:15px;color:#2B2520;">ORÇAMENTO</div>
             <div id="pdf-data"></div>
             <div id="pdf-ref"></div>
@@ -1631,27 +1632,80 @@
         return new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1200); });
       }));
 
-      const stage = document.createElement('div');
-      stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:740px;background:#FFFFFF;z-index:-1;';
+      // Contentor sem left:-10000px para evitar bugs de scale/corte no iOS WebKit
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;z-index:-1;background:#FFFFFF;';
+
       const clone = sheet.cloneNode(true);
-      clone.style.cssText = 'width:740px;max-width:740px;margin:0;padding:24px;background:#FFFFFF;color:#2B2520;box-shadow:none;border-radius:0;box-sizing:border-box;';
-      stage.appendChild(clone);
-      document.body.appendChild(stage);
+      clone.id = 'pdf-sheet-export';
+      clone.style.cssText = [
+        'width:680px',
+        'max-width:680px',
+        'margin:0',
+        'padding:20px 24px',
+        'background:#FFFFFF',
+        'color:#2B2520',
+        'box-shadow:none',
+        'border-radius:0',
+        'box-sizing:border-box',
+        'overflow:visible',
+        'font-size:12px'
+      ].join(';');
+
+      clone.querySelectorAll('.pdf-head').forEach(h => {
+        h.style.display = 'flex';
+        h.style.flexWrap = 'nowrap';
+        h.style.justifyContent = 'space-between';
+        h.style.alignItems = 'flex-start';
+      });
+      clone.querySelectorAll('.pdf-meta-right').forEach(m => {
+        m.style.flexShrink = '0';
+        m.style.whiteSpace = 'nowrap';
+      });
+      clone.querySelectorAll('.pdf-table').forEach(t => {
+        t.style.tableLayout = 'auto';
+        t.style.width = '100%';
+      });
+      clone.querySelectorAll('.pdf-table th:last-child, .pdf-table td:last-child').forEach(cell => {
+        cell.style.width = '115px';
+        cell.style.whiteSpace = 'nowrap';
+        cell.style.textAlign = 'right';
+      });
+      clone.querySelectorAll('.pdf-totals').forEach(box => {
+        box.style.width = '280px';
+        box.style.marginLeft = 'auto';
+      });
+      clone.querySelectorAll('.pdf-totals > div').forEach(row => {
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+        row.style.gap = '12px';
+      });
+      clone.querySelectorAll('.pdf-totals span:last-child').forEach(sp => {
+        sp.style.whiteSpace = 'nowrap';
+        sp.style.flexShrink = '0';
+      });
+
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const scale = isIOS ? 1.5 : 2;
 
       try {
         if (typeof window.html2pdf === 'function') {
           await window.html2pdf().set({
-            margin: [5, 5, 5, 5],
+            margin: [6, 6, 6, 6],
             filename: `PLUG_PROD_${refText}.pdf`,
-            image: { type: 'jpeg', quality: 0.98 },
+            image: { type: 'jpeg', quality: 0.96 },
             html2canvas: {
-              scale: 2,
+              scale,
               backgroundColor: '#FFFFFF',
               useCORS: true,
               allowTaint: true,
               logging: false,
-              width: 740,
-              windowWidth: 740,
+              width: 680,
+              windowWidth: 680,
               scrollX: 0,
               scrollY: 0
             },
@@ -1663,7 +1717,7 @@
       } catch (err) {
         console.warn('html2pdf falhou, fallback para print:', err);
       } finally {
-        stage.remove();
+        wrapper.remove();
       }
 
       abrirPdfOverlay();
