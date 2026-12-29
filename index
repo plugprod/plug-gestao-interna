@@ -1056,9 +1056,18 @@
       while (restantes > 0) { dt.setDate(dt.getDate() + 1); const dow = dt.getDay(); if (dow !== 0 && dow !== 6) restantes--; }
       return dt.toISOString().slice(0, 10);
     }
-    function setSyncPill(kind, text) { const el = document.getElementById('sync-status'); el.className = 'sync-pill' + (kind ? ' ' + kind : ''); el.textContent = text; }
-    function loadQueue() { try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; } }
-    function saveQueue(q) { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); }
+    function setSyncPill(kind, text) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.className = 'sync-pill' + (kind ? ' ' + kind : '');
+      el.textContent = text;
+    }
+    function loadQueue() {
+      try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveQueue(q) {
+      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q));
+    }
 
     async function postComRetry(payload, tentativas = 2) {
       let ultimoErro = null;
@@ -1078,13 +1087,13 @@
               const json = JSON.parse(txt);
               if (json && json.ok === false) throw new Error(json.error || 'Erro no servidor');
             } catch (e) {
-              if (e.message && e.message !== 'Unexpected token' && !e.message.includes('JSON')) throw e;
+              if (e && e.message && e.message.startsWith('Erro')) throw e;
             }
           }
           return true;
         } catch (err) {
           ultimoErro = err;
-          await new Promise(r => setTimeout(r, 350 * (i + 1)));
+          await new Promise(r => setTimeout(r, 300 * (i + 1)));
         }
       }
       throw ultimoErro || new Error('Falha de rede');
@@ -1100,20 +1109,38 @@
 
     async function flushSyncQueue() {
       const queue = loadQueue();
-      if (!queue.length) { setSyncPill('', '● Sincronizado'); return; }
+      if (!queue.length) {
+        setSyncPill('', '● Sincronizado');
+        return;
+      }
       const restantes = [];
+      let algumOk = false;
+
       for (const item of queue) {
         try {
           await postComRetry({ action: item.action, data: item.data }, 2);
-          try {
-            await postComRetry({ action: 'saveState', data: STATE }, 1);
-          } catch {}
+          algumOk = true;
         } catch {
           restantes.push(item);
         }
       }
+
+      // Se algum item passou mas sobraram ações que o Apps Script antigo não conhece,
+      // envia o snapshot completo do STATE numa única chave para destravar a fila.
+      if (restantes.length && algumOk) {
+        try {
+          await postComRetry({ action: 'saveState', data: STATE }, 1);
+          saveQueue([]);
+          setSyncPill('', '● Sincronizado');
+          return;
+        } catch {}
+      }
+
       saveQueue(restantes);
-      setSyncPill(restantes.length ? 'err' : '', restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado');
+      setSyncPill(
+        restantes.length ? 'err' : '',
+        restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado'
+      );
     }
 
     function obterIdsApagadosNaFila(deleteAction) {
