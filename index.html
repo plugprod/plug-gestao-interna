@@ -1,1237 +1,884 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plug Prod. — Gestão Interna & Orçamentos</title>
-
+  <title>PLUG PROD. — Gestão & Orçamentação</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#2B2520" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="/plug-logo-brown.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
+  <meta name="theme-color" content="#2b2520" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #FAF8F5;
-      --surface: #FFFFFF;
-      --sand: #EFEAE2;
-      --ink: #2B2520;
-      --muted: #786E65;
-      --line: #E5DFD5;
-      --accent: #2B2520;
-      --accent-hover: #3F362F;
-      --ok: #2E6F40;
-      --warn: #8C5A2B;
-      --danger: #A63A3A;
-      --cal-shoot: #1D5B8C;
-      --cal-shoot-bg: #EAF3FA;
-      --cal-due: #7A2E5D;
-      --cal-due-bg: #F7ECF3;
-      --shadow-sm: 0 2px 10px rgba(43, 37, 32, 0.04);
-      --shadow-md: 0 10px 30px rgba(43, 37, 32, 0.08);
-      --radius: 14px;
+      --bg: #f7f4ef;
+      --surface: #ffffff;
+      --ink: #2b2520;
+      --muted: #786e65;
+      --line: #e5dfd5;
+      --accent: #2b2520;
+      --accent-ink: #ffffff;
+      --ok: #1f6f43;
+      --warn: #9a5b13;
+      --err: #a32626;
+      --radius: 12px;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
     }
-    body.locked { overflow: hidden; }
-    body.locked header, body.locked main { filter: blur(10px); pointer-events: none; user-select: none; }
+    body.locked .app-shell { filter: blur(8px); pointer-events: none; user-select: none; }
 
-    h1, h2, h3, .brand-title, .kpi-val, .total-val {
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-      letter-spacing: -0.02em;
+    /* PIN LOCK */
+    #pin-screen {
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(43, 37, 32, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
-
-    #pin-lock-screen {
-      position: fixed; inset: 0; z-index: 120; display: none;
-      align-items: center; justify-content: center; padding: 20px;
-      background: rgba(43, 37, 32, 0.78); backdrop-filter: blur(10px);
-    }
-    #pin-lock-screen.open { display: flex; }
+    body.locked #pin-screen { display: flex; }
     .pin-card {
-      width: 100%; max-width: 380px; background: var(--surface);
-      border: 1px solid var(--line); border-radius: 18px; padding: 26px;
-      box-shadow: var(--shadow-md); text-align: center;
+      width: 100%; max-width: 360px; background: var(--surface); color: var(--ink);
+      border-radius: 16px; padding: 28px 24px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
     }
-    .pin-card img { height: 48px; width: auto; object-fit: contain; margin: 0 auto 12px; display: block; }
-    .pin-input { text-align: center; font-size: 22px; letter-spacing: 0.35em; font-weight: 700; padding: 12px 14px; }
-    .pin-error { min-height: 18px; font-size: 12px; color: var(--danger); font-weight: 600; margin-top: 8px; }
+    .pin-card img { max-height: 48px; margin: 0 auto 12px; display: none; }
+    .pin-dots { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
+    .pin-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    .pin-dot.filled { background: var(--ink); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .pin-key {
+      padding: 14px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg); font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .pin-key:active { transform: scale(0.97); }
 
+    /* HEADER & NAV */
     header {
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line); padding: 12px 24px;
-      position: sticky; top: 0; z-index: 30;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
     }
-
-    .brand-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .logo-slot {
-      display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
-      padding: 4px 8px; border-radius: 10px; transition: background 0.2s ease;
-    }
-    .logo-slot:hover { background: var(--sand); }
-    .logo-slot img { height: 36px; width: auto; max-width: 160px; object-fit: contain; display: block; }
-    .logo-fallback {
-      font-weight: 800; font-size: 13px; border: 1px dashed var(--line);
-      padding: 6px 10px; border-radius: 8px; color: var(--ink); background: var(--sand);
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 34px; width: auto; display: none; }
+    .brand-title { font-weight: 700; letter-spacing: 0.08em; font-size: 15px; }
     .sync-pill {
-      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-      background: var(--sand); color: var(--ok); border: 1px solid var(--line); cursor: pointer;
+      font-size: 12px; padding: 5px 10px; border-radius: 999px;
+      background: #eaf5ee; color: var(--ok); font-weight: 600;
     }
-    .sync-pill.err { color: var(--danger); background: #FDF2F2; border-color: #ECCACA; }
-    .sync-pill.warn { color: var(--warn); background: #FDF7F0; border-color: #E8D5C0; }
+    .sync-pill.warn { background: #fdf3e6; color: var(--warn); }
+    .sync-pill.err { background: #fdecec; color: var(--err); }
 
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
     .nav-btn {
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); background: transparent; color: var(--ink);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
     }
-    .nav-btn:hover { background: var(--sand); color: var(--ink); }
-    .nav-btn.active { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-sm); }
-    .badge-count { background: rgba(43, 37, 32, 0.1); color: inherit; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
-    .nav-btn.active .badge-count { background: rgba(255, 255, 255, 0.2); }
+    .nav-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-    main { max-width: 1340px; margin: 26px auto; padding: 0 20px 80px; }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 64px; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-panel.active { display: block; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 20px; }
-    .grid-orc { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 20px; align-items: start; }
-    .grid-cal { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 20px; align-items: start; }
-    @media (max-width: 980px) { .grid-orc, .grid-cal { grid-template-columns: 1fr; } }
+    /* LAYOUT */
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 20px; box-shadow: var(--shadow-sm);
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
     }
-    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-header h2 { margin: 0; font-size: 18px; }
-
-    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
-
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 15px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-      font-size: 14px; font-family: inherit; color: var(--ink); background: #FFFFFF;
+      width: 100%; padding: 9px 10px; border: 1px solid var(--line);
+      border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink);
     }
-    textarea { resize: vertical; min-height: 68px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43, 37, 32, 0.08); }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 900px) { .row-4 { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .row-2, .row-3, .row-4 { grid-template-columns: 1fr; } }
+    textarea { min-height: 70px; resize: vertical; }
 
     .btn {
-      background: var(--accent); color: #FFFFFF; border: 1px solid var(--accent);
-      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s ease;
+      border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { background: var(--accent-hover); }
-    .btn.secondary { background: var(--sand); color: var(--ink); border-color: var(--line); }
-    .btn.secondary:hover { background: #E5DDD1; }
-    .btn.warn { background: #FDF7F0; color: var(--warn); border-color: #E5CEB5; }
-    .btn.warn:hover { background: #F8ECDD; }
-    .btn.danger { background: #FDF2F2; color: var(--danger); border-color: #ECCACA; }
-    .btn.danger:hover { background: #F9E2E2; }
-    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn.xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
+    .btn.danger { background: var(--err); border-color: var(--err); color: #fff; }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+    .btn.xs { padding: 3px 7px; font-size: 11px; }
 
-    .seg-control { display: inline-flex; background: var(--sand); padding: 4px; border-radius: 11px; border: 1px solid var(--line); gap: 4px; }
-    .seg-btn { border: none; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .segmented button { border: 0; background: #fff; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+    .segmented button.active { background: var(--accent); color: #fff; }
 
-    .summary-box { background: var(--sand); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
-    .summary-line { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0; }
-    .summary-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
-
-    .extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 8px; }
+    .extras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
     .extra-item {
-      border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #FCFBF9;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .extra-item label { margin: 0; color: var(--ink); display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .extra-item label { margin: 0; color: var(--ink); display: flex; gap: 6px; align-items: center; cursor: pointer; }
     .extra-item input[type="checkbox"] { width: auto; }
-    .extra-item input[type="number"] { width: 64px; padding: 5px 7px; font-size: 12px; }
+    .extra-qtd { width: 64px !important; padding: 4px 6px !important; }
 
-    .rates-box { background: #FCFBF9; border: 1px dashed #CFC6B8; border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .sum-line { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; border-bottom: 1px dashed var(--line); }
+    .sum-total { display: flex; justify-content: space-between; padding: 10px 0 4px; font-size: 18px; font-weight: 700; }
 
-    .saved-item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #FCFBF9; }
-    .saved-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .kpi-val { font-size: 22px; font-weight: 700; }
+    .pos { color: var(--ok); }
+    .neg { color: var(--err); }
 
-    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--sand); color: var(--ink); }
-    .badge.abandoned { background: #FDF2F2; color: var(--danger); border: 1px solid #ECCACA; }
-    .badge.done { background: #EDF7F0; color: var(--ok); border: 1px solid #C6E3CE; }
-    .badge.crew { background: #F5F1EB; color: var(--ink); border: 1px solid #DDD3C5; margin-right: 4px; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; background: var(--bg); border: 1px solid var(--line);
+    }
+    .badge.done { background: #eaf5ee; color: var(--ok); border-color: transparent; }
+    .badge.abandoned { background: #fdecec; color: var(--err); border-color: transparent; }
 
-    .pos { color: var(--ok); font-weight: 700; }
-    .neg { color: var(--danger); font-weight: 700; }
-
-    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-    .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; color: var(--ink); }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chk-label { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; color: var(--ink); margin: 0; cursor: pointer; }
     .chk-label input { width: auto; }
 
-    .bar-bg { height: 10px; background: var(--sand); border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--ok); border-radius: 999px; }
+    .saved-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .saved-top { display: flex; justify-content: space-between; gap: 10px; }
 
-    .month-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .month-chip { border: 1px solid var(--line); background: #FCFBF9; padding: 7px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; text-align: left; }
-    .month-chip.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .month-chip { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; text-align: left; }
+    .month-chip.active { border-color: var(--accent); background: var(--bg); }
 
-    .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; font-weight: 600; }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
-    .dot.shoot { background: var(--cal-shoot); }
-    .dot.due { background: var(--cal-due); }
+    .bar-bg { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--accent); }
 
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); padding: 6px 0; }
-    .cal-day { min-height: 92px; border: 1px solid var(--line); border-radius: 10px; padding: 7px; background: #FFFFFF; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color 0.15s ease; }
-    .cal-day:hover { border-color: var(--accent); }
-    .cal-day.muted { background: #F5F2EC; color: var(--muted); }
-    .cal-day.selected { outline: 2px solid var(--accent); }
-    .cal-day-num { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
-    .cal-pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-pill.shoot { background: var(--cal-shoot-bg); color: var(--cal-shoot); border-left: 3px solid var(--cal-shoot); }
-    .cal-pill.due { background: var(--cal-due-bg); color: var(--cal-due); border-left: 3px solid var(--cal-due); }
-
-    .cal-event-card { border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; margin-bottom: 10px; background: #FCFBF9; }
-    .cal-event-card.shoot { border-left: 4px solid var(--cal-shoot); }
-    .cal-event-card.due { border-left: 4px solid var(--cal-due); }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.55); display: none; align-items: center; justify-content: center; z-index: 60; padding: 18px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: var(--shadow-md); }
-
-    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--accent); color: #FFFFFF; padding: 12px 18px; border-radius: 11px; font-size: 13px; font-weight: 600; display: none; z-index: 80; box-shadow: var(--shadow-md); }
-
-    #pdf-overlay { position: fixed; inset: 0; background: rgba(24, 20, 17, 0.72); display: none; align-items: flex-start; justify-content: center; z-index: 90; padding: 24px 16px; overflow: auto; }
-    #pdf-overlay.open { display: flex; }
-    #pdf-overlay > div { margin: 0 auto; width: 100%; max-width: 826px; }
-    #pdf-sheet {
-      width: 794px;
-      max-width: 100%;
-      margin: 0 auto;
-      background: #FFFFFF;
-      color: #2B2520;
-      padding: 28px 32px;
-      border-radius: 6px;
-      box-shadow: var(--shadow-md);
-      box-sizing: border-box;
-      overflow: hidden;
+    /* CALENDÁRIO */
+    .cal-dow-row, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding: 4px 0; }
+    .cal-day {
+      min-height: 82px; border: 1px solid var(--line); border-radius: 8px;
+      padding: 6px; background: #fff; cursor: pointer;
     }
-    .pdf-head { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2B2520; padding-bottom: 18px; margin-bottom: 22px; gap: 16px; }
-    .pdf-head img { height: 52px; width: auto; object-fit: contain; }
-    .pdf-meta-right { text-align: right; font-size: 12px; color: #786E65; flex-shrink: 0; white-space: nowrap; }
-    .pdf-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; table-layout: fixed; }
-    .pdf-table th, .pdf-table td { border-bottom: 1px solid #E5DFD5; padding: 9px 8px; overflow-wrap: break-word; word-break: normal; }
-    .pdf-table th:last-child, .pdf-table td:last-child { width: 120px; text-align: right; white-space: nowrap; }
-    .pdf-totals { width: 320px; max-width: 100%; margin-left: auto; font-size: 13px; }
-    .pdf-totals div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; }
-    .pdf-totals span:last-child { white-space: nowrap; text-align: right; flex-shrink: 0; }
-    .pdf-totals .grand { font-size: 17px; font-weight: 800; border-top: 2px solid #2B2520; margin-top: 6px; padding-top: 8px; }
+    .cal-day.muted { opacity: 0.45; }
+    .cal-day.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cal-day-num { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .cal-pill { font-size: 10px; padding: 2px 5px; border-radius: 5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-pill.shoot { background: #eaf5ee; color: var(--ok); }
+    .cal-pill.due { background: #fdf3e6; color: var(--warn); }
+    .cal-event-card { border-left: 3px solid var(--accent); background: var(--bg); padding: 9px 11px; border-radius: 8px; margin-bottom: 8px; }
+    .cal-event-card.shoot { border-left-color: var(--ok); }
+    .cal-event-card.due { border-left-color: var(--warn); }
+
+    /* PDF OVERLAY */
+    #pdf-overlay {
+      position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,0.65);
+      display: none; overflow: auto; padding: 20px;
+    }
+    #pdf-overlay.open { display: block; }
+    .pdf-toolbar { max-width: 780px; margin: 0 auto 12px; display: flex; gap: 8px; justify-content: flex-end; }
+    .pdf-sheet {
+      max-width: 780px; margin: 0 auto; background: #fff; color: var(--ink);
+      padding: 36px; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .pdf-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
+    .pdf-head img { max-height: 44px; display: none; }
+    .pdf-meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; font-size: 13px; }
+    .pdf-totals { width: 280px; margin-left: auto; margin-top: 14px; }
+
+    /* MODAL & TOAST */
+    #modal-backdrop {
+      position: fixed; inset: 0; z-index: 960; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 12px; padding: 20px; }
+    #toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 990;
+      background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
 
     @media print {
-      body > :not(#pdf-overlay) { display: none !important; }
-      #pdf-overlay { position: static !important; display: block !important; background: #FFFFFF !important; padding: 0 !important; overflow: visible !important; }
-      #pdf-overlay > div { max-width: none !important; }
-      #pdf-overlay .pdf-actions { display: none !important; }
-      #pdf-sheet { width: 100% !important; max-width: none !important; padding: 12px !important; box-shadow: none !important; }
+      body > *:not(#pdf-overlay) { display: none !important; }
+      #pdf-overlay { position: static; background: none; padding: 0; display: block !important; }
+      .pdf-toolbar { display: none !important; }
+      .pdf-sheet { box-shadow: none; padding: 0; }
     }
   </style>
 </head>
-<body>
-  <div id="pin-lock-screen" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+<body class="locked">
+  <!-- ECRÃ PIN -->
+  <div id="pin-screen">
     <div class="pin-card">
       <img id="pin-logo-img" alt="PLUG PROD." />
-      <h2 id="pin-title" style="margin:0 0 6px;font-size:20px;">Acesso Restrito</h2>
-      <p id="pin-subtitle" style="margin:0 0 14px;font-size:13px;color:var(--muted);">Introduz o PIN para desbloquear.</p>
-
-      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')submeterPin()" />
-      <input id="pin-confirm-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Confirmar PIN" style="display:none;margin-top:8px;" onkeydown="if(event.key==='Enter')submeterPin()" />
-
-      <div class="pin-error" id="pin-error"></div>
-
-      <button class="btn" style="width:100%;justify-content:center;margin-top:8px;" id="pin-submit-btn" onclick="submeterPin()">Desbloquear</button>
-      <button class="btn secondary sm" style="width:100%;justify-content:center;margin-top:8px;display:none;" id="pin-cancel-setup-btn" onclick="cancelarSetupPin()">Cancelar</button>
+      <h2 id="pin-title" style="margin:0 0 6px;">Desbloquear</h2>
+      <p id="pin-desc" style="margin:0;font-size:13px;color:var(--muted);">Introduz o PIN de acesso.</p>
+      <div class="pin-dots" id="pin-dots"></div>
+      <div class="pin-pad" id="pin-pad"></div>
+      <p id="pin-err" style="margin:10px 0 0;font-size:12px;color:var(--err);min-height:18px;"></p>
     </div>
   </div>
 
-  <header>
-    <div class="brand-area">
-      <div class="logo-slot" onclick="document.getElementById('logo-file-input').click()" title="Clique para carregar/alterar o logótipo PNG original">
-        <img id="header-logo-img" style="display:none;" alt="PLUG PROD." />
-        <span id="header-logo-fallback" class="logo-fallback">PLUG PROD.</span>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <img id="header-logo-img" alt="PLUG PROD." />
+        <span id="header-logo-fallback" class="brand-title">PLUG PROD.</span>
+        <span id="sync-status" class="sync-pill warn">● A iniciar...</span>
       </div>
-      <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleLogoUpload(event)" />
-      <span id="sync-status" class="sync-pill" onclick="puxarEstadoNuvem(false)" title="Clique para sincronizar agora">● A aguardar sincronização</span>
-      <button class="btn secondary sm" onclick="abrirConfigPin()" title="Alterar PIN">PIN</button>
-      <button class="btn secondary sm" id="btn-lock-now" onclick="bloquearApp()" title="Bloquear aplicação">Bloquear</button>
-    </div>
+      <nav>
+        <button class="nav-btn active" data-tab="orcamentacao" onclick="switchTab('orcamentacao', this)">Orçamentação</button>
+        <button class="nav-btn" data-tab="calendario" onclick="switchTab('calendario', this)">Calendário</button>
+        <button class="nav-btn" data-tab="projetos" onclick="switchTab('projetos', this)">Projetos <span id="badge-abertos" class="badge">0</span></button>
+        <button class="nav-btn" data-tab="arquivo" onclick="switchTab('arquivo', this)">Arquivo <span id="badge-arquivo" class="badge">0</span></button>
+        <button class="nav-btn" data-tab="financeiro" onclick="switchTab('financeiro', this)">Financeiro</button>
+        <button class="nav-btn" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
+        <button class="nav-btn" data-tab="precos" onclick="switchTab('precos', this)">Preços</button>
+        <button class="btn secondary sm" onclick="bloquearApp()">Bloquear</button>
+      </nav>
+    </header>
 
-    <nav>
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
-      <button class="nav-btn" data-tab="orcamentacao" onclick="switchTab('orcamentacao', this)">Orçamentação</button>
-      <button class="nav-btn" data-tab="precos" onclick="switchTab('precos', this)">Tabelas de Preços</button>
-      <button class="nav-btn" data-tab="calendario" onclick="switchTab('calendario', this)">Calendário</button>
-      <button class="nav-btn" data-tab="projetos" onclick="switchTab('projetos', this)">Projetos <span class="badge-count" id="badge-abertos">0</span></button>
-      <button class="nav-btn" data-tab="arquivo" onclick="switchTab('arquivo', this)">Arquivo <span class="badge-count" id="badge-arquivo">0</span></button>
-      <button class="nav-btn" data-tab="financeiro" onclick="switchTab('financeiro', this)">Financeiro</button>
-      <button class="nav-btn" data-tab="fixas" onclick="switchTab('fixas', this)">Despesas Fixas</button>
-    </nav>
-  </header>
-
-  <main>
-    <!-- DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel active">
-      <div class="grid-3">
-        <div class="card"><div class="kpi-label">Faturação Total</div><div class="kpi-val pos" id="kpi-faturacao">0,00 €</div></div>
-        <div class="card"><div class="kpi-label">Lucro Líquido Acumulado</div><div class="kpi-val" id="kpi-lucro">0,00 €</div></div>
-        <div class="card"><div class="kpi-label">Projetos em Aberto</div><div class="kpi-val" id="kpi-abertos">0</div></div>
-        <div class="card"><div class="kpi-label">Projetos Arquivados</div><div class="kpi-val" id="kpi-arquivados">0</div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h2>Resumo Mensal (Faturação & Lucro)</h2>
-            <button class="btn secondary sm" onclick="exportResumoMensalCSV()">↓ Exportar CSV</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Mês</th><th>Faturação</th><th>Despesas</th><th>Lucro</th></tr></thead>
-              <tbody id="tbl-resumo-mensal"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Objetivos</h2>
-            <button class="btn secondary sm" onclick="exportObjetivosCSV()">↓ Exportar CSV</button>
-          </div>
-          <div id="lista-objetivos"></div>
-
-          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
-          <h3>Novo Objetivo</h3>
-          <div class="row-2">
-            <div><label>Nome</label><input id="obj-nome" placeholder="Ex: Casamentos 2027" /></div>
-            <div>
-              <label>Tipo</label>
-              <select id="obj-tipo" onchange="toggleObjetivoCampos()">
-                <option value="Financeiro_Categoria">Automático por Categoria</option>
-                <option value="Manual">Manual (ex: Seguidores)</option>
-              </select>
-            </div>
-          </div>
-          <div class="row-3">
-            <div id="obj-cat-wrap"><label>Categoria</label><select id="obj-cat"></select></div>
-            <div><label>Meta</label><input id="obj-meta" type="number" step="0.01" min="0" /></div>
-            <div id="obj-manual-wrap" style="display:none;"><label>Valor Atual</label><input id="obj-manual" type="number" step="0.01" value="0" /></div>
-          </div>
-          <button class="btn" onclick="adicionarObjetivo()">Guardar Objetivo</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ORÇAMENTAÇÃO -->
-    <section id="tab-orcamentacao" class="tab-panel">
-      <div class="grid-orc">
-        <div class="card">
-          <div class="card-header">
-            <h2>Orçamentação</h2>
-            <div class="seg-control">
-              <button class="seg-btn active" id="seg-packs" onclick="setModoOrcamento('packs')">Packs Catálogo</button>
-              <button class="seg-btn" id="seg-custom" onclick="setModoOrcamento('custom')">Personalizado (Rates)</button>
-            </div>
-          </div>
-
-          <div class="row-4">
-            <div><label>Cliente</label><input id="orc-cliente" placeholder="Nome do cliente" /></div>
-            <div><label>Email do Cliente</label><input id="orc-email" type="email" placeholder="cliente@email.com" /></div>
-            <div><label>Telemóvel</label><input id="orc-telemovel" type="tel" placeholder="+351 912 345 678" /></div>
-            <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex: Videoclipe / Evento" /></div>
-          </div>
-
-          <div class="row-3">
-            <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
-            <div><label>Data Prevista Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
-            <div><label>Prazo Entrega (dias úteis)</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
-          </div>
-
-          <div id="modo-packs-panel">
-            <label>Pack Base</label>
-            <select id="orc-pack" onchange="onPackChange()"></select>
-          </div>
-
-          <div id="modo-custom-panel" style="display:none;">
-            <div class="rates-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <strong style="font-size:13px;">Rates Ajustáveis & Graváveis</strong>
-                <button class="btn secondary sm" onclick="gravarRatesMomentaneamente()">Gravar Rates</button>
-              </div>
-              <div class="row-3">
-                <div><label>Captação (€/h)</label><input id="rate-captacao" type="number" step="1" value="55" oninput="calcularOrcamento()" /></div>
-                <div><label>Edição (€/h)</label><input id="rate-edicao" type="number" step="1" value="35" oninput="calcularOrcamento()" /></div>
-                <div><label>Reel (20-45s) (€)</label><input id="rate-reel" type="number" step="1" value="45" oninput="calcularOrcamento()" /></div>
-              </div>
-              <div class="row-2">
-                <div><label>Vídeo Horizontal (€)</label><input id="rate-horizontal" type="number" step="1" value="140" oninput="calcularOrcamento()" /></div>
-                <div><label>Foto Editada (€)</label><input id="rate-foto" type="number" step="0.5" value="8" oninput="calcularOrcamento()" /></div>
-              </div>
-            </div>
-
-            <div class="row-3">
-              <div><label>Horas Captação</label><input id="qtd-captacao" type="number" min="0" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
-              <div><label>Horas Edição</label><input id="qtd-edicao" type="number" min="0" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
-              <div><label>Reels</label><input id="qtd-reel" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
-            </div>
-            <div class="row-2">
-              <div><label>Vídeos Horizontais</label><input id="qtd-horizontal" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
-              <div><label>Fotos Editadas</label><input id="qtd-foto" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
-            </div>
-          </div>
-
-          <label>Extras & Material</label>
-          <div class="extras-grid" id="orc-extras-grid"></div>
-
-          <div style="margin-top:12px;">
-            <label>Linha Livre Extra</label>
-            <div class="row-2">
-              <input id="livre-desc" placeholder="Descrição (ex: Cenografia / Aluguer)" />
-              <div style="display:flex;gap:8px;">
-                <input id="livre-valor" type="number" step="0.01" placeholder="Valor €" />
-                <button class="btn secondary sm" type="button" onclick="adicionarLinhaLivre()">+ Add</button>
-              </div>
-            </div>
-            <div id="lista-linhas-livres" style="margin-top:8px;"></div>
-          </div>
-
-          <div class="row-3">
-            <div><label>Deslocação (€)</label><input id="orc-deslocacao" type="number" min="0" step="0.01" value="0" oninput="calcularOrcamento()" /></div>
-            <div><label>Desconto (%)</label><input id="orc-desconto" type="number" min="0" max="100" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
-            <div><label>IVA (%)</label><input id="orc-iva" type="number" min="0" max="100" step="1" value="0" oninput="calcularOrcamento()" /></div>
-          </div>
-
-          <div style="margin-top:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-              <label style="margin:0;">Comentário / Nota sobre IVA (aparece no PDF e Email)</label>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn secondary xs" onclick="inserirNotaIva('incluido')">+ IVA 23% incluído</button>
-                <button type="button" class="btn secondary xs" onclick="inserirNotaIva('acresce')">+ Acresce IVA 23%</button>
-                <button type="button" class="btn secondary xs" onclick="inserirNotaIva('isento')">+ Isento art.º 53.º</button>
-              </div>
-            </div>
-            <textarea id="orc-comentario" placeholder="Ex: Os valores apresentados incluem IVA à taxa legal em vigor de 23%." style="margin-top:6px;"></textarea>
-          </div>
-
-          <label>Quem vai comigo neste projeto (opcional)</label>
-          <div class="chk-row" id="orc-equipa-row">
-            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Adão" /> Adão</label>
-            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Ruben" /> Ruben</label>
-            <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Krekke" /> Krekke</label>
-          </div>
-
-          <label>Etapas Aplicáveis para Conclusão Automática</label>
-          <div class="chk-row">
-            <label class="chk-label"><input type="checkbox" id="req-fotos" /> Fotos Entregues</label>
-            <label class="chk-label"><input type="checkbox" id="req-edicao" checked /> Edição</label>
-            <label class="chk-label"><input type="checkbox" id="req-finalizacao" checked /> Finalização</label>
-          </div>
-
-          <label>Lançamento Inicial ao Converter em Projeto</label>
-          <select id="orc-lancamento">
-            <option value="orcamento">Apenas criar ficha (0,00 € lançado)</option>
-            <option value="reserva_50">Reserva 50%</option>
-            <option value="reserva_30">Reserva 30% (Casamentos)</option>
-            <option value="total_100">Pagamento Total 100% (inicia contagem de entrega)</option>
-          </select>
-
-          <div class="summary-box">
-            <div class="summary-line"><span>Subtotal Serviços & Material:</span><strong id="sum-subtotal">0,00 €</strong></div>
-            <div class="summary-line"><span>Deslocação:</span><span id="sum-deslocacao">0,00 €</span></div>
-            <div class="summary-line"><span>Desconto:</span><span id="sum-desconto">-0,00 €</span></div>
-            <div class="summary-line"><span>IVA:</span><span id="sum-iva">+0,00 €</span></div>
-            <div class="summary-total"><span>Total Final</span><span class="total-val" id="sum-total">0,00 €</span></div>
-            <div class="summary-line" style="margin-top:8px;"><span>Condições:</span><span id="sum-parcelas">—</span></div>
-            <div class="summary-line"><span>Prazo Entrega:</span><strong id="sum-entrega">—</strong></div>
-          </div>
-
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
-            <button class="btn secondary" onclick="guardarOrcamento()">Guardar Orçamento</button>
-            <button class="btn" onclick="converterOrcamentoAtualEmProjeto()">Converter em Projeto</button>
-            <button class="btn secondary" onclick="descarregarOrcamentoPDF()">↓ Download PDF</button>
-            <button class="btn secondary" onclick="enviarPorGmail()">Enviar pelo Gmail</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Orçamentos Guardados</h2>
-            <div style="display:flex;gap:6px;">
-              <button class="btn secondary sm" onclick="puxarEstadoNuvem(false)">↻ Atualizar</button>
-              <button class="btn secondary sm" onclick="exportOrcamentosCSV()">↓ CSV</button>
-            </div>
-          </div>
-          <div id="lista-orcamentos"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TABELAS DE PREÇOS -->
-    <section id="tab-precos" class="tab-panel">
-      <div class="card" style="margin-bottom:20px;">
-        <div class="card-header">
+    <main>
+      <!-- ORÇAMENTAÇÃO -->
+      <section id="tab-orcamentacao" class="tab-panel active">
+        <div class="grid-2">
           <div>
-            <h2>Tabelas de Preços — Packs, Extras & Urgências</h2>
-            <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">As alterações aplicam-se de imediato na Orçamentação e ficam guardadas localmente e na nuvem.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <select id="precos-cat-select" onchange="renderTabelaPrecos()" style="width:auto;min-width:220px;"></select>
-            <button class="btn" onclick="guardarTabelaPrecos()">Guardar Preços</button>
-            <button class="btn secondary" onclick="reporPrecosCategoria()">Repor Categoria</button>
-            <button class="btn danger" onclick="reporTodosPrecos()">Repor Tudo</button>
-          </div>
-        </div>
+            <div class="card">
+              <h2>Dados do Cliente & Projeto</h2>
+              <div class="row">
+                <div><label>Cliente</label><input id="orc-cliente" placeholder="Nome do cliente" /></div>
+                <div><label>Email</label><input id="orc-email" type="email" placeholder="cliente@exemplo.pt" /></div>
+                <div><label>Telemóvel</label><input id="orc-telemovel" placeholder="+351 9..." /></div>
+              </div>
+              <div class="row">
+                <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex.: Videoclipe / Campanha" /></div>
+                <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
+                <div><label>Data de Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
+              </div>
+              <div class="row">
+                <div><label>Urgência / Prazo</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
+                <div>
+                  <label>Lançamento Inicial ao Converter</label>
+                  <select id="orc-lancamento">
+                    <option value="reserva_50">Reserva 50%</option>
+                    <option value="reserva_30" disabled>Reserva 30% (Casamentos)</option>
+                    <option value="total_100">Pagamento 100%</option>
+                    <option value="nenhum">Sem pagamento inicial</option>
+                  </select>
+                </div>
+              </div>
+              <div><label>Notas / Comentário no PDF</label><textarea id="orc-comentario" placeholder="Observações adicionais..."></textarea></div>
+              <div style="margin-top:10px;">
+                <label>Equipa Afeta</label>
+                <div id="orc-equipa-checks" class="chk-row"></div>
+              </div>
+              <div style="margin-top:10px;">
+                <label>Etapas Exigidas para Conclusão</label>
+                <div class="chk-row">
+                  <label class="chk-label"><input type="checkbox" id="req-fotos" /> Fotos</label>
+                  <label class="chk-label"><input type="checkbox" id="req-edicao" checked /> Edição</label>
+                  <label class="chk-label"><input type="checkbox" id="req-finalizacao" checked /> Finalização</label>
+                </div>
+              </div>
+            </div>
 
-        <div class="grid-2" style="margin-bottom:0;">
-          <div>
-            <h3 style="margin-top:0;">Packs Base</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Pack</th><th style="width:130px;">Preço (€)</th></tr></thead>
-                <tbody id="tbl-precos-packs"></tbody>
-              </table>
+            <div class="card">
+              <h2>Configuração do Orçamento</h2>
+              <div class="segmented">
+                <button id="seg-packs" class="active" onclick="setModoOrcamento('packs')">Packs</button>
+                <button id="seg-custom" onclick="setModoOrcamento('custom')">À Medida</button>
+              </div>
+
+              <div id="modo-packs-panel">
+                <label>Pack</label>
+                <select id="orc-pack" onchange="onPackChange()"></select>
+              </div>
+
+              <div id="modo-custom-panel" style="display:none;">
+                <div class="row">
+                  <div><label>Qtd Captação (h)</label><input id="qtd-captacao" type="number" min="0" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
+                  <div><label>Qtd Edição (h)</label><input id="qtd-edicao" type="number" min="0" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
+                  <div><label>Qtd Reels</label><input id="qtd-reel" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+                  <div><label>Qtd Horizontais</label><input id="qtd-horizontal" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+                  <div><label>Qtd Fotos</label><input id="qtd-foto" type="number" min="0" value="0" oninput="calcularOrcamento()" /></div>
+                </div>
+              </div>
+
+              <h3 style="margin-top:14px;">Extras</h3>
+              <div id="orc-extras-grid" class="extras-grid"></div>
+
+              <h3 style="margin-top:14px;">Linha Livre</h3>
+              <div class="row">
+                <div><input id="livre-desc" placeholder="Descrição" /></div>
+                <div><input id="livre-valor" type="number" step="0.01" placeholder="Valor (€)" /></div>
+                <div style="flex:0 0 auto;"><button class="btn secondary" onclick="adicionarLinhaLivre()">+ Adicionar</button></div>
+              </div>
+              <div id="lista-linhas-livres"></div>
+
+              <div class="row" style="margin-top:12px;">
+                <div><label>Deslocação (€)</label><input id="orc-deslocacao" type="number" min="0" step="0.01" value="0" oninput="calcularOrcamento()" /></div>
+                <div><label>Desconto (%)</label><input id="orc-desconto" type="number" min="0" max="100" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
+                <div><label>IVA (%)</label><input id="orc-iva" type="number" min="0" max="100" step="0.5" value="0" oninput="calcularOrcamento()" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Rates Base (À Medida)</h3>
+              <div class="row">
+                <div><label>Captação (€/h)</label><input id="rate-captacao" type="number" step="1" /></div>
+                <div><label>Edição (€/h)</label><input id="rate-edicao" type="number" step="1" /></div>
+                <div><label>Reel (€)</label><input id="rate-reel" type="number" step="1" /></div>
+                <div><label>Horizontal (€)</label><input id="rate-horizontal" type="number" step="1" /></div>
+                <div><label>Foto (€)</label><input id="rate-foto" type="number" step="1" /></div>
+              </div>
+              <button class="btn secondary sm" onclick="gravarRatesMomentaneamente()">Guardar Rates</button>
             </div>
           </div>
 
           <div>
-            <h3 style="margin-top:0;">Extras & Material</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Extra</th><th style="width:130px;">Preço (€)</th></tr></thead>
-                <tbody id="tbl-precos-extras"></tbody>
-              </table>
+            <div class="card">
+              <h2>Resumo</h2>
+              <div class="sum-line"><span>Subtotal</span><strong id="sum-subtotal">0,00 €</strong></div>
+              <div class="sum-line"><span>Deslocação</span><span id="sum-deslocacao">0,00 €</span></div>
+              <div class="sum-line"><span>Desconto</span><span id="sum-desconto">-0,00 €</span></div>
+              <div class="sum-line"><span>IVA</span><span id="sum-iva">+0,00 €</span></div>
+              <div class="sum-total"><span>Total</span><span id="sum-total">0,00 €</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+                <div><strong>Parcelas:</strong> <span id="sum-parcelas">—</span></div>
+                <div><strong>Entrega:</strong> <span id="sum-entrega">—</span></div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+                <button class="btn" onclick="guardarOrcamento()">Guardar</button>
+                <button class="btn secondary" onclick="converterOrcamentoAtualEmProjeto()">Converter em Projeto</button>
+                <button class="btn secondary" onclick="descarregarOrcamentoPDF()">Pré-ver PDF</button>
+                <button class="btn secondary" onclick="enviarPorGmail()">Gmail</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Orçamentos Guardados</h2>
+              <div id="lista-orcamentos"></div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-header"><h3>Prazos & Urgências</h3></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Opção</th><th style="width:130px;">Dias Úteis</th><th style="width:130px;">Acréscimo (€)</th></tr></thead>
-            <tbody id="tbl-precos-urgencias"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- CALENDÁRIO -->
-    <section id="tab-calendario" class="tab-panel">
-      <div class="grid-cal">
+      <!-- CALENDÁRIO -->
+      <section id="tab-calendario" class="tab-panel">
         <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 id="cal-titulo-mes">Calendário de Produção</h2>
-              <div class="cal-legend" style="margin-top:6px;">
-                <span class="legend-item"><i class="dot shoot"></i> Data de Gravação</span>
-                <span class="legend-item"><i class="dot due"></i> Prazo de Entrega</span>
-              </div>
-            </div>
-            <div class="month-bar">
-              <button class="btn secondary sm" onclick="mudarMesCalendario(-1)">← Anterior</button>
-              <input type="month" id="cal-mes-input" onchange="selecionarMesCalendario(this.value)" style="width:auto;" />
-              <button class="btn secondary sm" onclick="mudarMesCalendario(1)">Seguinte →</button>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <h2 id="cal-titulo-mes" style="margin:0;">Calendário</h2>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn secondary sm" onclick="mudarMesCalendario(-1)">‹</button>
+              <input id="cal-mes-input" type="month" style="width:auto;" onchange="selecionarMesCalendario(this.value)" />
+              <button class="btn secondary sm" onclick="mudarMesCalendario(1)">›</button>
               <button class="btn secondary sm" onclick="irParaMesCalendarioAtual()">Hoje</button>
             </div>
           </div>
-
-          <div class="cal-grid" id="cal-dow-row"></div>
-          <div class="cal-grid" id="cal-grid"></div>
+          <div id="cal-dow-row" class="cal-dow-row"></div>
+          <div id="cal-grid" class="cal-grid"></div>
         </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Eventos em <span id="cal-dia-data">—</span></h3>
+            <div id="cal-dia-lista"></div>
+          </div>
+          <div class="card">
+            <h3>Próximos Prazos & Gravações</h3>
+            <div id="cal-proximos-lista"></div>
+          </div>
+        </div>
+      </section>
 
+      <!-- PROJETOS -->
+      <section id="tab-projetos" class="tab-panel">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Projetos em Aberto</div><div id="kpi-abertos" class="kpi-val">0</div></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Projetos Arquivados</div><div id="kpi-arquivados" class="kpi-val">0</div></div>
+        </div>
         <div class="card">
-          <div class="card-header">
-            <h2 id="cal-dia-titulo">Eventos do Dia</h2>
-            <span class="badge" id="cal-dia-data">—</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Projetos Ativos</h2>
+            <button class="btn secondary sm" onclick="exportProjetosCSV(false)">Exportar CSV</button>
           </div>
-          <div id="cal-dia-lista"></div>
-
-          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
-          <h3 style="margin-top:0;">Próximos Prazos & Gravações</h3>
-          <div id="cal-proximos-lista"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROJETOS EM ABERTO -->
-    <section id="tab-projetos" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Projetos em Aberto</h2>
-          <button class="btn secondary sm" onclick="exportProjetosCSV(false)">↓ Exportar CSV</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Projeto</th>
-                <th>Equipa</th>
-                <th>Financeiro & Prazo</th>
-                <th>Etapas (Conclusão Automática)</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-projetos"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ARQUIVO -->
-    <section id="tab-arquivo" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Arquivo de Projetos</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn secondary sm" onclick="exportProjetosCSV(true)">↓ Exportar CSV</button>
-            <button class="btn secondary sm" onclick="exportarBackupJSON()">↓ Backup JSON</button>
-            <button class="btn secondary sm" onclick="document.getElementById('json-restore-input').click()">↑ Restaurar JSON</button>
-            <input type="file" id="json-restore-input" accept="application/json" style="display:none;" onchange="importarBackupJSON(event)" />
+          <div style="overflow:auto;">
+            <table>
+              <thead><tr><th>Projeto</th><th>Equipa</th><th>Valores & Datas</th><th>Etapas</th><th>Ações</th></tr></thead>
+              <tbody id="tbl-projetos"></tbody>
+            </table>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Projeto</th>
-                <th>Equipa</th>
-                <th>Valores & Datas</th>
-                <th>Estado</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-arquivo"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- FINANCEIRO -->
-    <section id="tab-financeiro" class="tab-panel">
-      <div class="card" style="margin-bottom:20px;">
-        <div class="card-header">
-          <h2>Controlo Financeiro Mensal</h2>
-          <div class="month-bar">
-            <button class="btn secondary sm" onclick="mudarMes(-1)">← Anterior</button>
-            <input type="month" id="fin-mes-input" onchange="selecionarMesInput(this.value)" style="width:auto;" />
-            <button class="btn secondary sm" onclick="mudarMes(1)">Seguinte →</button>
-            <button class="btn secondary sm" onclick="irParaMesAtual()">Mês Atual</button>
-            <button class="btn secondary sm" onclick="exportTransacoesCSV(true)">↓ CSV Mês</button>
-            <button class="btn secondary sm" onclick="exportTransacoesCSV(false)">↓ CSV Tudo</button>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div class="card" style="background:var(--bg);"><div class="kpi-label">Faturação (<span id="lbl-mes-fat">—</span>)</div><div class="kpi-val pos" id="fin-mes-fat">0,00 €</div></div>
-          <div class="card" style="background:var(--bg);"><div class="kpi-label">Despesas (<span id="lbl-mes-desp">—</span>)</div><div class="kpi-val neg" id="fin-mes-desp">0,00 €</div></div>
-          <div class="card" style="background:var(--bg);"><div class="kpi-label">Lucro Líquido (<span id="lbl-mes-lucro">—</span>)</div><div class="kpi-val" id="fin-mes-lucro">0,00 €</div></div>
-        </div>
-
-        <div class="month-chips" id="month-chips"></div>
-      </div>
-
-      <div class="grid-2">
+      <!-- ARQUIVO -->
+      <section id="tab-arquivo" class="tab-panel">
         <div class="card">
-          <h2>Nova Transação</h2>
-          <label>Descrição</label>
-          <input id="trx-desc" placeholder="Ex: Gasolina, Alojamento, Fatura Cliente" />
-          <div class="row-2">
-            <div><label>Tipo</label><select id="trx-tipo"><option value="Despesa">Despesa</option><option value="Receita">Receita</option></select></div>
-            <div><label>Valor (€)</label><input id="trx-valor" type="number" step="0.01" min="0" /></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Arquivo de Projetos</h2>
+            <button class="btn secondary sm" onclick="exportProjetosCSV(true)">Exportar CSV</button>
           </div>
-          <div class="row-2">
+          <div style="overflow:auto;">
+            <table>
+              <thead><tr><th>Projeto</th><th>Equipa</th><th>Valores & Datas</th><th>Estado</th><th>Ações</th></tr></thead>
+              <tbody id="tbl-arquivo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINANCEIRO -->
+      <section id="tab-financeiro" class="tab-panel">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <h2 style="margin:0;">Movimentos Mensais</h2>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn secondary sm" onclick="mudarMes(-1)">‹</button>
+              <input id="fin-mes-input" type="month" style="width:auto;" onchange="selecionarMesInput(this.value)" />
+              <button class="btn secondary sm" onclick="mudarMes(1)">›</button>
+              <button class="btn secondary sm" onclick="irParaMesAtual()">Mês Atual</button>
+              <button class="btn secondary sm" onclick="exportTransacoesCSV(true)">CSV Mês</button>
+              <button class="btn secondary sm" onclick="exportTransacoesCSV(false)">CSV Tudo</button>
+            </div>
+          </div>
+          <div id="month-chips" class="month-chips"></div>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Faturação (<span id="lbl-mes-fat"></span>)</div><div id="fin-mes-fat" class="kpi-val pos">0,00 €</div></div>
+            <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Despesas (<span id="lbl-mes-desp"></span>)</div><div id="fin-mes-desp" class="kpi-val neg">0,00 €</div></div>
+            <div class="card" style="margin:0;"><div style="font-size:12px;color:var(--muted);">Lucro (<span id="lbl-mes-lucro"></span>)</div><div id="fin-mes-lucro" class="kpi-val">0,00 €</div></div>
+          </div>
+          <div class="row">
+            <div><label>Descrição</label><input id="trx-desc" placeholder="Ex.: Cliente / Material" /></div>
+            <div><label>Tipo</label><select id="trx-tipo"><option value="Receita">Receita</option><option value="Despesa">Despesa</option></select></div>
+            <div><label>Valor (€)</label><input id="trx-valor" type="number" step="0.01" /></div>
             <div><label>Categoria</label><select id="trx-cat"></select></div>
             <div><label>Data</label><input id="trx-data" type="date" /></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="adicionarTransacao()">Adicionar</button></div>
           </div>
-          <button class="btn" style="margin-top:14px;" onclick="adicionarTransacao()">Guardar Transação</button>
-        </div>
-
-        <div class="card">
-          <h2>Movimentos do Mês</h2>
-          <div class="table-wrap">
+          <div style="overflow:auto;">
             <table>
               <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
               <tbody id="tbl-transacoes"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- DESPESAS FIXAS -->
-    <section id="tab-fixas" class="tab-panel">
-      <div class="grid-2">
         <div class="card">
-          <h2>Nova Despesa Fixa Mensal</h2>
-          <label>Descrição</label>
-          <input id="df-desc" placeholder="Ex: Domínio, Cloud, Software" />
-          <div class="row-3">
-            <div><label>Valor (€)</label><input id="df-valor" type="number" step="0.01" min="0" /></div>
-            <div><label>Dia do Mês (1–31)</label><input id="df-dia" type="number" min="1" max="31" value="1" /></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Despesas Fixas</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="btn secondary sm" onclick="lancarFixasMesAtual()">Lançar no Mês</button>
+              <button class="btn secondary sm" onclick="exportFixasCSV()">CSV</button>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>Descrição</label><input id="df-desc" placeholder="Ex.: Software / Contabilidade" /></div>
+            <div><label>Valor (€)</label><input id="df-valor" type="number" step="0.01" /></div>
+            <div><label>Dia do Mês</label><input id="df-dia" type="number" min="1" max="31" value="1" /></div>
             <div><label>Categoria</label><input id="df-cat" value="Operacional / Fixas" /></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn secondary" onclick="adicionarDespesaFixa()">+ Fixa</button></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-            <button class="btn" onclick="adicionarDespesaFixa()">Adicionar Despesa Fixa</button>
-            <button class="btn secondary" onclick="lancarFixasMesAtual()">Lançar Fixas no Mês Atual</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Despesas Fixas Configuradas</h2>
-            <button class="btn secondary sm" onclick="exportFixasCSV()">↓ CSV</button>
-          </div>
-          <div class="table-wrap">
+          <div style="overflow:auto;">
             <table>
               <thead><tr><th>Descrição</th><th>Dia</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
               <tbody id="tbl-fixas"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <div class="modal-backdrop" id="modal-backdrop">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Faturação Acumulada</div><div id="kpi-faturacao" class="kpi-val pos">0,00 €</div></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Lucro Acumulado</div><div id="kpi-lucro" class="kpi-val">0,00 €</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2 style="margin:0;">Resumo Mensal</h2>
+              <button class="btn secondary sm" onclick="exportResumoMensalCSV()">CSV</button>
+            </div>
+            <table>
+              <thead><tr><th>Mês</th><th>Faturação</th><th>Despesas</th><th>Lucro</th></tr></thead>
+              <tbody id="tbl-resumo-mensal"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2 style="margin:0;">Objetivos</h2>
+              <button class="btn secondary sm" onclick="exportObjetivosCSV()">CSV</button>
+            </div>
+            <div class="row">
+              <div><label>Nome</label><input id="obj-nome" placeholder="Ex.: Meta Q1" /></div>
+              <div><label>Tipo</label><select id="obj-tipo" onchange="toggleObjetivoCampos()"><option value="Financeiro_Categoria">Receita por Categoria</option><option value="Manual">Manual</option></select></div>
+              <div id="obj-cat-wrap"><label>Categoria</label><select id="obj-cat"></select></div>
+              <div id="obj-manual-wrap" style="display:none;"><label>Atual</label><input id="obj-manual" type="number" value="0" /></div>
+              <div><label>Meta</label><input id="obj-meta" type="number" /></div>
+              <div style="display:flex;align-items:flex-end;"><button class="btn" onclick="adicionarObjetivo()">+ Objetivo</button></div>
+            </div>
+            <div id="lista-objetivos"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Definições, Logótipo & Backup</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <label class="btn secondary sm" style="margin:0;">Carregar Logo <input type="file" accept="image/*" hidden onchange="handleLogoUpload(event)" /></label>
+            <button class="btn secondary sm" onclick="exportarBackupJSON()">Exportar Backup JSON</button>
+            <label class="btn secondary sm" style="margin:0;">Importar JSON <input type="file" accept="application/json" hidden onchange="importarBackupJSON(event)" /></label>
+            <button class="btn secondary sm" onclick="exportOrcamentosCSV()">CSV Orçamentos</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREÇOS -->
+      <section id="tab-precos" class="tab-panel">
+        <div class="card">
+          <h2>Tabela de Preços (Overrides)</h2>
+          <div class="row">
+            <div><label>Categoria</label><select id="preco-cat" onchange="popularSelectPrecos()"></select></div>
+            <div><label>Item</label><select id="preco-item" onchange="onPrecoItemChange()"></select></div>
+            <div><label>Preço (€)</label><input id="preco-valor" type="number" step="0.01" /></div>
+            <div style="display:flex;align-items:flex-end;gap:6px;">
+              <button class="btn" onclick="guardarPrecoOverride()">Guardar</button>
+              <button class="btn secondary" onclick="reporePrecosPadrao()">Repor</button>
+            </div>
+          </div>
+          <div style="overflow:auto;">
+            <table>
+              <thead><tr><th>Categoria</th><th>Tipo</th><th>Nome</th><th>Preço</th></tr></thead>
+              <tbody id="tbl-precos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PDF OVERLAY -->
+  <div id="pdf-overlay">
+    <div class="pdf-toolbar">
+      <button class="btn" onclick="executarDownloadPDF()">Descarregar PDF</button>
+      <button class="btn secondary" onclick="fecharPdfOverlay()">Fechar</button>
+    </div>
+    <div class="pdf-sheet">
+      <div class="pdf-head">
+        <div>
+          <img id="pdf-logo-img" alt="PLUG PROD." />
+          <div id="pdf-logo-text" style="font-size:20px;font-weight:800;letter-spacing:0.08em;">PLUG PROD.</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px;font-weight:700;">ORÇAMENTO</div>
+          <div style="font-size:12px;color:var(--muted);"><span id="pdf-data"></span> · <span id="pdf-ref"></span></div>
+        </div>
+      </div>
+      <div class="pdf-meta">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">CLIENTE</div>
+          <div id="pdf-cliente" style="font-weight:600;"></div>
+          <div id="pdf-email" style="color:var(--muted);"></div>
+          <div id="pdf-telemovel" style="color:var(--muted);"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">PROJETO</div>
+          <div id="pdf-projeto" style="font-weight:600;"></div>
+          <div id="pdf-gravacao" style="color:var(--muted);"></div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Descrição</th><th style="text-align:right;">Valor</th></tr></thead>
+        <tbody id="pdf-itens"></tbody>
+      </table>
+      <div class="pdf-totals">
+        <div class="sum-line"><span>Subtotal</span><span id="pdf-subtotal"></span></div>
+        <div class="sum-line"><span>Deslocação</span><span id="pdf-deslocacao"></span></div>
+        <div class="sum-line"><span>Desconto</span><span id="pdf-desconto"></span></div>
+        <div class="sum-line"><span>IVA</span><span id="pdf-iva"></span></div>
+        <div class="sum-total"><span>Total</span><span id="pdf-total"></span></div>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted);">
+        <div><strong>Condições de pagamento:</strong> <span id="pdf-parcelas"></span></div>
+        <div><strong>Prazo de entrega:</strong> <span id="pdf-entrega"></span></div>
+        <div id="pdf-comentario-wrap" style="display:none;margin-top:6px;"><strong>Notas:</strong> <span id="pdf-comentario"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop">
     <div class="modal-card">
-      <h3 id="modal-title" style="margin-top:0;">Confirmar</h3>
-      <p id="modal-desc" style="font-size:13px;color:var(--muted);"></p>
+      <h3 id="modal-title" style="margin:0 0 6px;"></h3>
+      <p id="modal-desc" style="margin:0 0 12px;font-size:13px;color:var(--muted);"></p>
       <div id="modal-fields"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
         <button class="btn secondary sm" onclick="fecharModal()">Cancelar</button>
-        <button class="btn sm" id="modal-confirm-btn">Confirmar</button>
+        <button id="modal-confirm-btn" class="btn sm">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <div id="pdf-overlay" onclick="if(event.target===this)fecharPdfOverlay()">
-    <div>
-      <div id="pdf-sheet">
-        <div class="pdf-head">
-          <div>
-            <img id="pdf-logo-img" style="display:none;" alt="PLUG PROD." />
-            <div id="pdf-logo-text" style="font-weight:800;font-size:22px;">PLUG PROD.</div>
-          </div>
-          <div class="pdf-meta-right">
-            <div style="font-weight:800;font-size:15px;color:#2B2520;">ORÇAMENTO</div>
-            <div id="pdf-data"></div>
-            <div id="pdf-ref"></div>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;gap:20px;font-size:13px;margin-bottom:18px;">
-          <div>
-            <div style="font-size:11px;text-transform:uppercase;color:#786E65;font-weight:700;">Cliente</div>
-            <div id="pdf-cliente" style="font-weight:700;"></div>
-            <div id="pdf-email" style="color:#786E65;"></div>
-            <div id="pdf-telemovel" style="color:#786E65;"></div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11px;text-transform:uppercase;color:#786E65;font-weight:700;">Projeto / Categoria</div>
-            <div id="pdf-projeto" style="font-weight:700;"></div>
-            <div id="pdf-gravacao" style="color:#786E65;"></div>
-          </div>
-        </div>
-
-        <table class="pdf-table">
-          <thead><tr><th>Descrição</th><th style="text-align:right;">Valor</th></tr></thead>
-          <tbody id="pdf-itens"></tbody>
-        </table>
-
-        <div class="pdf-totals">
-          <div><span>Subtotal</span><span id="pdf-subtotal"></span></div>
-          <div><span>Deslocação</span><span id="pdf-deslocacao"></span></div>
-          <div><span>Desconto</span><span id="pdf-desconto"></span></div>
-          <div><span>IVA</span><span id="pdf-iva"></span></div>
-          <div class="grand"><span>Total</span><span id="pdf-total"></span></div>
-        </div>
-
-        <div style="margin-top:22px;padding-top:14px;border-top:1px solid #E5DFD5;font-size:12px;color:#786E65;">
-          <div><strong>Condições de pagamento:</strong> <span id="pdf-parcelas"></span></div>
-          <div style="margin-top:4px;"><strong>Prazo de entrega:</strong> <span id="pdf-entrega"></span></div>
-          <div id="pdf-comentario-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed #E5DFD5;color:#2B2520;display:none;">
-            <strong>Notas / Observações:</strong> <span id="pdf-comentario" style="white-space:pre-line;"></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="pdf-actions" style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
-        <button class="btn" onclick="executarDownloadPDF()">Guardar PDF</button>
-        <button class="btn secondary" onclick="window.print()">Imprimir / Guardar</button>
-        <button class="btn secondary" onclick="fecharPdfOverlay()">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
+  <div id="toast"></div>
 
   <script>
-    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwRdNImFeMSF0wpgK2jiA83ubVPceswr_fAki0v6inP8KpKAaNLlfDOvmFF7ax0GhvWEg/exec';
-    const DEFAULT_LOGO_URL = '/plug-logo-brown.png';
-
-    const PIN_STORAGE_KEY = 'plug_prod_pin_hash_v1';
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbw5PMqGEZVDDFuEd9PZkowl8RB-yi4XTFazcWSZvDrjixtVuteHcaxvm4uwP3dkbU8l7g/exec';
     const SYNC_QUEUE_KEY = 'plug_prod_sync_queue_v1';
-    const PRECOS_STORAGE_KEY = 'plug_prod_catalogo_overrides_v1';
-    const DEFAULT_PIN = '3235';
-    let PIN_MODE = 'unlock';
-    let CLOUD_POLL_TIMER = null;
+    const PRECOS_STORAGE_KEY = 'plug_prod_precos_v1';
+    const PIN_HASH_KEY = 'plug_prod_pin_hash_v1';
+    const DEFAULT_LOGO_URL = '/plug-logo-brown.png';
+    const HOJE_ISO = new Date().toISOString().slice(0, 10);
+    const MEMBROS_EQUIPA = ['João', 'Andreia', 'Adão', 'Ruben', 'Krekke'];
+    const CATEGORIAS = ['Videoclipes', 'Marcas', 'Eventos', 'Casamentos', 'Retainers', 'Outros'];
 
-    const MEMBROS_EQUIPA = ['Adão', 'Ruben', 'Krekke'];
-
-    const CATEGORIAS = [
-      'Videoclipes',
-      'Eventos',
-      'Marcas & Negócios (Pontual)',
-      'Marcas & Negócios (Mensal)',
-      'Shows',
-      'Casamentos',
-      'Batizados',
-      'Outros'
-    ];
-
-    const CATALOGO = {
-      'Videoclipes': {
-        prazoBase: 20, plano: '50_reserva_50_sessao',
+    const CATALOGO_BASE = {
+      Videoclipes: {
+        prazoBase: 15, plano: '50_reserva_50_antes',
         packs: [
-          { id: 'vc-eco', nome: 'Pack Eco (4K, 4h, 2 holofotes, 4 cenários, Teaser)', preco: 340, fotos: false, edicao: true },
-          { id: 'vc-classico', nome: 'Pack Clássico (4K, 6h, 40 fotos, 2 holofotes, 5 cenários, Teaser)', preco: 375, fotos: true, edicao: true },
-          { id: 'vc-premium', nome: 'Pack Premium (4K, 8h, 100 fotos, 4 holofotes, 6+ cenários, Reels BTS, Teaser)', preco: 500, fotos: true, edicao: true },
-          { id: 'vc-multi-eco', nome: 'Pack Multi Eco (4 videoclipes 4K, 4 dias, 15 fotos/cada, 4 teasers)', preco: 1250, fotos: true, edicao: true },
-          { id: 'vc-multi-classico', nome: 'Pack Multi Clássico (6 videoclipes 4K, 6 dias, 60 fotos/cada, 6 teasers)', preco: 2000, fotos: true, edicao: true },
-          { id: 'vc-multi-premium', nome: 'Pack Multi Premium (8 videoclipes 4K, 8 dias, 100 fotos/cada, 8 teasers, 8 Reels BTS)', preco: 3600, fotos: true, edicao: true }
-        ],
-        extras: [
-          { id: 'fumo', nome: 'Máquina de Fumo', preco: 25 },
-          { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
-          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
-          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 },
-          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
-          { id: 'reels-bts', nome: 'Reels BTS (20-30 seg)', preco: 50 },
-          { id: 'video-bts', nome: 'Vídeo BTS (YT/Insta)', preco: 130 },
-          { id: 'legendas', nome: 'Legendas (por vídeo)', preco: 20 }
+          { id: 'vc_base', nome: 'Pack Base Videoclipe', preco: 450, fotos: false, edicao: true },
+          { id: 'vc_pro', nome: 'Pack Pro Videoclipe', preco: 850, fotos: true, edicao: true }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (20 dias úteis)', dias: 20, preco: 0 },
-          { id: '10d', nome: 'Em 10 dias úteis', dias: 10, preco: 60 },
-          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 100 }
+          { id: 'u_std', nome: 'Normal (15 dias úteis)', dias: 15, preco: 0 },
+          { id: 'u_fast', nome: 'Prioritário (7 dias úteis)', dias: 7, preco: 150 }
+        ],
+        extras: [
+          { id: 'e_drone', nome: 'Drone', preco: 120 },
+          { id: 'e_fotos', nome: 'Pack Fotos Bastidores', preco: 90 }
         ]
       },
-      'Eventos': {
-        prazoBase: 15, plano: '50_reserva_50_sessao',
-        packs: [{ id: 'ev-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true }],
-        extras: [
-          { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
-          { id: 'drone', nome: 'Drone', preco: 100 }
+      Marcas: {
+        prazoBase: 12, plano: '50_reserva_50_antes',
+        packs: [
+          { id: 'm_reels', nome: 'Pack 4 Reels', preco: 400, fotos: false, edicao: true },
+          { id: 'm_camp', nome: 'Campanha Completa', preco: 950, fotos: true, edicao: true }
         ],
         urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
-          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 60 }
-        ]
+          { id: 'u_std', nome: 'Normal (12 dias úteis)', dias: 12, preco: 0 },
+          { id: 'u_fast', nome: 'Prioritário (5 dias úteis)', dias: 5, preco: 120 }
+        ],
+        extras: [{ id: 'e_cut', nome: 'Versões verticais extra', preco: 60 }]
       },
-      'Marcas & Negócios (Pontual)': {
-        prazoBase: 15, plano: '50_reserva_50_sessao',
+      Eventos: {
+        prazoBase: 15, plano: '50_reserva_50_antes',
         packs: [
-          { id: 'mn-basico', nome: 'Pack Básico (1 vídeo 30-60s, 2h, 15 fotos, 2 holofotes)', preco: 180, fotos: true, edicao: true },
-          { id: 'mn-prime', nome: 'Pack Prime (1 vídeo 30-60s, 3h, 30-60 fotos, 2 holofotes)', preco: 200, fotos: true, edicao: true },
-          { id: 'mn-elite', nome: 'Pack Elite (1 vídeo 30-60s, 6h, 50-90 fotos, 2 holofotes)', preco: 260, fotos: true, edicao: true }
+          { id: 'ev_after', nome: 'Aftermovie Evento', preco: 550, fotos: true, edicao: true }
         ],
-        extras: [
-          { id: 'fumo', nome: 'Máquina de Fumo', preco: 25 },
-          { id: 'hora-extra', nome: 'Hora Extra', preco: 40 },
-          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
-          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 },
-          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
-          { id: 'templates', nome: 'Templates para Redes (cada)', preco: 15 },
-          { id: 'video-bts', nome: 'Vídeo BTS (YT/Insta)', preco: 130 },
-          { id: 'legendas', nome: 'Legendas (por vídeo)', preco: 15 }
-        ],
-        urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
-          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 60 },
-          { id: '1d', nome: 'No dia seguinte', dias: 1, preco: 100 }
-        ]
+        urgencias: [{ id: 'u_std', nome: 'Normal (15 dias úteis)', dias: 15, preco: 0 }],
+        extras: [{ id: 'e_sameday', nome: 'Teaser 24h', preco: 140 }]
       },
-      'Marcas & Negócios (Mensal)': {
-        prazoBase: 0, plano: 'mensal',
-        packs: [
-          { id: 'mns-eco', nome: 'Pack Eco (10 publ./mês, 1 visita até 8h)', preco: 345, fotos: true, edicao: true },
-          { id: 'mns-classico', nome: 'Pack Clássico (16 publ./mês, 2 visitas até 8h/dia)', preco: 525, fotos: true, edicao: true },
-          { id: 'mns-premium', nome: 'Pack Premium (24 publ./mês, 4 visitas até 8h/dia)', preco: 795, fotos: true, edicao: true }
-        ],
-        extras: [
-          { id: 'redes', nome: 'Gestão de Redes Sociais (/mês)', preco: 50 },
-          { id: 'ads', nome: 'Planeamento de Meta Ads (/mês)', preco: 40 }
-        ],
-        urgencias: [{ id: 'std', nome: 'Contínuo mensal', dias: 0, preco: 0 }]
-      },
-      'Shows': {
-        prazoBase: 15, plano: '50_reserva_50_sessao',
-        packs: [
-          { id: 'sh-eco', nome: 'Pack Eco (1 show, 1 dia, 1 Reels, 50 fotos)', preco: 230, fotos: true, edicao: true },
-          { id: 'sh-classico', nome: 'Pack Clássico (2 shows, 2 dias, 2 Reels, 120 fotos)', preco: 370, fotos: true, edicao: true },
-          { id: 'sh-premium', nome: 'Pack Premium (3 shows, 3 dias, 3 Reels, 190 fotos)', preco: 500, fotos: true, edicao: true }
-        ],
-        extras: [
-          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
-          { id: 'reels-bts', nome: 'Reels BTS (20-35 seg)', preco: 50 },
-          { id: 'dia-extra', nome: 'Dia Extra (6h)', preco: 130 },
-          { id: 'holofotes', nome: 'Holofotes (cada)', preco: 15 }
-        ],
-        urgencias: [
-          { id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 },
-          { id: '5d', nome: 'Em 5 dias úteis', dias: 5, preco: 45 },
-          { id: '2d', nome: 'Em 2 dias úteis', dias: 2, preco: 80 },
-          { id: '1d', nome: 'No dia seguinte', dias: 1, preco: 120 }
-        ]
-      },
-      'Casamentos': {
+      Casamentos: {
         prazoBase: 90, plano: '30_50_20',
         packs: [
-          { id: 'cs-retrato', nome: 'Foto - Pack Retrato (1 fotógrafo, 6-8h, 300-400 fotos)', preco: 550, fotos: true, edicao: false },
-          { id: 'cs-album', nome: 'Foto - Pack Albúm (2 fotógrafos, 8-12h, 450-600 fotos + álbum 15)', preco: 800, fotos: true, edicao: false },
-          { id: 'cs-sequencia', nome: 'Vídeo - Pack Sequência (1 videógrafo, 6-8h, highlight 2-3m)', preco: 650, fotos: false, edicao: true },
-          { id: 'cs-filme', nome: 'Vídeo - Pack Filme (2 videógrafos, 8-12h, reels + highlight 4-8m)', preco: 900, fotos: false, edicao: true },
-          { id: 'cs-capitulo', nome: 'Conjunto - Pack Capítulo (1 foto + 1 vídeo, 8-10h, 400-500 fotos, álbum 15, 5 reels)', preco: 1350, fotos: true, edicao: true },
-          { id: 'cs-historia', nome: 'Conjunto - Pack História (1 foto + 1 vídeo + 1 híbrido, 10-14h, 500-650 fotos, álbum 30)', preco: 1950, fotos: true, edicao: true }
+          { id: 'cas_ess', nome: 'Essencial (Vídeo + Fotos)', preco: 1800, fotos: true, edicao: true }
         ],
-        extras: [
-          { id: 'hora-extra-foto', nome: 'Hora Extra Foto (/h)', preco: 40 },
-          { id: 'pre-casamento-foto', nome: 'Sessão Fotos Pré-Casamento', preco: 180 },
-          { id: 'pen-usb', nome: 'Pen USB Personalizada', preco: 25 },
-          { id: 'album-15', nome: 'Álbum (15 fotos)', preco: 140 },
-          { id: 'album-30', nome: 'Álbum (30 fotos)', preco: 180 },
-          { id: 'fotografo-extra', nome: 'Fotógrafo Extra', preco: 200 },
-          { id: 'hora-extra-video', nome: 'Hora Extra Vídeo (/h)', preco: 70 },
-          { id: 'pre-casamento-video', nome: 'Sessão Vídeo Pré-Casamento', preco: 180 },
-          { id: 'reels-5', nome: '5 Reels (20/45 segs)', preco: 100 },
-          { id: 'drone', nome: 'Drone (dependente do local)', preco: 150 },
-          { id: 'video-documentario', nome: 'Vídeo Documentário', preco: 520 },
-          { id: 'videografo-extra', nome: 'Videógrafo Extra', preco: 200 }
-        ],
-        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após a gravação', dias: 90, preco: 0 }]
+        urgencias: [{ id: 'u_std', nome: 'Normal (90 dias úteis)', dias: 90, preco: 0 }],
+        extras: [{ id: 'e_album', nome: 'Álbum Impresso', preco: 250 }]
       },
-      'Batizados': {
-        prazoBase: 90, plano: '50_reserva_50_antes',
-        packs: [
-          { id: 'bt-bencao', nome: 'Foto - Pack Benção (1 fotógrafo, 2-3h, 180-250 fotos)', preco: 300, fotos: true, edicao: false },
-          { id: 'bt-luz', nome: 'Foto - Pack Luz (2 fotógrafos, 4-6h, 250-400 fotos + álbum 15)', preco: 450, fotos: true, edicao: false },
-          { id: 'bt-raiz', nome: 'Vídeo - Pack Raíz (1 videógrafo, 2-3h, highlight 2-3m)', preco: 400, fotos: false, edicao: true },
-          { id: 'bt-filme', nome: 'Vídeo - Pack Filme (2 videógrafos, 4-6h, reels + highlight 3-5m)', preco: 550, fotos: false, edicao: true },
-          { id: 'bt-presente', nome: 'Conjunto - Pack Presente (1 foto + 1 vídeo, até 5h, 200-400 fotos, álbum 15)', preco: 750, fotos: true, edicao: true },
-          { id: 'bt-tesouro', nome: 'Conjunto - Pack Tesouro (1 foto + 1 vídeo + 1 híbrido, até 8h, 300-500 fotos, álbum 30)', preco: 1250, fotos: true, edicao: true }
-        ],
-        extras: [
-          { id: 'hora-extra-foto', nome: 'Hora Extra Foto (/h)', preco: 40 },
-          { id: 'pre-batismo-foto', nome: 'Sessão Fotos Pré-Batismo', preco: 180 },
-          { id: 'pen-usb', nome: 'Pen USB Personalizada', preco: 25 },
-          { id: 'album-15', nome: 'Álbum (15 fotos)', preco: 140 },
-          { id: 'album-30', nome: 'Álbum (30 fotos)', preco: 180 },
-          { id: 'fotografo-extra', nome: 'Fotógrafo Extra', preco: 150 },
-          { id: 'hora-extra-video', nome: 'Hora Extra Vídeo (/h)', preco: 70 },
-          { id: 'pre-batismo-video', nome: 'Sessão Vídeo Pré-Batismo', preco: 180 },
-          { id: 'reels-5', nome: '5 Reels (20/45 segs)', preco: 100 },
-          { id: 'drone', nome: 'Drone (dependente do local)', preco: 100 },
-          { id: 'video-cerimonia', nome: 'Vídeo Cerimónia', preco: 120 },
-          { id: 'videografo-extra', nome: 'Videógrafo Extra', preco: 150 }
-        ],
-        urgencias: [{ id: 'std', nome: 'Até 90 dias úteis após pago 100%', dias: 90, preco: 0 }]
+      Retainers: {
+        prazoBase: 10, plano: 'mensal',
+        packs: [{ id: 'ret_m', nome: 'Retainer Mensal', preco: 1200, fotos: true, edicao: true }],
+        urgencias: [{ id: 'u_std', nome: 'Mensal', dias: 10, preco: 0 }],
+        extras: []
       },
-      'Outros': {
-        prazoBase: 15, plano: '50_reserva_50_sessao',
-        packs: [{ id: 'out-base', nome: 'Serviço Sob Consulta', preco: 0, fotos: true, edicao: true }],
-        extras: [],
-        urgencias: [{ id: 'std', nome: 'Padrão (15 dias úteis)', dias: 15, preco: 0 }]
+      Outros: {
+        prazoBase: 15, plano: '50_reserva_50_antes',
+        packs: [{ id: 'out_1', nome: 'Serviço Base', preco: 300, fotos: false, edicao: true }],
+        urgencias: [{ id: 'u_std', nome: 'Normal (15 dias úteis)', dias: 15, preco: 0 }],
+        extras: []
       }
     };
 
-    const CATALOGO_BASE = JSON.parse(JSON.stringify(CATALOGO));
-
+    let CATALOGO = JSON.parse(JSON.stringify(CATALOGO_BASE));
     let STATE = {
-      projetos: [],
-      orcamentos: [],
-      transacoes: [],
-      despesasFixas: [],
-      objetivos: [],
-      catalogoOverrides: {},
-      logoBase64: '',
-      rates: { captacao: 55, edicao: 35, reel: 45, horizontal: 140, foto: 8 }
+      orcamentos: [], projetos: [], transacoes: [], despesasFixas: [], objetivos: [],
+      catalogoOverrides: {}, logoBase64: '',
+      rates: { captacao: 60, edicao: 40, reel: 90, horizontal: 180, foto: 15 }
     };
 
     let MODO_ORCAMENTO = 'packs';
     let LINHAS_LIVRES = [];
-    const HOJE_ISO = new Date().toISOString().slice(0, 10);
+    let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 15, parcelas: '', entregaTexto: '', dataPrevEntrega: '' };
+    let PDF_ORC_ATUAL = null;
     let MES_FINANCEIRO = HOJE_ISO.slice(0, 7);
     let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
     let DIA_CALENDARIO = HOJE_ISO;
-    let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 0, parcelas: '—', entregaTexto: '—' };
+    let CLOUD_POLL_TIMER = null;
+    let PIN_BUFFER = '';
+    let PIN_MODE = 'unlock';
 
-    /* ================= ATALHOS NOTA IVA ================= */
-    function inserirNotaIva(tipo) {
-      const box = document.getElementById('orc-comentario');
-      const pct = Number(document.getElementById('orc-iva').value) || 23;
-      const frases = {
-        incluido: `Os valores apresentados incluem IVA à taxa legal em vigor de ${pct}%.`,
-        acresce: `Aos valores apresentados acresce IVA à taxa legal em vigor de ${pct}%.`,
-        isento: 'Isento de IVA ao abrigo do artigo 53.º do CIVA.'
-      };
-      const texto = frases[tipo] || '';
-      if (!texto) return;
-      box.value = box.value.trim() ? `${box.value.trim()}\n${texto}` : texto;
+    function uid() { return 'id_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36); }
+    function fmtEUR(v) { return (Number(v) || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }); }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    /* ================= EQUIPA POR PROJETO ================= */
+    function addDiasUteis(isoDate, dias) {
+      const dt = new Date(isoDate + 'T12:00:00');
+      if (isNaN(dt)) return '';
+      let rest = Number(dias) || 0;
+      while (rest > 0) {
+        dt.setDate(dt.getDate() + 1);
+        const day = dt.getDay();
+        if (day !== 0 && day !== 6) rest--;
+      }
+      return dt.toISOString().slice(0, 10);
+    }
+
+    /* ================= EQUIPA & CATÁLOGO ================= */
+    function renderEquipaForm() {
+      document.getElementById('orc-equipa-checks').innerHTML = MEMBROS_EQUIPA.map(m =>
+        `<label class="chk-label"><input type="checkbox" class="orc-eq-chk" value="${m}" /> ${m}</label>`
+      ).join('');
+    }
     function obterEquipaSelecionadaForm() {
-      return Array.from(document.querySelectorAll('.orc-equipa-chk:checked')).map(c => c.value);
+      return Array.from(document.querySelectorAll('.orc-eq-chk:checked')).map(c => c.value);
     }
-
-    function renderBadgesEquipa(equipa) {
-      const list = Array.isArray(equipa) ? equipa : [];
-      if (!list.length) return '<span style="font-size:12px;color:var(--muted);">Só eu</span>';
-      return list.map(m => `<span class="badge crew">${m}</span>`).join('');
+    function renderBadgesEquipa(arr) {
+      return (Array.isArray(arr) ? arr : []).map(m => `<span class="badge">${m}</span>`).join(' ');
     }
-
     async function toggleMembroProjeto(id, membro) {
       const p = STATE.projetos.find(x => x.id === id);
       if (!p) return;
-      const atual = Array.isArray(p.equipa) ? [...p.equipa] : [];
-      p.equipa = atual.includes(membro) ? atual.filter(x => x !== membro) : [...atual, membro];
+      p.equipa = Array.isArray(p.equipa) ? [...p.equipa] : [];
+      p.equipa = p.equipa.includes(membro) ? p.equipa.filter(x => x !== membro) : [...p.equipa, membro];
       p._updatedAt = Date.now();
-      persistLocal();
-      renderProjetos();
-      renderCalendario();
-      await syncToCloud('updateProject', p);
+      persistLocal(); renderTudo(); await syncToCloud('updateProject', p);
     }
 
-    /* ================= TABELAS DE PREÇOS ================= */
     function aplicarOverridesCatalogo() {
-      let overrides = STATE.catalogoOverrides;
-      if (!overrides) {
-        try { overrides = JSON.parse(localStorage.getItem(PRECOS_STORAGE_KEY) || 'null'); } catch { overrides = null; }
+      CATALOGO = JSON.parse(JSON.stringify(CATALOGO_BASE));
+      const ov = STATE.catalogoOverrides || {};
+      for (const [cat, items] of Object.entries(ov)) {
+        if (!CATALOGO[cat]) continue;
+        CATALOGO[cat].packs.forEach(p => { if (items[p.id] !== undefined) p.preco = Number(items[p.id]); });
+        CATALOGO[cat].extras.forEach(e => { if (items[e.id] !== undefined) e.preco = Number(items[e.id]); });
       }
-      if (!overrides || typeof overrides !== 'object') return;
-
-      STATE.catalogoOverrides = overrides;
-      CATEGORIAS.forEach(cat => {
-        const base = CATALOGO_BASE[cat];
-        const ov = overrides[cat];
-        if (!base || !ov) return;
-
-        const target = CATALOGO[cat];
-        target.packs = base.packs.map(p => ({ ...p, preco: ov.packs && ov.packs[p.id] !== undefined ? Number(ov.packs[p.id]) : p.preco }));
-        target.extras = base.extras.map(e => ({ ...e, preco: ov.extras && ov.extras[e.id] !== undefined ? Number(ov.extras[e.id]) : e.preco }));
-        target.urgencias = base.urgencias.map(u => ({
-          ...u,
-          dias: ov.urgencias?.[u.id]?.dias !== undefined ? Number(ov.urgencias[u.id].dias) : u.dias,
-          preco: ov.urgencias?.[u.id]?.preco !== undefined ? Number(ov.urgencias[u.id].preco) : u.preco
-        }));
-      });
     }
-
     function popularSelectPrecos() {
-      const sel = document.getElementById('precos-cat-select');
-      if (!sel) return;
-      const atual = sel.value || CATEGORIAS[0];
-      sel.innerHTML = CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('');
-      sel.value = atual;
+      const selCat = document.getElementById('preco-cat');
+      if (!selCat.options.length) selCat.innerHTML = CATEGORIAS.map(c => `<option value="${c}">${c}</option>`).join('');
+      const cfg = CATALOGO[selCat.value] || CATALOGO['Outros'];
+      const opts = [
+        ...cfg.packs.map(p => `<option value="${p.id}" data-preco="${p.preco}">Pack: ${p.nome}</option>`),
+        ...cfg.extras.map(e => `<option value="${e.id}" data-preco="${e.preco}">Extra: ${e.nome}</option>`)
+      ];
+      document.getElementById('preco-item').innerHTML = opts.join('');
+      onPrecoItemChange();
     }
-
-    function renderTabelaPrecos() {
-      popularSelectPrecos();
-      const cat = document.getElementById('precos-cat-select').value;
-      const cfg = CATALOGO[cat] || CATALOGO['Outros'];
-
-      document.getElementById('tbl-precos-packs').innerHTML = cfg.packs.map(p => `
-        <tr><td><strong>${p.nome}</strong></td><td><input type="number" step="0.5" min="0" class="preco-pack-input" data-id="${p.id}" value="${Number(p.preco) || 0}" /></td></tr>
-      `).join('');
-
-      document.getElementById('tbl-precos-extras').innerHTML = cfg.extras.map(e => `
-        <tr><td>${e.nome}</td><td><input type="number" step="0.5" min="0" class="preco-extra-input" data-id="${e.id}" value="${Number(e.preco) || 0}" /></td></tr>
-      `).join('');
-
-      document.getElementById('tbl-precos-urgencias').innerHTML = cfg.urgencias.map(u => `
-        <tr>
-          <td>${u.nome}</td>
-          <td><input type="number" step="1" min="0" class="urg-dias-input" data-id="${u.id}" value="${Number(u.dias) || 0}" /></td>
-          <td><input type="number" step="0.5" min="0" class="urg-preco-input" data-id="${u.id}" value="${Number(u.preco) || 0}" /></td>
-        </tr>
-      `).join('');
+    function onPrecoItemChange() {
+      const opt = document.getElementById('preco-item').selectedOptions[0];
+      document.getElementById('preco-valor').value = opt ? Number(opt.dataset.preco || 0) : 0;
     }
-
-    async function guardarTabelaPrecos() {
-      const cat = document.getElementById('precos-cat-select').value;
-      STATE.catalogoOverrides = STATE.catalogoOverrides || {};
-      STATE.catalogoOverrides[cat] = STATE.catalogoOverrides[cat] || { packs: {}, extras: {}, urgencias: {} };
-
-      document.querySelectorAll('.preco-pack-input').forEach(inp => { STATE.catalogoOverrides[cat].packs[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
-      document.querySelectorAll('.preco-extra-input').forEach(inp => { STATE.catalogoOverrides[cat].extras[inp.dataset.id] = Math.max(0, Number(inp.value) || 0); });
-      document.querySelectorAll('.urg-dias-input').forEach(inp => {
-        const id = inp.dataset.id;
-        const preco = Number(document.querySelector(`.urg-preco-input[data-id="${id}"]`)?.value) || 0;
-        STATE.catalogoOverrides[cat].urgencias[id] = { dias: Math.max(0, Number(inp.value) || 0), preco: Math.max(0, preco) };
-      });
-
+    async function guardarPrecoOverride() {
+      const cat = document.getElementById('preco-cat').value;
+      const id = document.getElementById('preco-item').value;
+      const val = Number(document.getElementById('preco-valor').value) || 0;
+      STATE.catalogoOverrides[cat] = STATE.catalogoOverrides[cat] || {};
+      STATE.catalogoOverrides[cat][id] = val;
       localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
-      aplicarOverridesCatalogo();
-      persistLocal();
-
-      if (document.getElementById('orc-categoria').value === cat) onCategoriaChange();
-      renderTabelaPrecos();
-      showToast(`Preços de "${cat}" guardados.`);
+      aplicarOverridesCatalogo(); onCategoriaChange(); renderTabelaPrecos(); persistLocal();
+      showToast('Preço atualizado.');
       await syncToCloud('saveCatalogOverrides', STATE.catalogoOverrides);
     }
-
-    async function reporPrecosCategoria() {
-      const cat = document.getElementById('precos-cat-select').value;
-      if (STATE.catalogoOverrides?.[cat]) {
-        delete STATE.catalogoOverrides[cat];
-        localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
-        CATALOGO[cat] = JSON.parse(JSON.stringify(CATALOGO_BASE[cat]));
-        persistLocal();
-        if (document.getElementById('orc-categoria').value === cat) onCategoriaChange();
-        renderTabelaPrecos();
-        showToast(`Categoria "${cat}" reposta.`);
-        await syncToCloud('saveCatalogOverrides', STATE.catalogoOverrides);
-      }
-    }
-
-    async function reporTodosPrecos() {
+    async function reporePrecosPadrao() {
       STATE.catalogoOverrides = {};
       localStorage.removeItem(PRECOS_STORAGE_KEY);
-      CATEGORIAS.forEach(cat => { CATALOGO[cat] = JSON.parse(JSON.stringify(CATALOGO_BASE[cat])); });
-      persistLocal();
-      onCategoriaChange();
-      renderTabelaPrecos();
-      showToast('Todas as tabelas repostas.');
+      aplicarOverridesCatalogo(); onCategoriaChange(); renderTabelaPrecos(); persistLocal();
+      showToast('Preços repostos.');
       await syncToCloud('saveCatalogOverrides', {});
+    }
+    function renderTabelaPrecos() {
+      const rows = [];
+      for (const cat of CATEGORIAS) {
+        const cfg = CATALOGO[cat];
+        cfg.packs.forEach(p => rows.push(`<tr><td>${cat}</td><td>Pack</td><td>${p.nome}</td><td>${fmtEUR(p.preco)}</td></tr>`));
+        cfg.extras.forEach(e => rows.push(`<tr><td>${cat}</td><td>Extra</td><td>${e.nome}</td><td>${fmtEUR(e.preco)}</td></tr>`));
+      }
+      document.getElementById('tbl-precos').innerHTML = rows.join('');
     }
 
     /* ================= PIN ================= */
-    async function hashPin(pin) {
-      const enc = new TextEncoder().encode(pin);
-      const buf = await crypto.subtle.digest('SHA-256', enc);
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
     async function garantirPinPadrao() {
-      if (!localStorage.getItem(PIN_STORAGE_KEY)) {
-        const h = await hashPin(DEFAULT_PIN);
-        localStorage.setItem(PIN_STORAGE_KEY, h);
+      if (!localStorage.getItem(PIN_HASH_KEY)) {
+        localStorage.setItem(PIN_HASH_KEY, await sha256('1234'));
       }
     }
-    function mostrarEcraPin(modo, allowCancel = false) {
-      PIN_MODE = modo;
-      const screen = document.getElementById('pin-lock-screen');
-      const title = document.getElementById('pin-title');
-      const sub = document.getElementById('pin-subtitle');
-      const pinInput = document.getElementById('pin-input');
-      const confirmInput = document.getElementById('pin-confirm-input');
-      const submitBtn = document.getElementById('pin-submit-btn');
-      const cancelBtn = document.getElementById('pin-cancel-setup-btn');
-      const err = document.getElementById('pin-error');
-      const logo = document.getElementById('pin-logo-img');
-
-      logo.src = STATE.logoBase64 || DEFAULT_LOGO_URL;
-      logo.onerror = () => { logo.style.display = 'none'; };
-      logo.style.display = 'block';
-      err.textContent = ''; pinInput.value = ''; confirmInput.value = '';
-
-      if (modo === 'setup') {
-        title.textContent = 'Alterar PIN'; sub.textContent = 'Escolhe um novo PIN numérico de 4 a 8 dígitos.';
-        confirmInput.style.display = 'block'; submitBtn.textContent = 'Guardar PIN';
-        cancelBtn.style.display = allowCancel ? 'inline-flex' : 'none';
-      } else {
-        title.textContent = 'Acesso Restrito'; sub.textContent = 'Introduz o PIN para desbloquear.';
-        confirmInput.style.display = 'none'; submitBtn.textContent = 'Desbloquear'; cancelBtn.style.display = 'none';
+    function mostrarEcraPin(mode = 'unlock', clearErr = true) {
+      PIN_MODE = mode; PIN_BUFFER = '';
+      document.getElementById('pin-title').textContent = mode === 'set' ? 'Definir PIN' : 'Desbloquear';
+      if (clearErr) document.getElementById('pin-err').textContent = '';
+      renderPinDots(); renderPinPad();
+      document.body.classList.add('locked');
+    }
+    function bloquearApp() { mostrarEcraPin('unlock', true); }
+    function renderPinDots() {
+      document.getElementById('pin-dots').innerHTML = [0, 1, 2, 3].map(i =>
+        `<div class="pin-dot ${i < PIN_BUFFER.length ? 'filled' : ''}"></div>`
+      ).join('');
+    }
+    function renderPinPad() {
+      const keys = ['1','2','3','4','5','6','7','8','9','C','0','⌫'];
+      document.getElementById('pin-pad').innerHTML = keys.map(k =>
+        `<button class="pin-key" onclick="pressPinKey('${k}')">${k}</button>`
+      ).join('');
+    }
+    async function pressPinKey(k) {
+      if (k === 'C') { PIN_BUFFER = ''; renderPinDots(); return; }
+      if (k === '⌫') { PIN_BUFFER = PIN_BUFFER.slice(0, -1); renderPinDots(); return; }
+      if (PIN_BUFFER.length >= 4) return;
+      PIN_BUFFER += k; renderPinDots();
+      if (PIN_BUFFER.length === 4) {
+        const hash = await sha256(PIN_BUFFER);
+        if (hash === localStorage.getItem(PIN_HASH_KEY)) {
+          document.body.classList.remove('locked');
+          PIN_BUFFER = '';
+        } else {
+          document.getElementById('pin-err').textContent = 'PIN incorreto.';
+          PIN_BUFFER = ''; renderPinDots();
+        }
       }
-      document.body.classList.add('locked'); screen.classList.add('open'); setTimeout(() => pinInput.focus(), 50);
     }
-    function cancelarSetupPin() { document.getElementById('pin-lock-screen').classList.remove('open'); document.body.classList.remove('locked'); }
-    async function submeterPin() {
-      const pin = document.getElementById('pin-input').value.trim();
-      const err = document.getElementById('pin-error');
-      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'O PIN deve ter entre 4 e 8 dígitos.'; return; }
-      if (PIN_MODE === 'setup') {
-        const conf = document.getElementById('pin-confirm-input').value.trim();
-        if (pin !== conf) { err.textContent = 'Os PINs não coincidem.'; return; }
-        localStorage.setItem(PIN_STORAGE_KEY, await hashPin(pin));
-        cancelarSetupPin(); showToast('PIN atualizado.'); return;
-      }
-      const savedHash = localStorage.getItem(PIN_STORAGE_KEY) || await hashPin(DEFAULT_PIN);
-      if (await hashPin(pin) !== savedHash) { err.textContent = 'PIN incorreto.'; return; }
-      cancelarSetupPin(); showToast('Desbloqueado.');
-      puxarEstadoNuvem(true);
-    }
-    function abrirConfigPin() { mostrarEcraPin('setup', true); }
-    function bloquearApp() { mostrarEcraPin('unlock', false); }
 
-    /* ================= UTILITÁRIOS & SYNC MULTI-DISPOSITIVO ================= */
-    function fmtEUR(v) { return (Number(v) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
-    function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.style.display = 'block';
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    /* ================= SYNC & SERVICE WORKER ================= */
+    function setSyncPill(kind, text) {
+      const el = document.getElementById('sync-status');
+      el.className = 'sync-pill' + (kind ? ' ' + kind : '');
+      el.textContent = text;
     }
-    function addDiasUteis(dataISO, dias) {
-      if (!dataISO || !dias) return null;
-      const [y, m, d] = dataISO.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      let restantes = Number(dias);
-      while (restantes > 0) { dt.setDate(dt.getDate() + 1); const dow = dt.getDay(); if (dow !== 0 && dow !== 6) restantes--; }
-      return dt.toISOString().slice(0, 10);
-    }
-    function setSyncPill(kind, text) { const el = document.getElementById('sync-status'); el.className = 'sync-pill' + (kind ? ' ' + kind : ''); el.textContent = text; }
     function loadQueue() { try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]'); } catch { return []; } }
     function saveQueue(q) { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); }
 
     async function postComRetry(payload, tentativas = 3) {
+      if (!APPS_SCRIPT_API_URL || !APPS_SCRIPT_API_URL.startsWith('http')) {
+        throw new Error('URL Apps Script não configurado');
+      }
       let ultimoErro = null;
       for (let i = 0; i < tentativas; i++) {
         try {
-          await fetch(APPS_SCRIPT_API_URL, {
-            method: 'POST', mode: 'no-cors', cache: 'no-store',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload)
+          const res = await fetch(APPS_SCRIPT_API_URL, {
+            method: 'POST', redirect: 'follow', cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
           });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json && json.ok === false) throw new Error(json.error || 'Erro Apps Script');
           return true;
-        } catch (err) { ultimoErro = err; await new Promise(r => setTimeout(r, 450 * (i + 1))); }
+        } catch (err) {
+          ultimoErro = err;
+          await new Promise(r => setTimeout(r, 450 * (i + 1)));
+        }
       }
       throw ultimoErro || new Error('Falha de rede');
     }
@@ -1250,17 +897,18 @@
       const restantes = [];
       for (const item of queue) {
         try { await postComRetry({ action: item.action, data: item.data }, 3); }
-        catch { restantes.push(item); }
+        catch (err) { console.error('Erro sync:', err); restantes.push(item); }
       }
       saveQueue(restantes);
-      setSyncPill(restantes.length ? 'err' : '', restantes.length ? `● Pendente (${restantes.length}) — clique p/ tentar` : '● Sincronizado');
+      setSyncPill(
+        restantes.length ? 'err' : '',
+        restantes.length ? `● Erro sync (${restantes.length}) — verificar Apps Script` : '● Sincronizado'
+      );
     }
 
     function obterIdsApagadosNaFila(deleteAction) {
       const deleted = new Set();
-      loadQueue().forEach(q => {
-        if (q.action === deleteAction && q.data?.id) deleted.add(q.data.id);
-      });
+      loadQueue().forEach(q => { if (q.action === deleteAction && q.data?.id) deleted.add(q.data.id); });
       return deleted;
     }
 
@@ -1272,9 +920,8 @@
       (Array.isArray(localArr) ? localArr : []).forEach(item => {
         if (!item || !item.id || deletedIds.has(item.id)) return;
         const existing = map.get(item.id);
-        if (!existing) {
-          map.set(item.id, item);
-        } else {
+        if (!existing) map.set(item.id, item);
+        else {
           const tLocal = Number(item._updatedAt || item.ts || 0);
           const tCloud = Number(existing._updatedAt || existing.ts || 0);
           map.set(item.id, tLocal >= tCloud ? item : existing);
@@ -1285,11 +932,19 @@
 
     async function puxarEstadoNuvem(silencioso = false) {
       try {
+        if (!APPS_SCRIPT_API_URL || !APPS_SCRIPT_API_URL.startsWith('http')) {
+          setSyncPill('err', '● Configura o URL Apps Script');
+          return false;
+        }
         if (!silencioso) setSyncPill('warn', '● A ligar à nuvem...');
-        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return false;
+        await flushSyncQueue();
+
+        const res = await fetch(`${APPS_SCRIPT_API_URL}?action=getState&_=${Date.now()}`, {
+          redirect: 'follow', cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const cloud = await res.json();
-        if (!cloud || typeof cloud !== 'object') return false;
+        if (!cloud || typeof cloud !== 'object') throw new Error('Resposta inválida');
 
         const delOrc = obterIdsApagadosNaFila('deleteQuote');
         const delProj = obterIdsApagadosNaFila('deleteProject');
@@ -1310,16 +965,14 @@
         if (cloud.logoBase64) STATE.logoBase64 = cloud.logoBase64;
         if (cloud.rates) STATE.rates = { ...STATE.rates, ...cloud.rates };
 
-        aplicarOverridesCatalogo();
-        persistLocal();
-        renderLogo();
-        aplicarRatesNosInputs();
-        renderTudo();
-        await flushSyncQueue();
-        return true;
-      } catch {
+        aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); renderTudo();
         const q = loadQueue();
-        setSyncPill(q.length ? 'warn' : '', q.length ? `● Pendente (${q.length})` : '● Modo local');
+        setSyncPill(q.length ? 'err' : '', q.length ? `● Pendente (${q.length})` : '● Sincronizado');
+        return true;
+      } catch (err) {
+        console.error('Erro ao ler da nuvem:', err);
+        const q = loadQueue();
+        setSyncPill('err', q.length ? `● Sem ligação (${q.length} pendentes)` : '● Sem ligação à Sheet');
         return false;
       }
     }
@@ -1334,6 +987,10 @@
     }
 
     async function carregarEstadoInicial() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
       await garantirPinPadrao();
       mostrarEcraPin('unlock', false);
       try {
@@ -1344,6 +1001,7 @@
         }
       } catch (e) { console.warn(e); }
 
+      renderEquipaForm();
       aplicarOverridesCatalogo(); renderLogo(); popularSelects(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo();
 
       await puxarEstadoNuvem(false);
@@ -1581,9 +1239,7 @@
     async function guardarOrcamento() {
       const orc = obterDadosFormularioOrcamento();
       STATE.orcamentos.unshift(orc);
-      persistLocal();
-      renderOrcamentos();
-      showToast('Orçamento guardado.');
+      persistLocal(); renderOrcamentos(); showToast('Orçamento guardado.');
       await syncToCloud('saveQuote', orc);
     }
     async function converterOrcamentoAtualEmProjeto() { await criarProjetoAPartirDeOrcamento(obterDadosFormularioOrcamento()); }
@@ -1602,14 +1258,11 @@
       const diasEntrega = Number(orc.calc.diasEntrega) || (orc.categoria === 'Casamentos' ? 90 : 15);
       const prazoFinal = orc.categoria === 'Casamentos'
         ? (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : (orc.dataEntregaPrevista || ''))
-        : (dataInicioEntrega
-            ? addDiasUteis(dataInicioEntrega, diasEntrega)
-            : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : '')));
+        : (dataInicioEntrega ? addDiasUteis(dataInicioEntrega, diasEntrega) : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : '')));
 
       const projeto = {
         id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, telemovel: orc.telemovel || '', nome: orc.nome, categoria: orc.categoria,
-        equipa: Array.isArray(orc.equipa) ? orc.equipa : [],
-        comentario: orc.comentario || '',
+        equipa: Array.isArray(orc.equipa) ? orc.equipa : [], comentario: orc.comentario || '',
         dataGravacao: orc.dataGravacao, diasEntrega, dataInicioEntrega, prazoEntrega: prazoFinal,
         valorTotal: total, valorPago,
         reqEtapas: orc.reqEtapas || { fotos: false, edicao: true, finalizacao: true },
@@ -1658,6 +1311,7 @@
 
     /* ================= PDF & GMAIL ================= */
     function preencherPdfSheet(orc) {
+      PDF_ORC_ATUAL = orc;
       document.getElementById('pdf-data').textContent = orc.criadoEm || HOJE_ISO;
       document.getElementById('pdf-ref').textContent = orc.ref || '';
       document.getElementById('pdf-cliente').textContent = orc.cliente || 'Cliente';
@@ -1678,14 +1332,8 @@
       const comWrap = document.getElementById('pdf-comentario-wrap');
       const comEl = document.getElementById('pdf-comentario');
       const nota = (orc.comentario || '').trim();
-      if (nota) {
-        comEl.textContent = nota;
-        comWrap.style.display = 'block';
-      } else {
-        comEl.textContent = '';
-        comWrap.style.display = 'none';
-      }
-
+      comEl.textContent = nota;
+      comWrap.style.display = nota ? 'block' : 'none';
       renderLogo();
     }
     function abrirPdfOverlay() { document.getElementById('pdf-overlay').classList.add('open'); }
@@ -1694,115 +1342,44 @@
     function abrirPdfDeOrcamento(id) { const orc = STATE.orcamentos.find(o => o.id === id); if (orc) { preencherPdfSheet(orc); abrirPdfOverlay(); } }
 
     async function executarDownloadPDF() {
-      const sheet = document.getElementById('pdf-sheet');
-      const refText = (document.getElementById('pdf-ref').textContent || document.getElementById('orc-nome').value || 'Orcamento')
-        .trim().replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
-
-      const imgs = Array.from(sheet.querySelectorAll('img'));
-      await Promise.all(imgs.map(img => {
-        if (!img.src || img.style.display === 'none') return Promise.resolve();
-        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-        return new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1200); });
-      }));
-
-      const wrapper = document.createElement('div');
-      wrapper.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;z-index:-1;background:#FFFFFF;';
-
-      const clone = sheet.cloneNode(true);
-      clone.id = 'pdf-sheet-export';
-      clone.style.cssText = [
-        'width:680px',
-        'max-width:680px',
-        'margin:0',
-        'padding:20px 24px',
-        'background:#FFFFFF',
-        'color:#2B2520',
-        'box-shadow:none',
-        'border-radius:0',
-        'box-sizing:border-box',
-        'overflow:visible',
-        'font-size:12px'
-      ].join(';');
-
-      clone.querySelectorAll('.pdf-head').forEach(h => {
-        h.style.display = 'flex';
-        h.style.flexWrap = 'nowrap';
-        h.style.justifyContent = 'space-between';
-        h.style.alignItems = 'flex-start';
-      });
-      clone.querySelectorAll('.pdf-meta-right').forEach(m => {
-        m.style.flexShrink = '0';
-        m.style.whiteSpace = 'nowrap';
-      });
-      clone.querySelectorAll('.pdf-table').forEach(t => {
-        t.style.tableLayout = 'auto';
-        t.style.width = '100%';
-      });
-      clone.querySelectorAll('.pdf-table th:last-child, .pdf-table td:last-child').forEach(cell => {
-        cell.style.width = '115px';
-        cell.style.whiteSpace = 'nowrap';
-        cell.style.textAlign = 'right';
-      });
-      clone.querySelectorAll('.pdf-totals').forEach(box => {
-        box.style.width = '280px';
-        box.style.marginLeft = 'auto';
-      });
-      clone.querySelectorAll('.pdf-totals > div').forEach(row => {
-        row.style.display = 'flex';
-        row.style.justifyContent = 'space-between';
-        row.style.alignItems = 'center';
-        row.style.gap = '12px';
-      });
-      clone.querySelectorAll('.pdf-totals span:last-child').forEach(sp => {
-        sp.style.whiteSpace = 'nowrap';
-        sp.style.flexShrink = '0';
-      });
-
-      wrapper.appendChild(clone);
-      document.body.appendChild(wrapper);
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const scale = isIOS ? 1.5 : 2;
-
-      try {
-        if (typeof window.html2pdf === 'function') {
-          await window.html2pdf().set({
-            margin: [6, 6, 6, 6],
-            filename: `PLUG_PROD_${refText}.pdf`,
-            image: { type: 'jpeg', quality: 0.96 },
-            html2canvas: {
-              scale,
-              backgroundColor: '#FFFFFF',
-              useCORS: true,
-              allowTaint: true,
-              logging: false,
-              width: 680,
-              windowWidth: 680,
-              scrollX: 0,
-              scrollY: 0
-            },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-          }).from(clone).save();
-          showToast('PDF descarregado.');
-          return;
+      const orc = PDF_ORC_ATUAL || obterDadosFormularioOrcamento();
+      const refText = (orc.ref || orc.nome || 'Orcamento').trim().replace(/\s+/g, '_').replace(/[^\w\-]/g, '');
+      const JsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
+      if (typeof JsPDFCtor === 'function') {
+        const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageW = doc.internal.pageSize.getWidth(), margin = 15, maxW = pageW - margin * 2;
+        let y = 18;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(43, 37, 32);
+        doc.text('PLUG PROD.', margin, y);
+        doc.setFontSize(11); doc.text('ORÇAMENTO', pageW - margin, y - 4, { align: 'right' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(120, 110, 101);
+        doc.text(`${orc.criadoEm || HOJE_ISO}  ·  ${orc.ref || ''}`, pageW - margin, y + 2, { align: 'right' });
+        y += 8; doc.setDrawColor(43, 37, 32); doc.setLineWidth(0.6); doc.line(margin, y, pageW - margin, y);
+        y += 9; doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.text('CLIENTE', margin, y); doc.text('PROJETO / CATEGORIA', pageW - margin, y, { align: 'right' });
+        y += 5; doc.setFontSize(10.5); doc.setTextColor(43, 37, 32); doc.text(String(orc.cliente || 'Cliente'), margin, y); doc.text(`${orc.nome} · ${orc.categoria}`, pageW - margin, y, { align: 'right' });
+        const c = orc.calc || CALC_ATUAL;
+        y += 14;
+        for (const item of (c.itens || [])) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+          doc.text(String(item.desc || ''), margin, y);
+          doc.text(fmtEUR(item.valor), pageW - margin, y, { align: 'right' });
+          y += 6;
         }
-      } catch (err) {
-        console.warn('html2pdf falhou, fallback para print:', err);
-      } finally {
-        wrapper.remove();
+        y += 6; doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+        doc.text('Total', pageW - margin - 60, y);
+        doc.text(fmtEUR(c.total), pageW - margin, y, { align: 'right' });
+        doc.save(`PLUG_PROD_${refText}.pdf`);
+        showToast('PDF descarregado.');
+        return;
       }
-
       abrirPdfOverlay();
-      showToast('A abrir janela de impressão / guardar PDF...');
-      requestAnimationFrame(() => setTimeout(() => window.print(), 120));
+      window.print();
     }
 
     function enviarPorGmail() {
       const orc = obterDadosFormularioOrcamento();
       const assunto = encodeURIComponent(`Orçamento PLUG PROD. — ${orc.nome} (${orc.ref})`);
-      const blocoContacto = orc.telemovel ? `Telemóvel: ${orc.telemovel}\n` : '';
-      const blocoNota = orc.comentario ? `\nNota: ${orc.comentario}\n` : '';
-      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n${blocoContacto}\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n${blocoNota}\nCumprimentos,\nPLUG PROD.`);
+      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n\nCumprimentos,\nPLUG PROD.`);
       window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(orc.email)}&su=${assunto}&body=${corpo}`, '_blank');
     }
 
@@ -1811,7 +1388,7 @@
       const eventos = [];
       STATE.projetos.forEach(p => {
         if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
-        const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || (p.categoria === 'Casamentos' ? 90 : 15)) : '');
+        const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || 15) : '');
         if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
       });
       return eventos;
@@ -1827,7 +1404,6 @@
       const nomeMes = new Date(year, month - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
       document.getElementById('cal-titulo-mes').textContent = `Calendário — ${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}`;
       document.getElementById('cal-dow-row').innerHTML = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
-
       const eventos = obterEventosCalendario();
       const startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
       const gridStart = new Date(year, month - 1, 1 - startOffset);
@@ -1841,24 +1417,11 @@
         cellsHtml += `<div class="cal-day ${inMonth ? '' : 'muted'} ${iso === DIA_CALENDARIO ? 'selected' : ''}" onclick="selecionarDiaCalendario('${iso}')"><div class="cal-day-num"><span>${dt.getDate()}</span>${iso === HOJE_ISO ? '<span class="badge">Hoje</span>' : ''}</div>${pills}</div>`;
       }
       document.getElementById('cal-grid').innerHTML = cellsHtml;
-
       document.getElementById('cal-dia-data').textContent = DIA_CALENDARIO;
       const dayEvs = eventos.filter(e => e.data === DIA_CALENDARIO);
-      document.getElementById('cal-dia-lista').innerHTML = dayEvs.length ? dayEvs.map(e => `
-        <div class="cal-event-card ${e.tipo}">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${e.projeto}</strong><span class="badge">${e.label}</span></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}</div>
-          <div style="margin-top:6px;">${renderBadgesEquipa(e.equipa)}</div>
-        </div>
-      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem gravações ou prazos neste dia.</p>';
-
+      document.getElementById('cal-dia-lista').innerHTML = dayEvs.length ? dayEvs.map(e => `<div class="cal-event-card ${e.tipo}"><strong>${e.projeto}</strong> <span class="badge">${e.label}</span><div style="font-size:12px;color:var(--muted);">${e.cliente} · ${e.categoria}</div></div>`).join('') : '<p style="font-size:13px;color:var(--muted);">Sem eventos neste dia.</p>';
       const futuros = eventos.filter(e => !e.arquivado && e.data >= HOJE_ISO).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 8);
-      document.getElementById('cal-proximos-lista').innerHTML = futuros.length ? futuros.map(e => `
-        <div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${e.data}</strong><span>${e.label}</span></div>
-          <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente})</span></div>
-        </div>
-      `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras registadas.</p>';
+      document.getElementById('cal-proximos-lista').innerHTML = futuros.length ? futuros.map(e => `<div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;"><strong>${e.data}</strong> · ${e.label}<div style="font-size:13px;">${e.projeto} (${e.cliente})</div></div>`).join('') : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras.</p>';
     }
 
     /* ================= PROJETOS & ARQUIVO ================= */
@@ -1868,52 +1431,41 @@
       const pagoCompleto = (Number(p.valorPago) || 0) >= (Number(p.valorTotal) || 0) - 0.01 && (Number(p.valorTotal) || 0) > 0;
       if (ok && pagoCompleto) { p.arquivado = true; p.status = 'Concluído'; p.concluidoEm = HOJE_ISO; }
     }
-
     async function toggleEtapaProjeto(id, etapa) {
-      const p = STATE.projetos.find(x => x.id === id);
-      if (!p) return;
+      const p = STATE.projetos.find(x => x.id === id); if (!p) return;
       p.etapas = p.etapas || { fotos: false, edicao: false, finalizacao: false };
-      p.etapas[etapa] = !p.etapas[etapa];
-      p._updatedAt = Date.now();
+      p.etapas[etapa] = !p.etapas[etapa]; p._updatedAt = Date.now();
       verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); await syncToCloud('updateProject', p);
     }
-
     function abrirModalPagamento(id) {
-      const p = STATE.projetos.find(x => x.id === id);
-      if (!p) return;
+      const p = STATE.projetos.find(x => x.id === id); if (!p) return;
       const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
       abrirModal({
         title: `Registar Pagamento — ${p.nome}`,
-        desc: `Total: ${fmtEUR(p.valorTotal)} · Já pago: ${fmtEUR(p.valorPago)} · Em falta: ${fmtEUR(emFalta)}`,
-        fieldsHtml: `<label>Valor a lançar (€)</label><input id="modal-valor-pag" type="number" step="0.01" value="${emFalta.toFixed(2)}" />`,
+        desc: `Em falta: ${fmtEUR(emFalta)}`,
+        fieldsHtml: `<label>Valor (€)</label><input id="modal-valor-pag" type="number" step="0.01" value="${emFalta.toFixed(2)}" />`,
         confirmText: 'Lançar Receita',
         onConfirm: async () => {
           const val = Number(document.getElementById('modal-valor-pag').value) || 0;
           if (val <= 0) return;
           p.valorPago = (Number(p.valorPago) || 0) + val;
           if (p.categoria !== 'Casamentos' && !p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
-            p.dataInicioEntrega = HOJE_ISO;
-            p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
+            p.dataInicioEntrega = HOJE_ISO; p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
           }
           p._updatedAt = Date.now();
           const trx = { id: uid(), data: HOJE_ISO, descricao: `${p.nome} (${p.cliente}) — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id, _updatedAt: Date.now() };
-          STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo(); showToast('Pagamento registado.');
+          STATE.transacoes.unshift(trx); verificarConclusaoAutomatica(p); persistLocal(); renderTudo();
           await syncToCloud('saveTransaction', trx); await syncToCloud('updateProject', p);
         }
       });
     }
-
     function marcarProjetoAbandonado(id) {
-      const p = STATE.projetos.find(x => x.id === id);
-      if (!p) return;
+      const p = STATE.projetos.find(x => x.id === id); if (!p) return;
       abrirModal({
-        title: 'Marcar Projeto como Abandonado',
-        desc: `"${p.nome}" (${p.cliente}) vai para o Arquivo como Abandonado.`,
-        confirmText: 'Mover para Arquivo',
-        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p.abandonadoEm = HOJE_ISO; p._updatedAt = Date.now(); persistLocal(); renderTudo(); showToast('Projeto movido para Arquivo.'); await syncToCloud('updateProject', p); }
+        title: 'Marcar como Abandonado', desc: `"${p.nome}" vai para o Arquivo.`, confirmText: 'Mover',
+        onConfirm: async () => { p.arquivado = true; p.status = 'Abandonado'; p._updatedAt = Date.now(); persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
       });
     }
-
     async function reabrirProjeto(id) { const p = STATE.projetos.find(x => x.id === id); if (!p) return; p.arquivado = false; p.status = 'Em Aberto'; p._updatedAt = Date.now(); persistLocal(); renderTudo(); await syncToCloud('updateProject', p); }
     async function apagarProjeto(id) { STATE.projetos = STATE.projetos.filter(p => p.id !== id); persistLocal(); renderTudo(); await syncToCloud('deleteProject', { id }); }
 
@@ -1929,47 +1481,30 @@
         const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
         const req = p.reqEtapas || { fotos: false, edicao: true, finalizacao: true };
         const eq = Array.isArray(p.equipa) ? p.equipa : [];
-        return `
-          <tr>
-            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
-            <td>
-              <div class="chk-row">
-                ${MEMBROS_EQUIPA.map(m => `<label class="chk-label"><input type="checkbox" ${eq.includes(m) ? 'checked' : ''} onchange="toggleMembroProjeto('${p.id}','${m}')" /> ${m}</label>`).join('')}
-              </div>
-            </td>
-            <td>
-              <div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: <span class="pos">${fmtEUR(p.valorPago)}</span></div>
-              <div style="font-size:12px;color:var(--muted);">Em falta: ${fmtEUR(emFalta)}</div>
-              <div style="font-size:12px;margin-top:3px;">Grav.: <strong>${p.dataGravacao || '—'}</strong> · Prazo: <strong>${p.prazoEntrega || '—'}</strong></div>
-            </td>
-            <td>
-              <div class="chk-row">
-                ${req.fotos ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.fotos ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','fotos')" /> Fotos</label>` : ''}
-                ${req.edicao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.edicao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','edicao')" /> Edição</label>` : ''}
-                ${req.finalizacao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.finalizacao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','finalizacao')" /> Finalização</label>` : ''}
-              </div>
-            </td>
-            <td style="white-space:nowrap;">
-              <button class="btn sm" onclick="abrirModalPagamento('${p.id}')">+ Pagamento</button>
-              <button class="btn warn sm" onclick="marcarProjetoAbandonado('${p.id}')">Abandonar</button>
-              <button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button>
-            </td>
-          </tr>
-        `;
+        return `<tr>
+          <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div></td>
+          <td><div class="chk-row">${MEMBROS_EQUIPA.map(m => `<label class="chk-label"><input type="checkbox" ${eq.includes(m) ? 'checked' : ''} onchange="toggleMembroProjeto('${p.id}','${m}')" /> ${m}</label>`).join('')}</div></td>
+          <td><div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: <span class="pos">${fmtEUR(p.valorPago)}</span></div><div style="font-size:12px;color:var(--muted);">Falta: ${fmtEUR(emFalta)} · Grav: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div></td>
+          <td><div class="chk-row">
+            ${req.fotos ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.fotos ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','fotos')" /> Fotos</label>` : ''}
+            ${req.edicao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.edicao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','edicao')" /> Edição</label>` : ''}
+            ${req.finalizacao ? `<label class="chk-label"><input type="checkbox" ${p.etapas?.finalizacao ? 'checked' : ''} onchange="toggleEtapaProjeto('${p.id}','finalizacao')" /> Finalização</label>` : ''}
+          </div></td>
+          <td style="white-space:nowrap;">
+            <button class="btn sm" onclick="abrirModalPagamento('${p.id}')">+ Pagamento</button>
+            <button class="btn warn sm" onclick="marcarProjetoAbandonado('${p.id}')">Abandonar</button>
+            <button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button>
+          </td>
+        </tr>`;
       }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos em aberto.</td></tr>';
 
-      document.getElementById('tbl-arquivo').innerHTML = arquivo.length ? arquivo.map(p => {
-        const isAband = p.status === 'Abandonado';
-        return `
-          <tr>
-            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
-            <td>${renderBadgesEquipa(p.equipa)}</td>
-            <td><div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</div><div style="font-size:12px;color:var(--muted);">Grav.: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div></td>
-            <td><span class="badge ${isAband ? 'abandoned' : 'done'}">${p.status || 'Concluído'}</span></td>
-            <td style="white-space:nowrap;"><button class="btn secondary sm" onclick="reabrirProjeto('${p.id}')">Reabrir</button><button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button></td>
-          </tr>
-        `;
-      }).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos arquivados.</td></tr>';
+      document.getElementById('tbl-arquivo').innerHTML = arquivo.length ? arquivo.map(p => `<tr>
+        <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente} · ${p.ref || ''}</div></td>
+        <td>${renderBadgesEquipa(p.equipa)}</td>
+        <td>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</td>
+        <td><span class="badge ${p.status === 'Abandonado' ? 'abandoned' : 'done'}">${p.status || 'Concluído'}</span></td>
+        <td style="white-space:nowrap;"><button class="btn secondary sm" onclick="reabrirProjeto('${p.id}')">Reabrir</button><button class="btn danger sm" onclick="apagarProjeto('${p.id}')">×</button></td>
+      </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem projetos arquivados.</td></tr>';
     }
 
     /* ================= FINANCEIRO, FIXAS, DASHBOARD & CSV ================= */
@@ -1996,12 +1531,19 @@
       const lucro = fat - desp;
       document.getElementById('fin-mes-fat').textContent = fmtEUR(fat); document.getElementById('fin-mes-desp').textContent = fmtEUR(desp);
       const elLucro = document.getElementById('fin-mes-lucro'); elLucro.textContent = fmtEUR(lucro); elLucro.className = 'kpi-val ' + (lucro >= 0 ? 'pos' : 'neg');
-      const meses = Array.from(new Set([HOJE_ISO.slice(0, 7), MES_FINANCEIRO, ...STATE.transacoes.map(t => (t.data || '').slice(0, 7)).filter(Boolean)])).sort().reverse();
-      document.getElementById('month-chips').innerHTML = meses.map(m => {
-        const l = STATE.transacoes.filter(t => (t.data || '').startsWith(m)).reduce((acc, t) => acc + (t.tipo === 'Receita' ? Number(t.valor) : -Number(t.valor)), 0);
-        return `<button class="month-chip ${m === MES_FINANCEIRO ? 'active' : ''}" onclick="selecionarMesInput('${m}')"><strong>${m}</strong> · ${fmtEUR(l)}</button>`;
+
+      const mesesSet = new Set([HOJE_ISO.slice(0, 7), MES_FINANCEIRO]);
+      STATE.transacoes.forEach(t => { if (t.data) mesesSet.add(t.data.slice(0, 7)); });
+      document.getElementById('month-chips').innerHTML = Array.from(mesesSet).sort().reverse().map(m => {
+        const sub = STATE.transacoes.filter(t => (t.data || '').startsWith(m));
+        const r = sub.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
+        const d = sub.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
+        return `<button class="month-chip ${m === MES_FINANCEIRO ? 'active' : ''}" onclick="selecionarMesInput('${m}')"><strong>${m}</strong><br/><span style="font-size:11px;">Lucro: ${fmtEUR(r - d)}</span></button>`;
       }).join('');
-      document.getElementById('tbl-transacoes').innerHTML = mesTrx.length ? mesTrx.map(t => `<tr><td>${t.data}</td><td>${t.descricao}</td><td><span class="badge">${t.categoria || 'Geral'}</span></td><td class="${t.tipo === 'Receita' ? 'pos' : 'neg'}">${t.tipo === 'Receita' ? '+' : '-'}${fmtEUR(t.valor)}</td><td><button class="btn danger sm" onclick="apagarTransacao('${t.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem movimentos neste mês.</td></tr>';
+
+      document.getElementById('tbl-transacoes').innerHTML = mesTrx.length ? mesTrx.map(t => `
+        <tr><td>${t.data}</td><td>${t.descricao}</td><td><span class="badge">${t.categoria}</span></td><td class="${t.tipo === 'Receita' ? 'pos' : 'neg'}">${t.tipo === 'Receita' ? '+' : '-'}${fmtEUR(t.valor)}</td><td><button class="btn danger xs" onclick="apagarTransacao('${t.id}')">×</button></td></tr>
+      `).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem movimentos neste mês.</td></tr>';
     }
 
     async function adicionarDespesaFixa() {
@@ -2014,87 +1556,102 @@
     }
     async function apagarDespesaFixa(id) { STATE.despesasFixas = STATE.despesasFixas.filter(d => d.id !== id); persistLocal(); renderFixas(); await syncToCloud('deleteFixedExpense', { id }); }
     async function lancarFixasMesAtual() {
-      if (!STATE.despesasFixas.length) return showToast('Não há despesas fixas configuradas.');
-      const mes = HOJE_ISO.slice(0, 7); let lançadas = 0;
+      if (!STATE.despesasFixas.length) return showToast('Sem despesas fixas.');
+      const ym = MES_FINANCEIRO || HOJE_ISO.slice(0, 7);
+      let count = 0;
       for (const df of STATE.despesasFixas) {
-        const refTag = `[FIXA:${df.id}:${mes}]`;
-        if (STATE.transacoes.some(t => (t.descricao || '').includes(refTag))) continue;
-        const trx = { id: uid(), data: `${mes}-${String(Math.min(28, df.dia || 1)).padStart(2, '0')}`, descricao: `${df.descricao} ${refTag}`, tipo: 'Despesa', categoria: df.categoria || 'Operacional / Fixas', valor: Number(df.valor) || 0, _updatedAt: Date.now() };
-        STATE.transacoes.unshift(trx); lançadas++; await syncToCloud('saveTransaction', trx);
+        const data = `${ym}-${String(df.dia || 1).padStart(2, '0')}`;
+        if (STATE.transacoes.some(t => t.fixaId === df.id && (t.data || '').startsWith(ym))) continue;
+        const trx = { id: uid(), data, descricao: `${df.descricao} (Fixa)`, tipo: 'Despesa', categoria: df.categoria, valor: df.valor, fixaId: df.id, _updatedAt: Date.now() };
+        STATE.transacoes.unshift(trx); count++; await syncToCloud('saveTransaction', trx);
       }
-      persistLocal(); renderTudo(); showToast(lançadas ? `${lançadas} despesa(s) fixa(s) lançada(s).` : 'Fixas já lançadas este mês.');
+      persistLocal(); renderTudo(); showToast(count ? `${count} fixa(s) lançada(s).` : 'Já lançadas neste mês.');
     }
     function renderFixas() {
-      document.getElementById('tbl-fixas').innerHTML = STATE.despesasFixas.length ? STATE.despesasFixas.map(df => `<tr><td>${df.descricao}</td><td>Dia ${df.dia}</td><td><span class="badge">${df.categoria}</span></td><td class="neg">${fmtEUR(df.valor)}</td><td><button class="btn danger sm" onclick="apagarDespesaFixa('${df.id}')">×</button></td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">Sem despesas fixas.</td></tr>';
+      document.getElementById('tbl-fixas').innerHTML = STATE.despesasFixas.length ? STATE.despesasFixas.map(d => `
+        <tr><td><strong>${d.descricao}</strong></td><td>Dia ${d.dia}</td><td><span class="badge">${d.categoria}</span></td><td class="neg">-${fmtEUR(d.valor)}</td><td><button class="btn danger xs" onclick="apagarDespesaFixa('${d.id}')">×</button></td></tr>
+      `).join('') : '<tr><td colspan="5" style="color:var(--muted);">Nenhuma despesa fixa.</td></tr>';
     }
 
-    function toggleObjetivoCampos() { const manual = document.getElementById('obj-tipo').value === 'Manual'; document.getElementById('obj-cat-wrap').style.display = manual ? 'none' : 'block'; document.getElementById('obj-manual-wrap').style.display = manual ? 'block' : 'none'; }
+    function toggleObjetivoCampos() {
+      const tipo = document.getElementById('obj-tipo').value;
+      document.getElementById('obj-cat-wrap').style.display = tipo === 'Financeiro_Categoria' ? 'block' : 'none';
+      document.getElementById('obj-manual-wrap').style.display = tipo === 'Manual' ? 'block' : 'none';
+    }
     async function adicionarObjetivo() {
-      const nome = document.getElementById('obj-nome').value.trim(), tipo = document.getElementById('obj-tipo').value, categoria = document.getElementById('obj-cat').value;
-      const meta = Number(document.getElementById('obj-meta').value) || 0, valorManual = Number(document.getElementById('obj-manual').value) || 0;
+      const nome = document.getElementById('obj-nome').value.trim(), tipo = document.getElementById('obj-tipo').value;
+      const categoria = document.getElementById('obj-cat').value, meta = Number(document.getElementById('obj-meta').value) || 0, atualManual = Number(document.getElementById('obj-manual').value) || 0;
       if (!nome || meta <= 0) return showToast('Preenche nome e meta.');
-      const obj = { id: uid(), nome, tipo, categoria, meta, valorManual, _updatedAt: Date.now() };
+      const obj = { id: uid(), nome, tipo, categoria, meta, atualManual, _updatedAt: Date.now() };
       STATE.objetivos.push(obj); document.getElementById('obj-nome').value = ''; document.getElementById('obj-meta').value = '';
       persistLocal(); renderDashboard(); showToast('Objetivo guardado.'); await syncToCloud('saveGoal', obj);
     }
+    async function atualizarValorObjetivoManual(id, val) {
+      const obj = STATE.objetivos.find(o => o.id === id); if (!obj) return;
+      obj.atualManual = Number(val) || 0; obj._updatedAt = Date.now(); persistLocal(); renderDashboard(); await syncToCloud('saveGoal', obj);
+    }
 
     function renderDashboard() {
-      const fatTotal = STATE.transacoes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
-      const despTotal = STATE.transacoes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
-      const lucroTotal = fatTotal - despTotal;
-      document.getElementById('kpi-faturacao').textContent = fmtEUR(fatTotal);
-      const elLucro = document.getElementById('kpi-lucro'); elLucro.textContent = fmtEUR(lucroTotal); elLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
-      const mapa = {};
-      STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
-      const meses = Object.keys(mapa).sort().reverse();
-      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => { const l = mapa[m].fat - mapa[m].desp; return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`; }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais.</td></tr>';
+      const totalFat = STATE.transacoes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const totalDesp = STATE.transacoes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const totalLucro = totalFat - totalDesp;
+      document.getElementById('kpi-faturacao').textContent = fmtEUR(totalFat);
+      const elL = document.getElementById('kpi-lucro'); elL.textContent = fmtEUR(totalLucro); elL.className = 'kpi-val ' + (totalLucro >= 0 ? 'pos' : 'neg');
+
+      const mapMeses = {};
+      STATE.transacoes.forEach(t => {
+        const m = (t.data || HOJE_ISO).slice(0, 7);
+        mapMeses[m] = mapMeses[m] || { fat: 0, desp: 0 };
+        if (t.tipo === 'Receita') mapMeses[m].fat += Number(t.valor || 0); else mapMeses[m].desp += Number(t.valor || 0);
+      });
+      const meses = Object.keys(mapMeses).sort().reverse();
+      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => {
+        const l = mapMeses[m].fat - mapMeses[m].desp;
+        return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapMeses[m].fat)}</td><td class="neg">${fmtEUR(mapMeses[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`;
+      }).join('') : '<tr><td colspan="4" style="color:var(--muted);">Sem movimentos.</td></tr>';
+
       document.getElementById('lista-objetivos').innerHTML = STATE.objetivos.length ? STATE.objetivos.map(o => {
-        const atual = o.tipo === 'Manual' ? Number(o.valorManual || 0) : STATE.transacoes.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
-        const pct = Math.min(100, Math.round((atual / (o.meta || 1)) * 100));
-        return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${o.nome}</strong><span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
-      }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos definidos.</p>';
+        const atual = o.tipo === 'Financeiro_Categoria' ? STATE.transacoes.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0) : Number(o.atualManual || 0);
+        const pct = Math.min(100, Math.round((atual / (Number(o.meta) || 1)) * 100));
+        const fmtVal = v => o.tipo === 'Financeiro_Categoria' ? fmtEUR(v) : v;
+        return `<div class="saved-item"><div style="display:flex;justify-content:space-between;"><strong>${o.nome}</strong><span style="font-size:12px;">${fmtVal(atual)} / ${fmtVal(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div></div>`;
+      }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos.</p>';
     }
 
     function downloadCSV(filename, rows) {
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename; a.click();
     }
     function exportResumoMensalCSV() {
-      const mapa = {}; STATE.transacoes.forEach(t => { const m = (t.data || '').slice(0, 7); if (!m) return; if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 }; if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0); else mapa[m].desp += Number(t.valor || 0); });
-      downloadCSV('plug_prod_resumo_mensal.csv', [['Mes', 'Faturacao', 'Despesas', 'Lucro'], ...Object.keys(mapa).sort().map(m => [m, mapa[m].fat.toFixed(2), mapa[m].desp.toFixed(2), (mapa[m].fat - mapa[m].desp).toFixed(2)])]);
+      const rows = [['Mes', 'Faturacao', 'Despesas', 'Lucro']];
+      document.querySelectorAll('#tbl-resumo-mensal tr').forEach(tr => { const c = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim()); if (c.length === 4) rows.push(c); });
+      downloadCSV(`PLUG_PROD_Resumo_Mensal_${HOJE_ISO}.csv`, rows);
     }
-    function exportObjetivosCSV() { downloadCSV('plug_prod_objetivos.csv', [['Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.valorManual || 0])]); }
-    function exportOrcamentosCSV() { downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'Email', 'Telemovel', 'Projeto', 'Categoria', 'Total', 'Comentario', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.email || '', o.telemovel || '', o.nome, o.categoria, o.calc?.total || 0, o.comentario || '', o.criadoEm])]); }
-    function exportProjetosCSV(arquivados) {
-      const list = STATE.projetos.filter(p => !!p.arquivado === arquivados);
-      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'Telemovel', 'Projeto', 'Categoria', 'Equipa', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.telemovel || '', p.nome, p.categoria, (p.equipa || []).join(', '), p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
+    function exportObjetivosCSV() { downloadCSV(`PLUG_PROD_Objetivos_${HOJE_ISO}.csv`, [['Nome', 'Tipo', 'Categoria', 'Meta', 'AtualManual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.atualManual])]); }
+    function exportOrcamentosCSV() { downloadCSV(`PLUG_PROD_Orcamentos_${HOJE_ISO}.csv`, [['Ref', 'Data', 'Cliente', 'Email', 'Telemovel', 'Projeto', 'Categoria', 'Total'], ...STATE.orcamentos.map(o => [o.ref, o.criadoEm, o.cliente, o.email, o.telemovel, o.nome, o.categoria, o.calc?.total || 0])]); }
+    function exportProjetosCSV(arq) {
+      const list = STATE.projetos.filter(p => !!p.arquivado === !!arq);
+      downloadCSV(`PLUG_PROD_${arq ? 'Arquivo' : 'Projetos'}_${HOJE_ISO}.csv`, [['Ref', 'Projeto', 'Categoria', 'Cliente', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.nome, p.categoria, p.cliente, p.valorTotal, p.valorPago, p.status])]);
     }
-    function exportTransacoesCSV(apenasMes) {
-      const list = apenasMes ? STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO)) : STATE.transacoes;
-      downloadCSV(`plug_prod_transacoes_${apenasMes ? MES_FINANCEIRO : 'tudo'}.csv`, [['Data', 'Tipo', 'Categoria', 'Descricao', 'Valor'], ...list.map(t => [t.data, t.tipo, t.categoria, t.descricao, t.valor])]);
+    function exportTransacoesCSV(soMes) {
+      const list = soMes ? STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO)) : STATE.transacoes;
+      downloadCSV(`PLUG_PROD_Financeiro_${soMes ? MES_FINANCEIRO : 'Completo'}.csv`, [['Data', 'Descricao', 'Tipo', 'Categoria', 'Valor'], ...list.map(t => [t.data, t.descricao, t.tipo, t.categoria, t.valor])]);
     }
-    function exportFixasCSV() { downloadCSV('plug_prod_despesas_fixas.csv', [['Descricao', 'Dia', 'Categoria', 'Valor'], ...STATE.despesasFixas.map(d => [d.descricao, d.dia, d.categoria, d.valor])]); }
-    function exportarBackupJSON() { const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `plug_prod_backup_${HOJE_ISO}.json`; a.click(); URL.revokeObjectURL(url); }
+    function exportFixasCSV() { downloadCSV(`PLUG_PROD_Despesas_Fixas_${HOJE_ISO}.csv`, [['Descricao', 'Dia', 'Categoria', 'Valor'], ...STATE.despesasFixas.map(d => [d.descricao, d.dia, d.categoria, d.valor])]); }
+    function exportarBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' })); a.download = `PLUG_PROD_Backup_${HOJE_ISO}.json`; a.click(); }
     function importarBackupJSON(e) {
       const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          STATE = { ...STATE, ...parsed, rates: { ...STATE.rates, ...(parsed.rates || {}) } };
-          if (STATE.catalogoOverrides) localStorage.setItem(PRECOS_STORAGE_KEY, JSON.stringify(STATE.catalogoOverrides));
-          aplicarOverridesCatalogo(); persistLocal(); renderLogo(); aplicarRatesNosInputs(); onCategoriaChange(); renderTudo(); showToast('Backup restaurado.');
-          await syncToCloud('restoreBackup', STATE);
-        } catch { showToast('Ficheiro JSON inválido.'); }
+        try { STATE = { ...STATE, ...JSON.parse(reader.result) }; aplicarOverridesCatalogo(); persistLocal(); renderTudo(); showToast('Backup restaurado.'); await syncToCloud('restoreBackup', STATE); }
+        catch { showToast('JSON inválido.'); }
       };
       reader.readAsText(file);
     }
 
-    function renderTudo() {
-      renderDashboard(); renderOrcamentos(); renderProjetos(); renderFinanceiro(); renderFixas(); renderCalendario(); renderTabelaPrecos();
-    }
-
+    function renderTudo() { renderOrcamentos(); renderProjetos(); renderFinanceiro(); renderFixas(); renderDashboard(); renderCalendario(); }
     window.addEventListener('DOMContentLoaded', carregarEstadoInicial);
   </script>
 </body>
