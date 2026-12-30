@@ -19,7 +19,7 @@
       --danger: #9e2a2b;
       --soft: #efeae2;
     }
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -245,15 +245,23 @@
               </select>
               <input id="orc-cliente" placeholder="Nome do cliente / marca" />
             </div>
-            <div><label>Email do Cliente</label><input id="orc-email" type="email" placeholder="cliente@exemplo.com" /></div>
+            <div>
+              <label>Email do Cliente</label>
+              <input id="orc-email" type="email" placeholder="cliente@exemplo.com" style="margin-bottom:6px;" />
+              <label>Número de Contribuinte (NIF)</label>
+              <input id="orc-nif" type="text" inputmode="numeric" maxlength="12" placeholder="Ex: 512345678" />
+            </div>
           </div>
           <div class="row-3">
             <div><label>Telemóvel</label><input id="orc-telemovel" type="tel" placeholder="+351 912 345 678" /></div>
             <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex: Videoclipe — Tema" /></div>
             <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
           </div>
-          <div class="row-3">
+          <div class="row">
             <div><label>Data de Gravação</label><input id="orc-data" type="date" onchange="calcularOrcamento()" /></div>
+            <div><label>Local de Gravação</label><input id="orc-local" placeholder="Ex: Lisboa / Quinta..." /></div>
+          </div>
+          <div class="row">
             <div><label>Prazo / Urgência</label><select id="orc-urgencia" onchange="calcularOrcamento()"></select></div>
             <div>
               <label>Lançamento Inicial ao Converter</label>
@@ -270,6 +278,7 @@
             <label>Equipa afetada ao projeto</label>
             <div class="chk-row">
               <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="João" /> João</label>
+              <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Andréa" /> Andréa</label>
               <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Ruben" /> Ruben</label>
               <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Adão" /> Adão</label>
               <label class="chk-label"><input type="checkbox" class="orc-equipa-chk" value="Krekke" /> Krekke</label>
@@ -594,6 +603,7 @@
         <div>
           <div style="font-size:11px;color:#786e65;text-transform:uppercase;">Cliente</div>
           <div id="pdf-cliente" style="font-weight:700;font-size:15px;"></div>
+          <div id="pdf-nif" style="font-size:13px;color:#786e65;"></div>
           <div id="pdf-email" style="font-size:13px;color:#786e65;"></div>
           <div id="pdf-telemovel" style="font-size:13px;color:#786e65;"></div>
         </div>
@@ -601,6 +611,7 @@
           <div style="font-size:11px;color:#786e65;text-transform:uppercase;">Projeto / Categoria</div>
           <div id="pdf-projeto" style="font-weight:700;font-size:15px;"></div>
           <div id="pdf-gravacao" style="font-size:13px;color:#786e65;"></div>
+          <div id="pdf-local" style="font-size:13px;color:#786e65;"></div>
         </div>
       </div>
       <table><thead><tr><th>Descrição</th><th style="text-align:right;">Valor</th></tr></thead><tbody id="pdf-itens"></tbody></table>
@@ -631,7 +642,7 @@
     const PRECOS_STORAGE_KEY = 'plug_prod_precos_overrides_v1';
     const SYNC_QUEUE_KEY = 'plug_prod_sync_queue_v1';
     const DEFAULT_PIN = '2026';
-    const MEMBROS_EQUIPA = ['João', 'Ruben', 'Adão', 'Krekke'];
+    const MEMBROS_EQUIPA = ['João', 'Andréa', 'Ruben', 'Adão', 'Krekke'];
     let PIN_MODE = 'unlock';
     let CLOUD_POLL_TIMER = null;
     let PDF_ORC_ATUAL = null;
@@ -799,17 +810,18 @@
         if (!item || !item.cliente) return;
         const key = item.cliente.trim().toLowerCase();
         if (!key) return;
-        const atual = map.get(key) || { nome: item.cliente.trim(), email: '', telemovel: '' };
+        const atual = map.get(key) || { nome: item.cliente.trim(), email: '', telemovel: '', nif: '' };
         map.set(key, {
           nome: atual.nome || item.cliente.trim(),
           email: item.email || atual.email || '',
-          telemovel: item.telemovel || atual.telemovel || ''
+          telemovel: item.telemovel || atual.telemovel || '',
+          nif: item.nif || atual.nif || ''
         });
       });
       return Array.from(map.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-PT'));
     }
 
-    function registarClienteSeNovo(nome, email = '', telemovel = '') {
+    function registarClienteSeNovo(nome, email = '', telemovel = '', nif = '') {
       const limpo = (nome || '').trim();
       if (!limpo) return;
       STATE.clientes = Array.isArray(STATE.clientes) ? STATE.clientes : [];
@@ -818,10 +830,11 @@
         STATE.clientes[idx] = {
           nome: STATE.clientes[idx].nome,
           email: email || STATE.clientes[idx].email || '',
-          telemovel: telemovel || STATE.clientes[idx].telemovel || ''
+          telemovel: telemovel || STATE.clientes[idx].telemovel || '',
+          nif: nif || STATE.clientes[idx].nif || ''
         };
       } else {
-        STATE.clientes.push({ nome: limpo, email: email || '', telemovel: telemovel || '' });
+        STATE.clientes.push({ nome: limpo, email: email || '', telemovel: telemovel || '', nif: nif || '' });
       }
     }
 
@@ -847,6 +860,7 @@
       const inputNome = document.getElementById('orc-cliente');
       const inputEmail = document.getElementById('orc-email');
       const inputTel = document.getElementById('orc-telemovel');
+      const inputNif = document.getElementById('orc-nif');
       if (!sel || !inputNome) return;
       if (sel.value === '__novo__') {
         inputNome.value = '';
@@ -859,6 +873,7 @@
       if (cliente) {
         if (cliente.email && !inputEmail.value) inputEmail.value = cliente.email;
         if (cliente.telemovel && !inputTel.value) inputTel.value = cliente.telemovel;
+        if (cliente.nif && inputNif && !inputNif.value) inputNif.value = cliente.nif;
       }
     }
 
@@ -1126,8 +1141,6 @@
         }
       }
 
-      // Se algum item passou mas sobraram ações que o Apps Script antigo não conhece,
-      // envia o snapshot completo do STATE numa única chave para destravar a fila.
       if (restantes.length && algumOk) {
         try {
           await postComRetry({ action: 'saveState', data: STATE }, 1);
@@ -1515,11 +1528,13 @@
       calcularOrcamento();
       const cliente = document.getElementById('orc-cliente').value.trim() || 'Cliente';
       const email = document.getElementById('orc-email').value.trim();
+      const nif = document.getElementById('orc-nif').value.trim();
       const telemovel = document.getElementById('orc-telemovel').value.trim();
-      registarClienteSeNovo(cliente, email, telemovel);
+      const localGravacao = document.getElementById('orc-local').value.trim();
+      registarClienteSeNovo(cliente, email, telemovel, nif);
       return {
         id: uid(), ref: 'ORC-' + String(Math.floor(100000 + Math.random() * 900000)),
-        cliente, email, telemovel,
+        cliente, email, nif, telemovel, localGravacao,
         nome: document.getElementById('orc-nome').value.trim() || document.getElementById('orc-categoria').value,
         categoria: document.getElementById('orc-categoria').value,
         dataGravacao: document.getElementById('orc-data').value || '',
@@ -1566,10 +1581,10 @@
             ? addDiasUteis(dataInicioEntrega, diasEntrega)
             : (orc.dataEntregaPrevista || (orc.dataGravacao ? addDiasUteis(orc.dataGravacao, diasEntrega) : '')));
 
-      registarClienteSeNovo(orc.cliente, orc.email, orc.telemovel);
+      registarClienteSeNovo(orc.cliente, orc.email, orc.telemovel, orc.nif);
 
       const projeto = {
-        id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, telemovel: orc.telemovel || '', nome: orc.nome, categoria: orc.categoria,
+        id: uid(), ref: orc.ref, cliente: orc.cliente, email: orc.email, nif: orc.nif || '', telemovel: orc.telemovel || '', localGravacao: orc.localGravacao || '', nome: orc.nome, categoria: orc.categoria,
         equipa: Array.isArray(orc.equipa) ? orc.equipa : [],
         comentario: orc.comentario || '',
         dataGravacao: orc.dataGravacao, diasEntrega, dataInicioEntrega, prazoEntrega: prazoFinal,
@@ -1609,7 +1624,7 @@
           <div class="saved-top">
             <div>
               <strong>${o.nome}</strong> <span class="badge">${o.categoria}</span>
-              <div style="font-size:12px;color:var(--muted);">${o.cliente}${o.telemovel ? ' · ' + o.telemovel : ''} · ${o.ref} · ${o.criadoEm}</div>
+              <div style="font-size:12px;color:var(--muted);">${o.cliente}${o.nif ? ' · NIF: ' + o.nif : ''}${o.telemovel ? ' · ' + o.telemovel : ''}${o.localGravacao ? ' · ' + o.localGravacao : ''} · ${o.ref} · ${o.criadoEm}</div>
               ${o.comentario ? `<div style="font-size:11px;color:var(--ink);margin-top:4px;font-style:italic;">"${o.comentario}"</div>` : ''}
             </div>
             <strong style="font-size:15px;">${fmtEUR(o.calc?.total)}</strong>
@@ -1629,10 +1644,12 @@
       document.getElementById('pdf-data').textContent = orc.criadoEm || HOJE_ISO;
       document.getElementById('pdf-ref').textContent = orc.ref || '';
       document.getElementById('pdf-cliente').textContent = orc.cliente || 'Cliente';
+      document.getElementById('pdf-nif').textContent = orc.nif ? `NIF: ${orc.nif}` : '';
       document.getElementById('pdf-email').textContent = orc.email || '';
       document.getElementById('pdf-telemovel').textContent = orc.telemovel ? `Tel.: ${orc.telemovel}` : '';
       document.getElementById('pdf-projeto').textContent = `${orc.nome} · ${orc.categoria}`;
       document.getElementById('pdf-gravacao').textContent = orc.dataGravacao ? `Gravação: ${orc.dataGravacao}` : '';
+      document.getElementById('pdf-local').textContent = orc.localGravacao ? `Local: ${orc.localGravacao}` : '';
       const c = orc.calc || CALC_ATUAL;
       document.getElementById('pdf-itens').innerHTML = (c.itens || []).map(i => `<tr><td>${i.desc}</td><td style="text-align:right;">${fmtEUR(i.valor)}</td></tr>`).join('');
       document.getElementById('pdf-subtotal').textContent = fmtEUR(c.subtotal);
@@ -1724,11 +1741,13 @@
       doc.setFontSize(9.5);
       doc.setTextColor(120, 110, 101);
       let yLeft = y + 5;
+      if (orc.nif) { doc.text(`NIF: ${orc.nif}`, margin, yLeft); yLeft += 4.5; }
       if (orc.email) { doc.text(orc.email, margin, yLeft); yLeft += 4.5; }
       if (orc.telemovel) { doc.text(`Tel.: ${orc.telemovel}`, margin, yLeft); yLeft += 4.5; }
 
       let yRight = y + 5;
       if (orc.dataGravacao) { doc.text(`Gravação: ${orc.dataGravacao}`, pageW - margin, yRight, { align: 'right' }); yRight += 4.5; }
+      if (orc.localGravacao) { doc.text(`Local: ${orc.localGravacao}`, pageW - margin, yRight, { align: 'right' }); yRight += 4.5; }
 
       y = Math.max(yLeft, yRight) + 6;
 
@@ -1818,18 +1837,20 @@
     function enviarPorGmail() {
       const orc = obterDadosFormularioOrcamento();
       const assunto = encodeURIComponent(`Orçamento PLUG PROD. — ${orc.nome} (${orc.ref})`);
+      const blocoNif = orc.nif ? `NIF: ${orc.nif}\n` : '';
       const blocoContacto = orc.telemovel ? `Telemóvel: ${orc.telemovel}\n` : '';
+      const blocoLocal = orc.localGravacao ? `Local de gravação: ${orc.localGravacao}\n` : '';
       const blocoNota = orc.comentario ? `\nNota: ${orc.comentario}\n` : '';
-      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n${blocoContacto}\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n${blocoNota}\nCumprimentos,\nPLUG PROD.`);
+      const corpo = encodeURIComponent(`Olá ${orc.cliente},\n${blocoNif}${blocoContacto}${blocoLocal}\nSegue o orçamento para ${orc.nome} (${orc.categoria}).\nTotal: ${fmtEUR(orc.calc.total)}\nCondições: ${orc.calc.parcelas}\nPrazo de entrega: ${orc.calc.entregaTexto}\n${blocoNota}\nCumprimentos,\nPLUG PROD.`);
       window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(orc.email)}&su=${assunto}&body=${corpo}`, '_blank');
     }
 
     function obterEventosCalendario() {
       const eventos = [];
       STATE.projetos.forEach(p => {
-        if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
+        if (p.dataGravacao) eventos.push({ id: p.id + '_shoot', tipo: 'shoot', label: 'Gravação', data: p.dataGravacao, localGravacao: p.localGravacao || '', projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
         const prazo = p.prazoEntrega || (p.dataGravacao ? addDiasUteis(p.dataGravacao, p.diasEntrega || (p.categoria === 'Casamentos' ? 90 : 15)) : '');
-        if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
+        if (prazo) eventos.push({ id: p.id + '_due', tipo: 'due', label: 'Prazo Entrega', data: prazo, localGravacao: p.localGravacao || '', projeto: p.nome, cliente: p.cliente, categoria: p.categoria, equipa: p.equipa || [], arquivado: !!p.arquivado });
       });
       return eventos;
     }
@@ -1864,7 +1885,7 @@
       document.getElementById('cal-dia-lista').innerHTML = dayEvs.length ? dayEvs.map(e => `
         <div class="cal-event-card ${e.tipo}">
           <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${e.projeto}</strong><span class="badge">${e.label}</span></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${e.cliente} · ${e.categoria}${e.localGravacao ? ' · ' + e.localGravacao : ''}</div>
           <div style="margin-top:6px;">${renderBadgesEquipa(e.equipa)}</div>
         </div>
       `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem gravações ou prazos neste dia.</p>';
@@ -1873,7 +1894,7 @@
       document.getElementById('cal-proximos-lista').innerHTML = futuros.length ? futuros.map(e => `
         <div class="cal-event-card ${e.tipo}" onclick="selecionarDiaCalendario('${e.data}')" style="cursor:pointer;">
           <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${e.data}</strong><span>${e.label}</span></div>
-          <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente})</span></div>
+          <div style="font-size:13px;margin-top:2px;">${e.projeto} <span style="color:var(--muted);">(${e.cliente}${e.localGravacao ? ' · ' + e.localGravacao : ''})</span></div>
         </div>
       `).join('') : '<p style="font-size:13px;color:var(--muted);">Sem datas futuras registadas.</p>';
     }
@@ -1953,7 +1974,7 @@
         const eq = Array.isArray(p.equipa) ? p.equipa : [];
         return `
           <tr>
-            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.nif ? ' · NIF: ' + p.nif : ''}${p.telemovel ? ' · ' + p.telemovel : ''}${p.localGravacao ? ' · ' + p.localGravacao : ''} · ${p.ref || ''}</div></td>
             <td>
               <div class="chk-row">
                 ${MEMBROS_EQUIPA.map(m => `<label class="chk-label"><input type="checkbox" ${eq.includes(m) ? 'checked' : ''} onchange="toggleMembroProjeto('${p.id}','${m}')" /> ${m}</label>`).join('')}
@@ -1984,7 +2005,7 @@
         const isAband = p.status === 'Abandonado';
         return `
           <tr>
-            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.telemovel ? ' · ' + p.telemovel : ''} · ${p.ref || ''}</div></td>
+            <td><strong>${p.nome}</strong> <span class="badge">${p.categoria}</span><div style="font-size:12px;color:var(--muted);">${p.cliente}${p.nif ? ' · NIF: ' + p.nif : ''}${p.telemovel ? ' · ' + p.telemovel : ''}${p.localGravacao ? ' · ' + p.localGravacao : ''} · ${p.ref || ''}</div></td>
             <td>${renderBadgesEquipa(p.equipa)}</td>
             <td><div>Total: <strong>${fmtEUR(p.valorTotal)}</strong> · Pago: ${fmtEUR(p.valorPago)}</div><div style="font-size:12px;color:var(--muted);">Grav.: ${p.dataGravacao || '—'} · Prazo: ${p.prazoEntrega || '—'}</div></td>
             <td><span class="badge ${isAband ? 'abandoned' : 'done'}">${p.status || 'Concluído'}</span></td>
@@ -2111,10 +2132,10 @@
       downloadCSV('plug_prod_resumo_mensal.csv', [['Mes', 'Faturacao', 'Despesas', 'Lucro'], ...Object.keys(mapa).sort().map(m => [m, mapa[m].fat.toFixed(2), mapa[m].desp.toFixed(2), (mapa[m].fat - mapa[m].desp).toFixed(2)])]);
     }
     function exportObjetivosCSV() { downloadCSV('plug_prod_objetivos.csv', [['Nome', 'Tipo', 'Categoria', 'Meta', 'Manual'], ...STATE.objetivos.map(o => [o.nome, o.tipo, o.categoria, o.meta, o.valorManual || 0])]); }
-    function exportOrcamentosCSV() { downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'Email', 'Telemovel', 'Projeto', 'Categoria', 'Total', 'Comentario', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.email || '', o.telemovel || '', o.nome, o.categoria, o.calc?.total || 0, o.comentario || '', o.criadoEm])]); }
+    function exportOrcamentosCSV() { downloadCSV('plug_prod_orcamentos.csv', [['Ref', 'Cliente', 'NIF', 'Email', 'Telemovel', 'Projeto', 'Categoria', 'LocalGravacao', 'Total', 'Comentario', 'Data'], ...STATE.orcamentos.map(o => [o.ref, o.cliente, o.nif || '', o.email || '', o.telemovel || '', o.nome, o.categoria, o.localGravacao || '', o.calc?.total || 0, o.comentario || '', o.criadoEm])]); }
     function exportProjetosCSV(arquivados) {
       const list = STATE.projetos.filter(p => !!p.arquivado === arquivados);
-      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'Telemovel', 'Projeto', 'Categoria', 'Equipa', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.telemovel || '', p.nome, p.categoria, (p.equipa || []).join(', '), p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
+      downloadCSV(`plug_prod_${arquivados ? 'arquivo' : 'projetos'}.csv`, [['Ref', 'Cliente', 'NIF', 'Telemovel', 'Projeto', 'Categoria', 'LocalGravacao', 'Equipa', 'Gravacao', 'Prazo', 'Total', 'Pago', 'Estado'], ...list.map(p => [p.ref, p.cliente, p.nif || '', p.telemovel || '', p.nome, p.categoria, p.localGravacao || '', (p.equipa || []).join(', '), p.dataGravacao, p.prazoEntrega, p.valorTotal, p.valorPago, p.status])]);
     }
     function exportTransacoesCSV(apenasMes) {
       const list = apenasMes ? STATE.transacoes.filter(t => (t.data || '').startsWith(MES_FINANCEIRO)) : STATE.transacoes;
