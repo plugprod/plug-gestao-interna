@@ -793,6 +793,10 @@
     const HOJE_ISO = new Date().toISOString().slice(0, 10);
     let MES_FINANCEIRO = HOJE_ISO.slice(0, 7);
     let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
+    let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
+    let DASHBOARD_PERIODO = 'ano'; // 'ano' ou 'mes'
+    let DASHBOARD_MES = HOJE_ISO.slice(0, 7);
+    let DIA_CALENDARIO = HOJE_ISO;
     let DIA_CALENDARIO = HOJE_ISO;
     let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 0, parcelas: '—', entregaTexto: '—' };
 
