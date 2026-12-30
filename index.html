@@ -198,6 +198,15 @@
   <main class="container">
     <section id="tab-dashboard" class="tab-panel active">
       <div class="grid-4" style="margin-bottom:14px;">
+        <div class="month-bar" style="margin-bottom:12px;">
+  <div class="seg" style="margin-bottom:0;">
+    <button id="dash-btn-ano" class="active" onclick="setDashboardPeriodo('ano')">Ano Corrente (<span id="dash-lbl-ano"></span>)</button>
+    <button id="dash-btn-mes" onclick="setDashboardPeriodo('mes')">Mês</button>
+  </div>
+  <div id="dash-mes-wrap" style="display:none;align-items:center;gap:6px;">
+    <input id="dash-mes-input" type="month" style="width:auto;" onchange="setDashboardMes(this.value)" />
+  </div>
+</div>
         <div class="kpi"><div class="kpi-label">Faturação Total (Receitas)</div><div class="kpi-val pos" id="kpi-faturacao">0,00 €</div></div>
         <div class="kpi"><div class="kpi-label">Lucro Líquido Acumulado</div><div class="kpi-val" id="kpi-lucro">0,00 €</div></div>
         <div class="kpi"><div class="kpi-label">Projetos em Aberto</div><div class="kpi-val" id="kpi-abertos">0</div></div>
