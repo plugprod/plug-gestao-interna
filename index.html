@@ -19,7 +19,7 @@
       --danger: #9e2a2b;
       --soft: #efeae2;
     }
-*, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -197,16 +197,16 @@
 
   <main class="container">
     <section id="tab-dashboard" class="tab-panel active">
+      <div class="month-bar" style="margin-bottom:12px;">
+        <div class="seg" style="margin-bottom:0;">
+          <button id="dash-btn-ano" class="active" onclick="setDashboardPeriodo('ano')">Ano Corrente (<span id="dash-lbl-ano"></span>)</button>
+          <button id="dash-btn-mes" onclick="setDashboardPeriodo('mes')">Mês</button>
+        </div>
+        <div id="dash-mes-wrap" style="display:none;align-items:center;gap:6px;">
+          <input id="dash-mes-input" type="month" style="width:auto;" onchange="setDashboardMes(this.value)" />
+        </div>
+      </div>
       <div class="grid-4" style="margin-bottom:14px;">
-        <div class="month-bar" style="margin-bottom:12px;">
-  <div class="seg" style="margin-bottom:0;">
-    <button id="dash-btn-ano" class="active" onclick="setDashboardPeriodo('ano')">Ano Corrente (<span id="dash-lbl-ano"></span>)</button>
-    <button id="dash-btn-mes" onclick="setDashboardPeriodo('mes')">Mês</button>
-  </div>
-  <div id="dash-mes-wrap" style="display:none;align-items:center;gap:6px;">
-    <input id="dash-mes-input" type="month" style="width:auto;" onchange="setDashboardMes(this.value)" />
-  </div>
-</div>
         <div class="kpi"><div class="kpi-label">Faturação Total (Receitas)</div><div class="kpi-val pos" id="kpi-faturacao">0,00 €</div></div>
         <div class="kpi"><div class="kpi-label">Lucro Líquido Acumulado</div><div class="kpi-val" id="kpi-lucro">0,00 €</div></div>
         <div class="kpi"><div class="kpi-label">Projetos em Aberto</div><div class="kpi-val" id="kpi-abertos">0</div></div>
@@ -229,7 +229,7 @@
           <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;" />
           <h3>Novo Objetivo</h3>
           <div class="row">
-            <div><label>Nome</label><input id="obj-nome" placeholder="Ex: 5 Casamentos em 2026" /></div>
+            <div><label>Nome</label><input id="obj-nome" placeholder="Ex: 5 Casamentos em 2027" /></div>
             <div><label>Tipo</label><select id="obj-tipo" onchange="toggleObjetivoCampos()"><option value="Categoria">Por Categoria (Receita)</option><option value="Manual">Manual</option></select></div>
           </div>
           <div class="row">
@@ -247,22 +247,24 @@
         <div class="card">
           <h2>Calculadora de Orçamento</h2>
           <div class="row">
-  <div>
-    <label>Cliente (Existente ou Novo)</label>
-    <select id="orc-cliente-select" onchange="onClienteSelectChange()" style="margin-bottom:6px;">
-      <option value="__novo__">+ Novo cliente</option>
-    </select>
-    <input id="orc-cliente" placeholder="Nome do cliente / marca" />
-  </div>
-  <div>
-    <label>Email do Cliente</label>
-    <input id="orc-email" type="email" placeholder="cliente@exemplo.com" />
-  </div>
-</div>
-<div class="row">
-  <div><label>Número de Contribuinte (NIF)</label><input id="orc-nif" type="text" inputmode="numeric" maxlength="12" placeholder="Ex: 512345678" /></div>
-  <div><label>Telemóvel</label><input id="orc-telemovel" type="tel" placeholder="+351 912 345 678" /></div>
-  <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex: Videoclipe — Tema" /></div>
+            <div>
+              <label>Cliente (Existente ou Novo)</label>
+              <select id="orc-cliente-select" onchange="onClienteSelectChange()" style="margin-bottom:6px;">
+                <option value="__novo__">+ Novo cliente</option>
+              </select>
+              <input id="orc-cliente" placeholder="Nome do cliente / marca" />
+            </div>
+            <div>
+              <label>Email do Cliente</label>
+              <input id="orc-email" type="email" placeholder="cliente@exemplo.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div><label>Número de Contribuinte (NIF)</label><input id="orc-nif" type="text" inputmode="numeric" maxlength="12" placeholder="Ex: 512345678" /></div>
+            <div><label>Telemóvel</label><input id="orc-telemovel" type="tel" placeholder="+351 912 345 678" /></div>
+          </div>
+          <div class="row">
+            <div><label>Nome do Projeto</label><input id="orc-nome" placeholder="Ex: Videoclipe — Tema" /></div>
             <div><label>Categoria</label><select id="orc-categoria" onchange="onCategoriaChange()"></select></div>
           </div>
           <div class="row">
@@ -793,10 +795,8 @@
     const HOJE_ISO = new Date().toISOString().slice(0, 10);
     let MES_FINANCEIRO = HOJE_ISO.slice(0, 7);
     let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
-    let MES_CALENDARIO = HOJE_ISO.slice(0, 7);
     let DASHBOARD_PERIODO = 'ano'; // 'ano' ou 'mes'
     let DASHBOARD_MES = HOJE_ISO.slice(0, 7);
-    let DIA_CALENDARIO = HOJE_ISO;
     let DIA_CALENDARIO = HOJE_ISO;
     let CALC_ATUAL = { itens: [], subtotal: 0, deslocacao: 0, descontoVal: 0, ivaVal: 0, total: 0, diasEntrega: 0, parcelas: '—', entregaTexto: '—' };
 
@@ -1147,7 +1147,7 @@
         try {
           await postComRetry({ action: item.action, data: item.data }, 2);
           algumOk = true;
-       } catch (err) {
+        } catch (err) {
           console.error('SYNC_FAIL:', item.action, err);
           restantes.push(item);
         }
@@ -2118,77 +2118,78 @@
     }
 
     function setDashboardPeriodo(periodo) {
-  DASHBOARD_PERIODO = periodo;
-  document.getElementById('dash-btn-ano')?.classList.toggle('active', periodo === 'ano');
-  document.getElementById('dash-btn-mes')?.classList.toggle('active', periodo === 'mes');
-  const mesWrap = document.getElementById('dash-mes-wrap');
-  if (mesWrap) mesWrap.style.display = periodo === 'mes' ? 'flex' : 'none';
-  renderDashboard();
-}
+      DASHBOARD_PERIODO = periodo;
+      document.getElementById('dash-btn-ano')?.classList.toggle('active', periodo === 'ano');
+      document.getElementById('dash-btn-mes')?.classList.toggle('active', periodo === 'mes');
+      const mesWrap = document.getElementById('dash-mes-wrap');
+      if (mesWrap) mesWrap.style.display = periodo === 'mes' ? 'flex' : 'none';
+      renderDashboard();
+    }
 
-function setDashboardMes(val) {
-  if (!val) return;
-  DASHBOARD_MES = val;
-  renderDashboard();
-}
+    function setDashboardMes(val) {
+      if (!val) return;
+      DASHBOARD_MES = val;
+      renderDashboard();
+    }
 
-function renderDashboard() {
-  const anoCorrente = HOJE_ISO.slice(0, 4);
-  const lblAno = document.getElementById('dash-lbl-ano');
-  if (lblAno) lblAno.textContent = anoCorrente;
+    function renderDashboard() {
+      const anoCorrente = HOJE_ISO.slice(0, 4);
+      const lblAno = document.getElementById('dash-lbl-ano');
+      if (lblAno) lblAno.textContent = anoCorrente;
 
-  const dashMesInput = document.getElementById('dash-mes-input');
-  if (dashMesInput && !dashMesInput.value) dashMesInput.value = DASHBOARD_MES;
+      const dashMesInput = document.getElementById('dash-mes-input');
+      if (dashMesInput && !dashMesInput.value) dashMesInput.value = DASHBOARD_MES;
 
-  const prefixo = DASHBOARD_PERIODO === 'mes' ? DASHBOARD_MES : `${anoCorrente}-`;
-  const trxFiltradas = STATE.transacoes.filter(t => (t.data || '').startsWith(prefixo));
+      const prefixo = DASHBOARD_PERIODO === 'mes' ? DASHBOARD_MES : `${anoCorrente}-`;
+      const trxFiltradas = STATE.transacoes.filter(t => (t.data || '').startsWith(prefixo));
 
-  const fatTotal = trxFiltradas.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
-  const despTotal = trxFiltradas.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
-  const lucroTotal = fatTotal - despTotal;
+      const fatTotal = trxFiltradas.filter(t => t.tipo === 'Receita').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const despTotal = trxFiltradas.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + Number(t.valor || 0), 0);
+      const lucroTotal = fatTotal - despTotal;
 
-  const kpiFat = document.getElementById('kpi-faturacao');
-  const kpiLucro = document.getElementById('kpi-lucro');
-  if (kpiFat?.previousElementSibling) {
-    kpiFat.previousElementSibling.textContent = DASHBOARD_PERIODO === 'mes'
-      ? `Faturação (${DASHBOARD_MES})`
-      : `Faturação (${anoCorrente})`;
-  }
-  if (kpiLucro?.previousElementSibling) {
-    kpiLucro.previousElementSibling.textContent = DASHBOARD_PERIODO === 'mes'
-      ? `Lucro Líquido (${DASHBOARD_MES})`
-      : `Lucro Líquido (${anoCorrente})`;
-  }
+      const kpiFat = document.getElementById('kpi-faturacao');
+      const kpiLucro = document.getElementById('kpi-lucro');
+      if (kpiFat?.previousElementSibling) {
+        kpiFat.previousElementSibling.textContent = DASHBOARD_PERIODO === 'mes'
+          ? `Faturação (${DASHBOARD_MES})`
+          : `Faturação (${anoCorrente})`;
+      }
+      if (kpiLucro?.previousElementSibling) {
+        kpiLucro.previousElementSibling.textContent = DASHBOARD_PERIODO === 'mes'
+          ? `Lucro Líquido (${DASHBOARD_MES})`
+          : `Lucro Líquido (${anoCorrente})`;
+      }
 
-  kpiFat.textContent = fmtEUR(fatTotal);
-  kpiLucro.textContent = fmtEUR(lucroTotal);
-  kpiLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
+      kpiFat.textContent = fmtEUR(fatTotal);
+      kpiLucro.textContent = fmtEUR(lucroTotal);
+      kpiLucro.className = 'kpi-val ' + (lucroTotal >= 0 ? 'pos' : 'neg');
 
-  const mapa = {};
-  STATE.transacoes
-    .filter(t => (t.data || '').startsWith(`${anoCorrente}-`))
-    .forEach(t => {
-      const m = (t.data || '').slice(0, 7);
-      if (!m) return;
-      if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 };
-      if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0);
-      else mapa[m].desp += Number(t.valor || 0);
-    });
+      const mapa = {};
+      STATE.transacoes
+        .filter(t => (t.data || '').startsWith(`${anoCorrente}-`))
+        .forEach(t => {
+          const m = (t.data || '').slice(0, 7);
+          if (!m) return;
+          if (!mapa[m]) mapa[m] = { fat: 0, desp: 0 };
+          if (t.tipo === 'Receita') mapa[m].fat += Number(t.valor || 0);
+          else mapa[m].desp += Number(t.valor || 0);
+        });
 
-  const meses = Object.keys(mapa).sort().reverse();
-  document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => {
-    const l = mapa[m].fat - mapa[m].desp;
-    return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`;
-  }).join('') : `<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais em ${anoCorrente}.</td></tr>`;
+      const meses = Object.keys(mapa).sort().reverse();
+      document.getElementById('tbl-resumo-mensal').innerHTML = meses.length ? meses.map(m => {
+        const l = mapa[m].fat - mapa[m].desp;
+        return `<tr><td><strong>${m}</strong></td><td class="pos">${fmtEUR(mapa[m].fat)}</td><td class="neg">${fmtEUR(mapa[m].desp)}</td><td class="${l >= 0 ? 'pos' : 'neg'}">${fmtEUR(l)}</td></tr>`;
+      }).join('') : `<tr><td colspan="4" style="color:var(--muted);">Sem dados mensais em ${anoCorrente}.</td></tr>`;
 
-  document.getElementById('lista-objetivos').innerHTML = STATE.objetivos.length ? STATE.objetivos.map(o => {
-    const atual = o.tipo === 'Manual'
-      ? Number(o.valorManual || 0)
-      : trxFiltradas.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
-    const pct = Math.min(100, Math.round((atual / (o.meta || 1)) * 100));
-    return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${o.nome}</strong><span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
-  }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos definidos.</p>';
-}
+      document.getElementById('lista-objetivos').innerHTML = STATE.objetivos.length ? STATE.objetivos.map(o => {
+        const atual = o.tipo === 'Manual'
+          ? Number(o.valorManual || 0)
+          : trxFiltradas.filter(t => t.tipo === 'Receita' && t.categoria === o.categoria).reduce((s, t) => s + Number(t.valor || 0), 0);
+        const pct = Math.min(100, Math.round((atual / (o.meta || 1)) * 100));
+        return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${o.nome}</strong><span>${o.tipo === 'Manual' ? atual : fmtEUR(atual)} / ${o.tipo === 'Manual' ? o.meta : fmtEUR(o.meta)} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('') : '<p style="font-size:13px;color:var(--muted);">Sem objetivos definidos.</p>';
+    }
+
     function downloadCSV(filename, rows) {
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
