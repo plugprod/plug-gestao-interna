@@ -1928,35 +1928,59 @@
     }
 
     function abrirModalPagamento(id) {
-      const p = STATE.projetos.find(x => x.id === id);
-      if (!p) return;
-      const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
-      abrirModal({
-        title: `Registar Pagamento — ${p.nome}`,
-        desc: `Cliente: ${p.cliente} · Total: ${fmtEUR(p.valorTotal)} · Já pago: ${fmtEUR(p.valorPago)} · Em falta: ${fmtEUR(emFalta)}`,
-        fieldsHtml: `<label>Valor a lançar (€)</label><input id="modal-valor-pag" type="number" step="0.01" value="${emFalta.toFixed(2)}" />`,
-        confirmText: 'Lançar Receita',
-        onConfirm: async () => {
-          const val = Number(document.getElementById('modal-valor-pag').value) || 0;
-          if (val <= 0) return;
-          p.valorPago = (Number(p.valorPago) || 0) + val;
-          if (p.categoria !== 'Casamentos' && !p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
-            p.dataInicioEntrega = HOJE_ISO;
-            p.prazoEntrega = addDiasUteis(HOJE_ISO, p.diasEntrega || 15);
-          }
-          p._updatedAt = Date.now();
-          const trx = { id: uid(), data: HOJE_ISO, cliente: p.cliente, descricao: `${p.nome} — Pagamento`, tipo: 'Receita', categoria: p.categoria, valor: val, projetoId: p.id, _updatedAt: Date.now() };
-          STATE.transacoes.unshift(trx);
-          verificarConclusaoAutomatica(p);
-          persistLocal();
-          renderTudo();
-          showToast('Pagamento registado.');
-          await syncToCloud('saveTransaction', trx);
-          await syncToCloud('updateProject', p);
-        }
-      });
-    }
+  const p = STATE.projetos.find(x => x.id === id);
+  if (!p) return;
+  const emFalta = Math.max(0, (Number(p.valorTotal) || 0) - (Number(p.valorPago) || 0));
+  abrirModal({
+    title: `Registar Pagamento — ${p.nome}`,
+    desc: `Cliente: ${p.cliente} · Total: ${fmtEUR(p.valorTotal)} · Já pago: ${fmtEUR(p.valorPago)} · Em falta: ${fmtEUR(emFalta)}`,
+    fieldsHtml: `
+      <div class="row">
+        <div>
+          <label>Valor a lançar (€)</label>
+          <input id="modal-valor-pag" type="number" step="0.01" value="${emFalta.toFixed(2)}" />
+        </div>
+        <div>
+          <label>Data do pagamento</label>
+          <input id="modal-data-pag" type="date" value="${HOJE_ISO}" />
+        </div>
+      </div>
+    `,
+    confirmText: 'Lançar Receita',
+    onConfirm: async () => {
+      const val = Number(document.getElementById('modal-valor-pag').value) || 0;
+      const dataPag = document.getElementById('modal-data-pag').value || HOJE_ISO;
+      if (val <= 0) return;
 
+      p.valorPago = (Number(p.valorPago) || 0) + val;
+      if (p.categoria !== 'Casamentos' && !p.dataInicioEntrega && p.valorPago >= (Number(p.valorTotal) || 0) - 0.01) {
+        p.dataInicioEntrega = dataPag;
+        p.prazoEntrega = addDiasUteis(dataPag, p.diasEntrega || 15);
+      }
+      p._updatedAt = Date.now();
+
+      const trx = {
+        id: uid(),
+        data: dataPag,
+        cliente: p.cliente,
+        descricao: `${p.nome} — Pagamento`,
+        tipo: 'Receita',
+        categoria: p.categoria,
+        valor: val,
+        projetoId: p.id,
+        _updatedAt: Date.now()
+      };
+      STATE.transacoes.unshift(trx);
+
+      verificarConclusaoAutomatica(p);
+      persistLocal();
+      renderTudo();
+      showToast(`Pagamento registado em ${dataPag}.`);
+      await syncToCloud('saveTransaction', trx);
+      await syncToCloud('updateProject', p);
+    }
+  });
+}
     function marcarProjetoAbandonado(id) {
       const p = STATE.projetos.find(x => x.id === id);
       if (!p) return;
